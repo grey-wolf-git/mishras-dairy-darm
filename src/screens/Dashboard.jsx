@@ -1,0 +1,163 @@
+import { Link } from 'react-router-dom'
+import { useApp } from '../context/AppContext'
+import { useMilkForDate, useMilkForMonth, useExpensesForMonth, useIncomeForMonth, useCollection } from '../hooks/useCollection'
+import { currentMonthBounds, todayISO, formatMoney } from '../db'
+import { Empty } from '../components/UI'
+
+const sum = (rows, field) => rows.reduce((a, r) => a + (Number(r[field]) || 0), 0)
+
+export default function Dashboard() {
+  const { t, lang } = useApp()
+  const today = todayISO()
+  const month = currentMonthBounds()
+
+  const { rows: todayMilk } = useMilkForDate(today)
+  const { rows: monthMilk } = useMilkForMonth(month)
+  const { rows: monthExpenses } = useExpensesForMonth(month)
+  const { rows: monthIncome } = useIncomeForMonth(month)
+  const { rows: animals } = useCollection('animals')
+
+  const morning = sum(todayMilk.filter((m) => m.session === 'morning'), 'litres')
+  const evening = sum(todayMilk.filter((m) => m.session === 'evening'), 'litres')
+  const todayTotal = morning + evening
+
+  const activeAnimals = animals.filter(
+    (a) => a.status !== 'sold' && a.status !== 'died',
+  )
+  const attention = animals.filter(
+    (a) => a.status === 'ill' || a.status === 'needs_care',
+  )
+
+  const milkIncome = sum(monthMilk, 'amount')
+  const otherIncome = sum(monthIncome, 'amount')
+  const totalIncome = milkIncome + otherIncome
+  const totalExpense = sum(monthExpenses, 'amount')
+  const profit = totalIncome - totalExpense
+
+  return (
+    <div className="screen">
+      <div className="section-title">
+        <h2>{t('today')}</h2>
+        <span className="hint">{new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+      </div>
+
+      <div className="stat-grid">
+        <div className="stat green">
+          <div className="stat-label">🥛 {t('todayMilk')}</div>
+          <div className="stat-value">
+            {todayTotal} <small>{t('litresShort')}</small>
+          </div>
+        </div>
+        <div className={`stat ${attention.length ? 'amber' : ''}`}>
+          <div className="stat-label">🩺 {t('needsCare')}</div>
+          <div className="stat-value">{attention.length}</div>
+        </div>
+      </div>
+
+      {todayTotal > 0 && (
+        <div className="card" style={{ marginTop: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem' }}>
+            <span className="muted">
+              {t('morning')}: <strong className="num">{morning}</strong> {t('litresShort')}
+            </span>
+            <span className="muted">
+              {t('evening')}: <strong className="num">{evening}</strong> {t('litresShort')}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <div className="quick-actions">
+        <Link to="/milk/new" className="action-btn milk">
+          <span className="emoji" aria-hidden="true">🥛</span>
+          {t('quickAddMilk')}
+        </Link>
+        <Link to="/money/expense/new" className="action-btn expense">
+          <span className="emoji" aria-hidden="true">💸</span>
+          {t('quickAddExpense')}
+        </Link>
+        <Link to="/money/income/new" className="action-btn income">
+          <span className="emoji" aria-hidden="true">💰</span>
+          {t('quickAddIncome')}
+        </Link>
+      </div>
+
+      {attention.length > 0 && (
+        <>
+          <div className="section-title">
+            <h2>{t('needsCare')}</h2>
+            <Link to="/animals" className="hint">
+              {t('all')} ›
+            </Link>
+          </div>
+          <div className="list-card">
+            {attention.map((a) => (
+              <Link
+                key={a.id}
+                to={`/animals/${a.id}`}
+                className="row"
+                style={{ color: 'inherit', textDecoration: 'none' }}
+              >
+                <div className="row-main">
+                  <div className="row-title">
+                    {a.name || `#${a.tagNo}`}
+                    {a.statusNote && <span className="badge needs_care">{a.statusNote}</span>}
+                  </div>
+                  <div className="row-sub">
+                    {t(a.type === 'buffalo' ? 'buffalo' : a.type === 'cow' ? 'cow' : a.type === 'calf' ? 'calf' : 'bull')}
+                    {a.tagNo ? ` · #${a.tagNo}` : ''}
+                  </div>
+                </div>
+                <span aria-hidden="true" style={{ color: 'var(--text-faint)' }}>›</span>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="section-title">
+        <h2>{t('thisMonth')}</h2>
+        <Link to="/reports" className="hint">
+          {t('reports')} ›
+        </Link>
+      </div>
+
+      <div className="stat-grid">
+        <div className="stat blue">
+          <div className="stat-label">↑ {t('thisMonthIncome')}</div>
+          <div className="stat-value">₹{formatMoney(totalIncome)}</div>
+        </div>
+        <div className="stat amber">
+          <div className="stat-label">↓ {t('thisMonthExpense')}</div>
+          <div className="stat-value">₹{formatMoney(totalExpense)}</div>
+        </div>
+      </div>
+
+      <div className="card" style={{ marginTop: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="muted">{profit >= 0 ? t('profit') : t('loss')}</span>
+          <strong
+            className="num"
+            style={{ fontSize: '1.15rem', color: profit >= 0 ? 'var(--green-700)' : 'var(--red-600)' }}
+          >
+            ₹{formatMoney(Math.abs(profit))}
+          </strong>
+        </div>
+        <div className="divider" />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="muted">{t('activeAnimals')}</span>
+          <strong className="num">{activeAnimals.length}</strong>
+        </div>
+      </div>
+
+      {animals.length === 0 && (
+        <div style={{ marginTop: 16 }}>
+          <Empty emoji="🐄" text={t('noData')} />
+          <Link to="/animals/new" className="btn primary" style={{ textDecoration: 'none' }}>
+            {t('addAnimal')}
+          </Link>
+        </div>
+      )}
+    </div>
+  )
+}

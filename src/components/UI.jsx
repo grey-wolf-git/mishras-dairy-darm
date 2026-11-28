@@ -1,0 +1,137 @@
+import { useState } from 'react'
+import { useApp } from '../context/AppContext'
+
+export function Segmented({ value, options, onChange, label }) {
+  return (
+    <div className="segmented" role="group" aria-label={label}>
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          aria-pressed={value === opt.value}
+          onClick={() => onChange(opt.value)}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Toast that auto-hides. Pass `show(msg)` in. */
+export function useToast() {
+  const [msg, setMsg] = useState(null)
+
+  const show = (text) => {
+    setMsg(text)
+    window.clearTimeout(show._t)
+    show._t = window.setTimeout(() => setMsg(null), 2200)
+  }
+
+  const node = msg ? (
+    <div className="toast" role="status" aria-live="polite">
+      {msg}
+    </div>
+  ) : null
+
+  return { show, toastNode: node }
+}
+
+export function Empty({ emoji = '🌾', text }) {
+  return (
+    <div className="empty">
+      <span className="emoji" aria-hidden="true">
+        {emoji}
+      </span>
+      <p>{text}</p>
+    </div>
+  )
+}
+
+export function Spinner() {
+  return <div className="spinner" role="status" aria-label="loading" />
+}
+
+export function Field({ label, hint, children }) {
+  return (
+    <div className="field">
+      <label>{label}</label>
+      {children}
+      {hint && <div className="field-hint">{hint}</div>}
+    </div>
+  )
+}
+
+/** Number input with a big stepper - easier than typing on a phone. */
+export function Stepper({ value, onChange, step = 0.5, min = 0, suffix }) {
+  const set = (v) => onChange(Math.max(min, Number(v.toFixed(2))))
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <button
+        type="button"
+        className="btn"
+        style={{ minWidth: 52, fontSize: '1.3rem', padding: 0 }}
+        onClick={() => set(Number(value || 0) - step)}
+        aria-label="decrease"
+      >
+        −
+      </button>
+      <div style={{ position: 'relative', flex: 1 }}>
+        <input
+          type="number"
+          inputMode="decimal"
+          value={value}
+          step={step}
+          min={min}
+          onChange={(e) => onChange(e.target.value)}
+          style={{ textAlign: 'center', fontWeight: 700, fontSize: '1.15rem' }}
+        />
+        {suffix && (
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              right: 12,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--text-faint)',
+              fontSize: '0.8rem',
+              pointerEvents: 'none',
+            }}
+          >
+            {suffix}
+          </span>
+        )}
+      </div>
+      <button
+        type="button"
+        className="btn"
+        style={{ minWidth: 52, fontSize: '1.3rem', padding: 0 }}
+        onClick={() => set(Number(value || 0) + step)}
+        aria-label="increase"
+      >
+        +
+      </button>
+    </div>
+  )
+}
+
+/** Status badge, shared by list and detail screens. */
+export function StatusBadge({ status }) {
+  const { t } = useApp()
+  const map = {
+    healthy: 'statusHealthy',
+    ill: 'statusIll',
+    needs_care: 'statusNeedsCare',
+    pregnant: 'statusPregnant',
+    dry: 'statusDry',
+    sold: 'statusSold',
+    died: 'statusDied',
+  }
+  return (
+    <span className={`badge ${status || 'healthy'}`}>
+      {t(map[status] ?? 'statusHealthy')}
+    </span>
+  )
+}

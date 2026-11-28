@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Village Dairy Farm - Firestore security rules
+//
+// Design: a small, closed group. Anyone with a valid login can read and write
+// farm data; nobody without a login can do anything. Accounts are created by
+// the owner in the Firebase console, so there is no public sign-up path.
+//
+// This is deliberately simple rather than per-document permissioned: 5 trusted
+// people sharing one farm's books. It is NOT a multi-tenant app.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Only these collections exist. Anything else is denied by default.
+    match /animals/{doc} {
+      allow read, create, update, delete: if signedIn();
+    }
+
+    match /milk/{doc} {
+      allow read, create, update, delete: if signedIn();
+    }
+
+    match /expenses/{doc} {
+      allow read, create, update, delete: if signedIn();
+    }
+
+    match /income/{doc} {
+      allow read, create, update, delete: if signedIn();
+    }
+
+    match /careEvents/{doc} {
+      allow read, create, update, delete: if signedIn();
+    }
+
+    match /settings/{doc} {
+      allow read: if signedIn();
+      allow write: if false;   // changed only from the console, by the owner
+    }
+  }
+}
