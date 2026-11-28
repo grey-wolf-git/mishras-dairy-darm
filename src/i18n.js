@@ -220,6 +220,10 @@ export const strings = {
   // ---- settings ----
   settings: { hi: 'सेटिंग', en: 'Settings' },
   language: { hi: 'भाषा', en: 'Language' },
+  languageHint: {
+    hi: 'ऐप की भाषा बदलें। पूरे ऐप में लागू होगी।',
+    en: 'Changes the language for the whole app.',
+  },
   signedInAs: { hi: 'लॉग इन है', en: 'Signed in as' },
 }
 

@@ -112,7 +112,7 @@ export default function Animals() {
                 </div>
                 <div className="row-main">
                   <div className="row-title">
-                    {a.name || `#${a.tagNo || '—'}`}
+                    <span className="row-label">{a.name || `#${a.tagNo || '—'}`}</span>
                     <StatusBadge status={a.status} />
                     {a.type !== 'calf' && <MilkBadge lactating={state.lactating} />}
                     {a.type !== 'calf' && <PregnancyBadge pregnant={state.pregnant} />}

@@ -38,8 +38,14 @@ export default function Dashboard() {
     <div className="screen">
       <div className="section-title">
         <h2>{t('today')}</h2>
-        <span className="hint">{new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       </div>
+      <p className="muted" style={{ margin: '-4px 2px 10px', fontSize: '0.8rem' }}>
+        {new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })}
+      </p>
 
       <div className="stat-grid">
         <div className="stat green">
@@ -108,7 +114,7 @@ export default function Dashboard() {
                 >
                   <div className="row-main">
                     <div className="row-title">
-                      {a.name || `#${a.tagNo}`}
+                      <span className="row-label">{a.name || `#${a.tagNo}`}</span>
                       <StatusBadge status={a.status} />
                       <StateFlagBadges flags={state.flags} />
                     </div>

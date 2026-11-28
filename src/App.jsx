@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AppProvider, useApp } from './context/AppContext'
 import { useAuthUser } from './screens/Login'
 import Login from './screens/Login'
@@ -16,35 +16,13 @@ import MoneyForm from './screens/MoneyForm'
 import Reports from './screens/Reports'
 import Settings from './screens/Settings'
 
-const TITLES = {
-  '/': 'appName',
-  '/milk': 'milk',
-  '/milk/new': 'milkEntry',
-  '/animals': 'animals',
-  '/animals/new': 'addAnimal',
-  '/money': 'money',
-  '/money/expense/new': 'addExpense',
-  '/money/income/new': 'addIncome',
-  '/reports': 'reports',
-  '/settings': 'settings',
-}
-
 function Chrome({ children }) {
   const { t } = useApp()
   const online = useOnline()
-  const loc = useLocation()
-  const titleKey = TITLES[loc.pathname]
 
   return (
     <div className="app">
-      <Header
-        subtitle={titleKey ? `${t(titleKey)} · ${t('tagline')}` : t('tagline')}
-        right={
-          <Link to="/settings" className="icon-btn" aria-label={t('settings')}>
-            ⚙
-          </Link>
-        }
-      />
+      <Header />
       {!online && (
         <div className="offline-banner">
           <span aria-hidden="true">📴</span>

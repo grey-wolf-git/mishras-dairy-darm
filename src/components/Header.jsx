@@ -1,30 +1,26 @@
+import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { LANGUAGES } from '../i18n'
 import Logo, { BRAND_NAME } from './Logo'
 
-export default function Header({ subtitle, right }) {
-  const { lang, setLang, t } = useApp()
+/**
+ * Single-row navbar:
+ *
+ *   [logo]  Mishra's Dairy Farm                    [⚙]
+ *
+ * The language switch lives only in Settings, so the navbar stays simple and
+ * the brand always gets the remaining width. There is deliberately no tagline
+ * here - the brand name alone is the identity.
+ */
+export default function Header() {
+  const { t } = useApp()
 
   return (
     <header className="header">
-      <Logo size={42} />
-      <div className="header-title">
-        <h1>{BRAND_NAME}</h1>
-        {subtitle && <p>{subtitle}</p>}
-      </div>
-      {right}
-      <div className="lang-toggle" role="group" aria-label={t('language')}>
-        {LANGUAGES.map((l) => (
-          <button
-            key={l.code}
-            type="button"
-            aria-pressed={lang === l.code}
-            onClick={() => setLang(l.code)}
-          >
-            {l.label}
-          </button>
-        ))}
-      </div>
+      <Logo size={36} />
+      <h1 className="brand">{BRAND_NAME}</h1>
+      <Link to="/settings" className="icon-btn" aria-label={t('settings')}>
+        ⚙
+      </Link>
     </header>
   )
 }
