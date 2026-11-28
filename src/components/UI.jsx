@@ -78,61 +78,6 @@ export function Field({ label, hint, children }) {
   )
 }
 
-/** Number input with a big stepper - easier than typing on a phone. */
-export function Stepper({ value, onChange, step = 0.5, min = 0, suffix }) {
-  const set = (v) => onChange(Math.max(min, Number(v.toFixed(2))))
-
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <button
-        type="button"
-        className="btn"
-        style={{ minWidth: 52, fontSize: '1.3rem', padding: 0 }}
-        onClick={() => set(Number(value || 0) - step)}
-        aria-label="decrease"
-      >
-        −
-      </button>
-      <div style={{ position: 'relative', flex: 1 }}>
-        <input
-          type="number"
-          inputMode="decimal"
-          value={value}
-          step={step}
-          min={min}
-          onChange={(e) => onChange(e.target.value)}
-          style={{ textAlign: 'center', fontWeight: 700, fontSize: '1.15rem' }}
-        />
-        {suffix && (
-          <span
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              right: 12,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--text-faint)',
-              fontSize: '0.8rem',
-              pointerEvents: 'none',
-            }}
-          >
-            {suffix}
-          </span>
-        )}
-      </div>
-      <button
-        type="button"
-        className="btn"
-        style={{ minWidth: 52, fontSize: '1.3rem', padding: 0 }}
-        onClick={() => set(Number(value || 0) + step)}
-        aria-label="increase"
-      >
-        +
-      </button>
-    </div>
-  )
-}
-
 /** Status badge, shared by list and detail screens. */
 export function StatusBadge({ status }) {
   const { t } = useApp()

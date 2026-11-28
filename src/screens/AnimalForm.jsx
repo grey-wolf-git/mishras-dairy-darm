@@ -5,6 +5,7 @@ import { useCollection } from '../hooks/useCollection'
 import {
   ANIMAL_STATUSES,
   ANIMAL_TYPES,
+  CALF_KINDS,
   BREED_SUGGESTIONS,
   CARE_TYPES,
   labelFor,
@@ -34,6 +35,7 @@ const blankAnimal = () => ({
   tagNo: '',
   name: '',
   type: 'cow',
+  calfKind: 'cow',
   breed: '',
   dob: '',
   status: 'healthy',
@@ -89,6 +91,7 @@ function AnimalEditor({ animal }) {
           tagNo: animal.tagNo ?? '',
           name: animal.name ?? '',
           type: animal.type ?? 'cow',
+          calfKind: animal.calfKind ?? 'cow',
           breed: animal.breed ?? '',
           dob: animal.dob ?? '',
           status: animal.status ?? 'healthy',
@@ -326,6 +329,17 @@ function AnimalEditor({ animal }) {
             label={t('animalType')}
           />
         </Field>
+
+        {form.type === 'calf' && (
+          <Field label={t('calfKind')}>
+            <Segmented
+              value={form.calfKind}
+              options={CALF_KINDS.map((c) => ({ value: c.value, label: t(c.labelKey) }))}
+              onChange={(v) => set('calfKind', v)}
+              label={t('calfKind')}
+            />
+          </Field>
+        )}
 
         <div className="field-row">
           <Field label={t('tagNo')}>

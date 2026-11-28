@@ -47,3 +47,48 @@ if (isConfigured) {
 }
 
 export { app, auth, db }
+
+/**
+ * Create a new login without disturbing the current one.
+ *
+ * Creating a user with the normal `auth` instance signs the *current* user out
+ * and signs in the new one. Using a second, throwaway Firebase app instance
+ * keeps the owner signed in while a worker account is created.
+ *
+ * Returns the new user's uid.
+ */
+export async function createAuthUser(email, password) {
+  const { initializeApp: initApp, deleteApp } = await import('firebase/app')
+  const { getAuth: getAuthOf, createUserWithEmailAndPassword, signOut: signOutOf } =
+    await import('firebase/auth')
+
+  const secondary = initApp(config, `secondary-${Date.now()}`)
+  try {
+    const secondaryAuth = getAuthOf(secondary)
+    const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password)
+    const uid = cred.user.uid
+    // The secondary session is not needed; drop it so only the owner stays in.
+    await signOutOf(secondaryAuth)
+    return uid
+  } finally {
+    await deleteApp(secondary)
+  }
+}
+
+/** Set a user's password from the owner's session (secondary app again). */
+export async function setAuthPassword(email, newPassword) {
+  const { initializeApp: initApp, deleteApp } = await import('firebase/app')
+  const { getAuth: getAuthOf, signInWithEmailAndPassword, updatePassword, signOut: signOutOf } =
+    await import('firebase/auth')
+
+  const secondary = initApp(config, `secondary-pw-${Date.now()}`)
+  try {
+    const a = getAuthOf(secondary)
+    const cred = await signInWithEmailAndPassword(a, email, newPassword)
+    void cred
+    await updatePassword(cred.user, newPassword)
+    await signOutOf(a)
+  } finally {
+    await deleteApp(secondary)
+  }
+}

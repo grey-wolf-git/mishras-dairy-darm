@@ -176,8 +176,66 @@ npm run dev      # local dev server
 npm run build    # production build into dist/
 npm run preview  # serve the production build locally
 npm run lint     # oxlint
+npm run icons    # regenerate the app icons from the cow artwork
 firebase deploy --only hosting
 ```
+
+## Deploying to Vercel
+
+`vercel.json` is already set up (SPA routing, asset caching, no framework
+guessing). The only thing Vercel cannot infer is the Firebase config, because
+`.env.local` is deliberately git-ignored.
+
+**1. Push the repo to GitHub** (Vercel deploys from a repo, not a folder).
+
+**2. Import it at** <https://vercel.com/new>. Vercel detects Vite automatically;
+leave build settings alone.
+
+**3. Add the six environment variables** in
+**Project → Settings → Environment Variables**, for **Production** and
+**Preview**. Copy the values from your local `.env.local`:
+
+| Name | Value |
+|---|---|
+| `VITE_FIREBASE_API_KEY` | your apiKey |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `mishra-s-dairy-farm-d721d.firebaseapp.com` |
+| `VITE_FIREBASE_PROJECT_ID` | `mishra-s-dairy-farm-d721d` |
+| `VITE_FIREBASE_STORAGE_BUCKET` | `mishra-s-dairy-farm-d721d.firebasestorage.app` |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `342179831135` |
+| `VITE_FIREBASE_APP_ID` | `1:342179831135:web:a94b8b515cb6c83b62aaea` |
+
+These are build-time values: the app bakes them in at build. **If you skip this
+step, the deployed site silently runs in demo mode** — it looks fine but saves
+nothing to your shared database.
+
+**4. Deploy.** You get `https://<project>.vercel.app`.
+
+**5. Authorise the new domain in Firebase.** Firebase only accepts sign-in from
+domains it knows about:
+
+**Firebase Console → Authentication → Settings → Authorized domains → Add
+domain** → paste your `*.vercel.app` domain.
+
+Without this step, sign-in fails on the deployed site with
+`auth/unauthorized-domain` even though it works locally.
+
+### Deploying with the CLI instead
+
+```bash
+npx vercel login          # interactive - must be run by you
+npx vercel                # preview deployment
+npx vercel --prod         # production
+```
+
+The CLI still needs the same environment variables added in the Vercel
+dashboard, or set with `npx vercel env add`.
+
+### Vercel vs Firebase Hosting
+
+Both are free and both work. Firebase Hosting keeps everything in one dashboard
+and needs no separate domain authorisation; Vercel gives faster previews and
+easier GitHub integration. Nothing in the app is tied to either — pick one.
+
 
 ## Notes / limits
 

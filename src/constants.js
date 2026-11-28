@@ -1,11 +1,41 @@
 // Shared enums. `key` is what goes in Firestore; the label comes from i18n.
 
+// Roles are stored per-user in the `profiles` collection in Firestore.
+// Nothing about who is owner is hardcoded in the app.
+export const ROLES = [
+  { value: 'owner', labelKey: 'roleOwner' },
+  { value: 'worker', labelKey: 'roleWorker' },
+]
+
 // Animal types. Bull was deliberately removed - the farm has no bull.
+//
+// A calf is additionally described by `calfKind` (cow calf or buffalo calf),
+// because "buffalo calf" and "cow calf" are different animals to a farmer but
+// both are just `type: 'calf'` for the milk/reporting logic.
 export const ANIMAL_TYPES = [
   { value: 'cow', labelKey: 'cow' },
   { value: 'buffalo', labelKey: 'buffalo' },
   { value: 'calf', labelKey: 'calf' },
 ]
+
+export const CALF_KINDS = [
+  { value: 'cow', labelKey: 'calfOfCow' },
+  { value: 'buffalo', labelKey: 'calfOfBuffalo' },
+]
+
+/** What kind of animal is this, counting a calf's parent species? */
+export function speciesOf(animal) {
+  if (animal?.type === 'calf') return animal.calfKind || 'cow'
+  return animal?.type || 'cow'
+}
+
+/** Human label key for the animal, e.g. 'calfOfBuffalo' or 'cow'. */
+export function typeLabelKey(animal) {
+  if (animal?.type === 'calf') {
+    return animal.calfKind === 'buffalo' ? 'calfOfBuffalo' : 'calfOfCow'
+  }
+  return animal?.type === 'buffalo' ? 'buffalo' : animal?.type === 'cow' ? 'cow' : 'calf'
+}
 
 // Health / lifecycle state. Kept separate from the breeding flags below:
 // "status" answers "how is this animal doing right now", while `lactating`

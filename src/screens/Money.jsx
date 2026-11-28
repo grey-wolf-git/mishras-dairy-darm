@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useExpensesForMonth, useIncomeForMonth, useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
-import { currentMonthBounds, formatDate, formatMoney } from '../db'
+import { currentMonthBounds, formatDate, formatMoney, repo } from '../db'
 import { Empty, Spinner, useToast } from '../components/UI'
 
 const sum = (rows) => rows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
@@ -17,6 +17,13 @@ export default function Money() {
   const { rows: expenses, loading: l1 } = useExpensesForMonth(bounds)
   const { rows: incomes, loading: l2 } = useIncomeForMonth(bounds)
   const { rows: animals } = useCollection('animals')
+
+  // Deleting a wrong entry has to be possible; a typo otherwise inflates the
+  // month's totals forever.
+  const remove = async (collection, id) => {
+    if (!window.confirm(t('confirmDelete'))) return
+    await repo.remove(collection, id)
+  }
 
   const rows = tab === 'expense' ? expenses : incomes
   const totalExpense = sum(expenses)
@@ -94,6 +101,14 @@ export default function Money() {
               <span className={`row-amount ${tab === 'expense' ? 'neg' : 'pos'}`}>
                 {tab === 'expense' ? '−' : '+'}₹{formatMoney(r.amount)}
               </span>
+              <button
+                type="button"
+                className="row-delete"
+                aria-label={t('delete')}
+                onClick={() => remove(tab === 'expense' ? 'expenses' : 'income', r.id)}
+              >
+                ✕
+              </button>
             </div>
           ))}
         </div>

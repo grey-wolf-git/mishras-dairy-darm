@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AppProvider, useApp } from './context/AppContext'
-import { useAuthUser } from './screens/Login'
+import { AuthProvider, useAuth } from './context/AuthContext'
 import Login from './screens/Login'
 import Header from './components/Header'
 import BottomNav from './components/BottomNav'
@@ -15,6 +15,7 @@ import Money from './screens/Money'
 import MoneyForm from './screens/MoneyForm'
 import Reports from './screens/Reports'
 import Settings from './screens/Settings'
+import Users from './screens/Users'
 
 function Chrome({ children }) {
   const { t } = useApp()
@@ -39,6 +40,7 @@ function Shell() {
   return (
     <Chrome>
       <Routes>
+        {/* Home is the landing screen after sign-in. */}
         <Route path="/" element={<Dashboard />} />
         <Route path="/milk" element={<Milk />} />
         <Route path="/animals" element={<Animals />} />
@@ -48,6 +50,7 @@ function Shell() {
         <Route path="/money/:kind/new" element={<MoneyFormRoute />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/users" element={<Users />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Chrome>
@@ -63,17 +66,19 @@ function MoneyFormRoute() {
 export default function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
-        <AuthGate />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <AuthGate />
+        </BrowserRouter>
+      </AuthProvider>
     </AppProvider>
   )
 }
 
 function AuthGate() {
-  const { user, ready } = useAuthUser()
+  const { user, authReady } = useAuth()
 
-  if (!ready) {
+  if (!authReady) {
     return (
       <div className="app">
         <Spinner />
@@ -81,6 +86,7 @@ function AuthGate() {
     )
   }
 
+  // Not signed in -> login. Signing in always lands on Home ("/").
   if (!user) return <Login />
 
   return <Shell />

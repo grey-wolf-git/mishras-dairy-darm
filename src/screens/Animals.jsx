@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { ANIMAL_TYPES, INACTIVE_STATUSES, labelFor } from '../constants'
+import { ANIMAL_TYPES, INACTIVE_STATUSES, typeLabelKey } from '../constants'
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
 import { todayISO } from '../db'
 import {
@@ -82,7 +82,7 @@ export default function Animals() {
             const state = animalState(a, today)
             const age = ageFromDob(a.dob, today)
             const subtitleParts = [
-              labelFor(ANIMAL_TYPES, a.type, t),
+              t(typeLabelKey(a)),
               a.tagNo ? `#${a.tagNo}` : '',
               a.breed || '',
               age ? t('ageYearsMonths', { y: age.years, m: age.months }) : '',

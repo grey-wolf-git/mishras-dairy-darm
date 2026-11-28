@@ -1,13 +1,14 @@
 rules_version = '2';
 
-// Village Dairy Farm - Firestore security rules
+// Mishra's Dairy Farm - Firestore security rules
 //
-// Design: a small, closed group. Anyone with a valid login can read and write
-// farm data; nobody without a login can do anything. Accounts are created by
-// the owner in the Firebase console, so there is no public sign-up path.
+// Two roles, stored per user in profiles/{uid}.role:
+//   owner  - full access: create/edit/delete everything, manage people
+//   worker - can record daily work (milk, expenses, care, milk animals)
+//            but cannot delete records or manage people
 //
-// This is deliberately simple rather than per-document permissioned: 5 trusted
-// people sharing one farm's books. It is NOT a multi-tenant app.
+// Nobody without a login can do anything. Accounts are created by the owner
+// from inside the app (or the Firebase console).
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -16,30 +17,94 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Only these collections exist. Anything else is denied by default.
+    function myProfile() {
+      return get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data;
+    }
+
+    function isOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && myProfile().role == 'owner';
+    }
+
+    // ---- farm records ----
+    // Workers record; only the owner deletes. Keeps an accidental tap from
+    // wiping a month of records, while nobody is blocked from entering data.
     match /animals/{doc} {
-      allow read, create, update, delete: if signedIn();
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if isOwner();
     }
 
     match /milk/{doc} {
-      allow read, create, update, delete: if signedIn();
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if isOwner();
     }
 
     match /expenses/{doc} {
-      allow read, create, update, delete: if signedIn();
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if isOwner();
     }
 
     match /income/{doc} {
-      allow read, create, update, delete: if signedIn();
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if isOwner();
     }
 
     match /careEvents/{doc} {
-      allow read, create, update, delete: if signedIn();
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if isOwner();
     }
 
-    match /settings/{doc} {
+    // ---- profiles ----
+    match /profiles/{uid} {
       allow read: if signedIn();
-      allow write: if false;   // changed only from the console, by the owner
+
+      // Create your own profile. You may claim 'owner' only if no owner exists
+      // yet - that is how the very first account bootstraps itself.
+      allow create: if signedIn()
+        && uid == request.auth.uid
+        && (
+          request.resource.data.role == 'worker'
+          || (request.resource.data.role == 'owner' && !ownerExists())
+        );
+
+      // Your own name/phone, but never your own role - EXCEPT the one-time
+      // bootstrap: while no owner exists at all, the person may claim it.
+      // Only one account can ever win that race, and only before the farm has
+      // an owner, so it cannot be used to escalate later.
+      allow update: if signedIn() && (
+        (
+          uid == request.auth.uid
+          && (
+            request.resource.data.role == resource.data.role
+            || (request.resource.data.role == 'owner' && !ownerExists())
+          )
+        )
+        || isOwner()
+      );
+
+      // Remove people in the Firebase console; the owner may also clear a
+      // profile document from the app's People screen.
+      allow delete: if isOwner();
+    }
+
+    // Does any profile already have the owner role?
+    function ownerExists() {
+      return exists(/databases/$(database)/documents/roleIndex/owner);
+    }
+
+    // A tiny marker document the app writes when the first owner is claimed.
+    // Rules cannot scan a collection, so this is how "does an owner exist"
+    // is answered in O(1).
+    match /roleIndex/{key} {
+      allow read: if signedIn();
+      allow create: if signedIn() && key == 'owner' && !ownerExists();
+      allow update, delete: if isOwner();
     }
   }
 }

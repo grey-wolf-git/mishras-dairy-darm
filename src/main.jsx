@@ -12,6 +12,6 @@ createRoot(document.getElementById('root')).render(
 
 if (isDemo) {
   console.info(
-    '[Village Dairy Farm] Demo mode: no Firebase config found, data is stored in this browser only.',
+    "[Mishra's Dairy Farm] Demo mode: no cloud config found, data stays in this browser only.",
   )
 }

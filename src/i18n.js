@@ -37,6 +37,10 @@ export const strings = {
     hi: 'इंटरनेट नहीं है — जानकारी फ़ोन में सेव हो रही है, बाद में अपने आप भेज दी जाएगी।',
     en: 'No internet — saving on this phone, will sync automatically later.',
   },
+  offlineBannerSimple: {
+    hi: 'इंटरनेट नहीं है — जानकारी फ़ोन में सेव हो रही है, बाद में अपने आप भेज दी जाएगी।',
+    en: 'No internet. Saving on this phone — it will be sent later automatically.',
+  },
 
   // ---- nav ----
   navHome: { hi: 'होम', en: 'Home' },
@@ -51,15 +55,23 @@ export const strings = {
   password: { hi: 'पासवर्ड', en: 'Password' },
   loginBtn: { hi: 'लॉग इन', en: 'Sign in' },
   logout: { hi: 'लॉग आउट', en: 'Sign out' },
-  loginError: { hi: 'ईमेल या पासवर्ड ग़लत है', en: 'Wrong email or password' },
-  loginHint: {
-    hi: 'खाता एडमिन बनाता है। अपना ईमेल और पासवर्ड पूछ लें।',
-    en: 'Accounts are created by the farm admin. Ask them for your login.',
+  loginError: { hi: 'नाम या पासवर्ड ग़लत है', en: 'Wrong name or password' },
+  loginOffline: {
+    hi: 'इंटरनेट नहीं है। कनेक्शन जाँचें और दोबारा कोशिश करें।',
+    en: 'No internet. Check your connection and try again.',
   },
-  demoMode: { hi: 'डेमो मोड', en: 'Demo mode' },
+  loginTooMany: {
+    hi: 'बहुत बार ग़लत कोशिश हुई। कुछ देर बाद कोशिश करें।',
+    en: 'Too many attempts. Please wait a while and try again.',
+  },
+  loginHint: {
+    hi: 'लॉग इन मालिक बनाता है। मालिक से अपना ईमेल और पासवर्ड ले लें।',
+    en: 'The farm owner creates logins. Ask the owner for your name and password.',
+  },
+  demoMode: { hi: 'सिर्फ़ इस फ़ोन में', en: 'This phone only' },
   demoModeHint: {
-    hi: 'डेटा सिर्फ़ इस फ़ोन में सेव होगा। असली इस्तेमाल के लिए Firebase जोड़ें।',
-    en: 'Data stays on this phone only. Add Firebase config for real use.',
+    hi: 'जानकारी सिर्फ़ इस फ़ोन में रहेगी।',
+    en: 'Data stays on this phone only.',
   },
 
   // ---- dashboard ----
@@ -87,6 +99,9 @@ export const strings = {
   buffalo: { hi: 'भैंस', en: 'Buffalo' },
   calf: { hi: 'बछड़ा/बछड़ी', en: 'Calf' },
   bull: { hi: 'साँड़', en: 'Bull' },
+  calfOfCow: { hi: 'बछड़ा (गाय का)', en: 'Cow calf' },
+  calfOfBuffalo: { hi: 'बछड़ा (भैंस का)', en: 'Buffalo calf' },
+  calfKind: { hi: 'बछड़ा किसका', en: 'Calf of' },
   status: { hi: 'स्थिति', en: 'Status' },
   statusHealthy: { hi: 'स्वस्थ', en: 'Healthy' },
   statusIll: { hi: 'बीमार', en: 'Ill' },
@@ -225,6 +240,112 @@ export const strings = {
     en: 'Changes the language for the whole app.',
   },
   signedInAs: { hi: 'लॉग इन है', en: 'Signed in as' },
+
+  // ---- profile & roles ----
+  profile: { hi: 'प्रोफ़ाइल', en: 'Profile' },
+  myProfile: { hi: 'मेरी प्रोफ़ाइल', en: 'My profile' },
+  displayName: { hi: 'नाम', en: 'Name' },
+  displayNameHint: {
+    hi: 'यह नाम ऐप में दिखेगा।',
+    en: 'This is the name shown in the app.',
+  },
+  phone: { hi: 'मोबाइल नंबर', en: 'Phone' },
+  role: { hi: 'भूमिका', en: 'Role' },
+  roleOwner: { hi: 'मालिक', en: 'Owner' },
+  roleWorker: { hi: 'मज़दूर', en: 'Worker' },
+  roleOwnerHint: {
+    hi: 'मालिक सभी का हिसाब देख और बदल सकता है।',
+    en: 'The owner can see and manage everything.',
+  },
+  roleWorkerHint: {
+    hi: 'मज़दूर रोज़ का दूध और खर्च दर्ज कर सकता है।',
+    en: 'A worker records daily milk and expenses.',
+  },
+  profileSaved: { hi: 'प्रोफ़ाइल सेव हो गई', en: 'Profile saved' },
+  saveFailed: {
+    hi: 'सेव नहीं हो सका। दोबारा कोशिश करें।',
+    en: 'Could not save. Please try again.',
+  },
+  users: { hi: 'लोग', en: 'People' },
+  onlyOwnerUsers: {
+    hi: 'सिर्फ़ मालिक लोगों को जोड़ या बदल सकता है।',
+    en: 'Only the owner can add or change people.',
+  },
+  noUsersYet: { hi: 'अभी कोई और नहीं', en: 'Nobody else yet' },
+  addUserHint: {
+    hi: 'नया व्यक्ति जोड़ें — उसे ऊपर “+ नया व्यक्ति” से जोड़ सकते हैं।',
+    en: 'Add someone with the “+ Add person” button above.',
+  },
+  you: { hi: 'आप', en: 'you' },
+  changeRole: { hi: 'भूमिका बदलें', en: 'Change role' },
+  makeOwner: { hi: 'मालिक बनाएँ', en: 'Make owner' },
+  makeWorker: { hi: 'मज़दूर बनाएँ', en: 'Make worker' },
+  roleChanged: { hi: 'भूमिका बदल गई', en: 'Role changed' },
+
+  // ---- people management (owner) ----
+  addPerson: { hi: 'नया व्यक्ति', en: 'Add person' },
+  personAdded: { hi: 'व्यक्ति जुड़ गया', en: 'Person added' },
+  personRemoved: { hi: 'व्यक्ति हट गया', en: 'Person removed' },
+  emailLoginHint: {
+    hi: 'इसी ईमेल और पासवर्ड से वह ऐप में लॉग इन करेगा।',
+    en: 'They will sign in to the app with this email and password.',
+  },
+  // Plain-language login words for village users: a short name, not an email.
+  username: { hi: 'लॉग इन नाम', en: 'Login name' },
+  usernameHint: {
+    hi: 'छोटा नाम लिखें, जैसे ramesh। ईमेल की ज़रूरत नहीं।',
+    en: 'A short name like ramesh. No email needed.',
+  },
+  usernamePlaceholder: { hi: 'ramesh', en: 'ramesh' },
+  namePlaceholder: { hi: 'जैसे: रमेश', en: 'e.g. Ramesh' },
+  passwordPlaceholder: { hi: 'कम से कम 6 अक्षर', en: 'at least 6 characters' },
+  loginIdentifier: { hi: 'लॉग इन नाम', en: 'Login name' },
+  loginIdentifierHint: {
+    hi: 'जो नाम मालिक ने दिया है वही लिखें।',
+    en: 'Type the name the owner gave you.',
+  },
+  passwordHint: {
+    hi: 'कम से कम 6 अक्षर। इसे उन्हें बता दें।',
+    en: 'At least 6 characters. Tell them this password.',
+  },
+  errEmailInUse: {
+    hi: 'यह नाम पहले से किसी का है। दूसरा नाम चुनें।',
+    en: 'That name is already taken. Pick another.',
+  },
+  errWeakPassword: {
+    hi: 'पासवर्ड कम से कम 6 अक्षर का हो।',
+    en: 'Password must be at least 6 characters.',
+  },
+  errBadEmail: {
+    hi: 'नाम ठीक नहीं है। सिर्फ़ अक्षर और अंक लिखें, कम से कम 3।',
+    en: 'That name is not valid. Use letters and numbers, at least 3.',
+  },
+  confirmRoleChange: {
+    hi: '{name} की भूमिका बदलनी है?',
+    en: "Change {name}'s role?",
+  },
+  confirmRemovePerson: {
+    hi: '{name} को हटाना है? उनका डेटा नहीं मिटेगा।',
+    en: 'Remove {name}? Their records are kept.',
+  },
+  ownerCanDoAll: {
+    hi: 'मालिक हर चीज़ जोड़, बदल और हटा सकता है — पशु, दूध, खर्च, देखभाल और लोग। मज़दूर दर्ज कर सकते हैं, मिटा नहीं सकते।',
+    en: 'The owner can add, edit and delete everything — animals, milk, expenses, care and people. Workers can record but not delete.',
+  },
+  claimOwner: { hi: 'मुझे मालिक बनाएँ', en: 'Make me the owner' },
+  claimOwnerHint: {
+    hi: 'फार्म में अभी कोई मालिक नहीं है। अगर आप मालिक हैं तो यह दबाएँ। यह सिर्फ़ तभी काम करेगा जब और कोई मालिक न हो।',
+    en: 'This farm has no owner yet. Tap this if you are the owner. It only works while no owner exists.',
+  },
+  claimedOwner: { hi: 'अब आप मालिक हैं', en: 'You are now the owner' },
+  claimOwnerFailed: {
+    hi: 'मालिक नहीं बन सका। दोबारा कोशिश करें या मदद लें।',
+    en: 'Could not claim ownership. Try again or get help.',
+  },
+  removeLoginNote: {
+    hi: 'हटाने पर उसका हिसाब सुरक्षित रहता है।',
+    en: 'Their records are kept after removal.',
+  },
 }
 
 /** Translate a key. Returns the key itself if missing, so gaps are visible. */
