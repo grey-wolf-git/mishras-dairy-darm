@@ -165,7 +165,9 @@ export function AuthProvider({ children }) {
       profile,
       profileLoading,
       role: profile?.role ?? null,
-      isOwner: profile?.role === 'owner',
+      // Owner-level access: edit and delete records.
+      isOwner: profile?.role === 'owner' || profile?.role === 'super_owner',
+      isSuperOwner: profile?.role === 'super_owner',
       displayName: profile?.displayName || user?.email?.split('@')[0] || '',
       saveProfile,
       setUserRole,

@@ -102,6 +102,42 @@ export const strings = {
   calfOfCow: { hi: 'बछड़ा (गाय का)', en: 'Cow calf' },
   calfOfBuffalo: { hi: 'बछड़ा (भैंस का)', en: 'Buffalo calf' },
   calfKind: { hi: 'बछड़ा किसका', en: 'Calf of' },
+  parent: { hi: 'माँ / माता-पिता', en: 'Parent' },
+  parentHint: {
+    hi: 'अगर यह किसी पशु का बच्चा है तो उसे चुनें। न हो तो “कोई नहीं” रहने दें।',
+    en: 'Pick the mother if this animal was born here. Leave "None" otherwise.',
+  },
+  noParent: { hi: 'कोई नहीं', en: 'None' },
+  children: { hi: 'बच्चे', en: 'Offspring' },
+
+  // ---- purchase info (informational, never counted in profit) ----
+  purchaseInfo: { hi: 'खरीद की जानकारी', en: 'Purchase details' },
+  purchasePrice: { hi: 'खरीद की कीमत (₹)', en: 'Purchase price (₹)' },
+  purchaseDate: { hi: 'खरीद की तारीख', en: 'Purchase date' },
+  notInProfit: { hi: 'मुनाफ़े में नहीं जुड़ेगा', en: 'not counted in profit' },
+  purchaseHint: {
+    hi: 'यह सिर्फ़ जानकारी के लिए है — पशु खरीदने का पैसा महीने के खर्च या मुनाफ़े में नहीं जुड़ेगा।',
+    en: 'This is for information only — the purchase price is never added to monthly expenses or profit.',
+  },
+
+  // ---- destructive actions, stated plainly ----
+  deleteAnimal: { hi: 'यह पशु हमेशा के लिए हटाएँ', en: 'Delete this animal permanently' },
+  deleteAnimalNote: {
+    hi: 'हटाने पर इस पशु का पूरा रिकॉर्ड (दूध, खर्च, देखभाल) भी हट जाएगा। इसकी जगह “बेच दिया” या “मर गया” चुनना बेहतर है — तब हिसाब सुरक्षित रहता है।',
+    en: 'This also deletes its milk, expense and care records. Choosing "Sold" or "Died" instead keeps the history intact.',
+  },
+  confirmDeleteAnimal: {
+    hi: '{name} और उसका पूरा रिकॉर्ड हमेशा के लिए हट जाएगा। पक्का करना है?',
+    en: 'Delete {name} and all their records permanently?',
+  },
+  confirmDeleteExpense: {
+    hi: '₹{amount} का यह खर्च हटाना है? महीने का हिसाब बदल जाएगा।',
+    en: 'Delete this ₹{amount} expense? The monthly total will change.',
+  },
+  confirmDeleteIncome: {
+    hi: '₹{amount} की यह आमदनी हटानी है? महीने का हिसाब बदल जाएगा।',
+    en: 'Delete this ₹{amount} income entry? The monthly total will change.',
+  },
   status: { hi: 'स्थिति', en: 'Status' },
   statusHealthy: { hi: 'स्वस्थ', en: 'Healthy' },
   statusIll: { hi: 'बीमार', en: 'Ill' },
@@ -163,6 +199,21 @@ export const strings = {
   milkSaved: { hi: 'दूध सेव हो गया', en: 'Milk saved' },
   selectAnimal: { hi: 'पशु चुनें', en: 'Select animal' },
   noMilkYet: { hi: 'आज का दूध दर्ज नहीं है', en: 'No milk recorded today' },
+  editMilk: { hi: 'दूध का रिकॉर्ड बदलें', en: 'Edit milk entry' },
+  deleteMilkEntry: { hi: 'यह दूध का रिकॉर्ड हटाएँ', en: 'Delete this milk entry' },
+  deleteMilkNote: {
+    hi: 'इससे आज का और महीने का दूध कम हो जाएगा।',
+    en: "This removes it from today's and the month's totals.",
+  },
+  confirmDeleteMilk: {
+    hi: '{when} का {litres} लीटर दूध हटाना है? हिसाब बदल जाएगा।',
+    en: 'Delete the {litres} L entry from {when}? The totals will change.',
+  },
+  onlyOwnerEdit: {
+    hi: 'सिर्फ़ मालिक दर्ज किया हुआ दूध बदल या हटा सकता है।',
+    en: 'Only an owner can edit or delete recorded milk.',
+  },
+  roleSuperOwner: { hi: 'सुपर मालिक', en: 'Super owner' },
 
   // ---- money ----
   money: { hi: 'हिसाब', en: 'Money' },
@@ -254,12 +305,16 @@ export const strings = {
   roleOwner: { hi: 'मालिक', en: 'Owner' },
   roleWorker: { hi: 'मज़दूर', en: 'Worker' },
   roleOwnerHint: {
-    hi: 'मालिक सभी का हिसाब देख और बदल सकता है।',
-    en: 'The owner can see and manage everything.',
+    hi: 'मालिक दर्ज किया हुआ दूध, खर्च और देखभाल बदल या हटा सकता है।',
+    en: 'An owner can edit and delete milk, expenses and care records.',
+  },
+  roleSuperOwnerHint: {
+    hi: 'सुपर मालिक सब कुछ कर सकता है — लोग जोड़ना, भूमिका बदलना और पशु हटाना भी।',
+    en: 'A super owner can do everything, including managing people and deleting animals.',
   },
   roleWorkerHint: {
-    hi: 'मज़दूर रोज़ का दूध और खर्च दर्ज कर सकता है।',
-    en: 'A worker records daily milk and expenses.',
+    hi: 'मज़दूर रोज़ का दूध और खर्च दर्ज कर सकता है, पर पुराना हिसाब बदल नहीं सकता।',
+    en: 'A worker records daily milk and expenses, but cannot change past records.',
   },
   profileSaved: { hi: 'प्रोफ़ाइल सेव हो गई', en: 'Profile saved' },
   saveFailed: {
@@ -321,13 +376,14 @@ export const strings = {
     en: 'That name is not valid. Use letters and numbers, at least 3.',
   },
   confirmRoleChange: {
-    hi: '{name} की भूमिका बदलनी है?',
-    en: "Change {name}'s role?",
+    hi: '{name} की भूमिका बदलकर “{role}” करनी है?',
+    en: "Change {name}'s role to \"{role}\"?",
   },
   confirmRemovePerson: {
-    hi: '{name} को हटाना है? उनका डेटा नहीं मिटेगा।',
-    en: 'Remove {name}? Their records are kept.',
+    hi: '{name} को फार्म से हटाना है? उसका दर्ज किया हुआ सारा हिसाब सुरक्षित रहेगा, बस वह और लॉग इन नहीं कर पाएगा।',
+    en: "Remove {name} from the farm? All their records stay safe, they simply can no longer sign in.",
   },
+  removePerson: { hi: 'इस व्यक्ति को हटाएँ', en: 'Remove this person' },
   ownerCanDoAll: {
     hi: 'मालिक हर चीज़ जोड़, बदल और हटा सकता है — पशु, दूध, खर्च, देखभाल और लोग। मज़दूर दर्ज कर सकते हैं, मिटा नहीं सकते।',
     en: 'The owner can add, edit and delete everything — animals, milk, expenses, care and people. Workers can record but not delete.',

@@ -9,7 +9,7 @@ import { BRAND_NAME } from '../components/Logo'
 
 export default function Settings() {
   const { t, lang, setLang } = useApp()
-  const { profile, profileLoading, isOwner, saveProfile, user } = useAuth()
+  const { profile, profileLoading, isOwner, isSuperOwner, saveProfile, user } = useAuth()
   const { show, toastNode } = useToast()
 
   const [name, setName] = useState('')
@@ -54,8 +54,8 @@ export default function Settings() {
           <div className="row-main">
             <div className="row-title">
               {profile?.displayName || user?.email}
-              <span className={`badge ${isOwner ? 'lactating' : 'type'}`}>
-                {t(isOwner ? 'roleOwner' : 'roleWorker')}
+              <span className={`badge ${isSuperOwner ? 'owner' : isOwner ? 'lactating' : 'type'}`}>
+                {isSuperOwner ? `⭐ ${t('roleSuperOwner')}` : isOwner ? `👑 ${t('roleOwner')}` : t('roleWorker')}
               </span>
             </div>
             <div className="row-sub">{user?.email}</div>
@@ -76,9 +76,11 @@ export default function Settings() {
           />
         </Field>
 
-        <Field label={t('role')} hint={isOwner ? t('roleOwnerHint') : t('roleWorkerHint')}>
+        <Field label={t('role')} hint={isSuperOwner ? t('roleSuperOwnerHint') : isOwner ? t('roleOwnerHint') : t('roleWorkerHint')}>
           <div className="muted" style={{ padding: '4px 0' }}>
-            <strong>{t(isOwner ? 'roleOwner' : 'roleWorker')}</strong>
+            <strong>
+              {t(isSuperOwner ? 'roleSuperOwner' : isOwner ? 'roleOwner' : 'roleWorker')}
+            </strong>
           </div>
         </Field>
 

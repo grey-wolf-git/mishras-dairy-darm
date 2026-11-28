@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { ANIMAL_TYPES, INACTIVE_STATUSES, typeLabelKey } from '../constants'
+import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
 import { todayISO } from '../db'
 import {
@@ -81,11 +81,13 @@ export default function Animals() {
           {shown.map((a) => {
             const state = animalState(a, today)
             const age = ageFromDob(a.dob, today)
+            const mother = a.parentId ? animals.find((x) => x.id === a.parentId) : null
             const subtitleParts = [
               t(typeLabelKey(a)),
               a.tagNo ? `#${a.tagNo}` : '',
               a.breed || '',
               age ? t('ageYearsMonths', { y: age.years, m: age.months }) : '',
+              mother ? `👩 ${mother.name || `#${mother.tagNo}`}` : '',
             ].filter(Boolean)
 
             return (
@@ -108,14 +110,14 @@ export default function Animals() {
                     flexShrink: 0,
                   }}
                 >
-                  {a.type === 'buffalo' ? '🐃' : a.type === 'cow' ? '🐄' : '🐮'}
+                  {typeEmoji(a)}
                 </div>
                 <div className="row-main">
                   <div className="row-title">
                     <span className="row-label">{a.name || `#${a.tagNo || '—'}`}</span>
                     <StatusBadge status={a.status} />
-                    {a.type !== 'calf' && <MilkBadge lactating={state.lactating} />}
-                    {a.type !== 'calf' && <PregnancyBadge pregnant={state.pregnant} />}
+                    <MilkBadge lactating={state.lactating} />
+                    <PregnancyBadge pregnant={state.pregnant} />
                     <StateFlagBadges flags={state.flags} />
                   </div>
                   <div className="row-sub">{subtitleParts.join(' · ')}</div>

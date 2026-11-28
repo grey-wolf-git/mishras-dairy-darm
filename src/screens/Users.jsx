@@ -92,9 +92,14 @@ export default function Users() {
     }
   }
 
-  const toggleRole = async (p) => {
-    const next = p.role === 'owner' ? 'worker' : 'owner'
-    if (!window.confirm(t('confirmRoleChange', { name: p.displayName || p.email }))) return
+  // Cycle worker -> owner -> super owner -> worker.
+  const NEXT_ROLE = { worker: 'owner', owner: 'super_owner', super_owner: 'worker' }
+  const roleLabel = (v) =>
+    t(v === 'super_owner' ? 'roleSuperOwner' : v === 'owner' ? 'roleOwner' : 'roleWorker')
+
+  const cycleRole = async (p) => {
+    const next = NEXT_ROLE[p.role] || 'worker'
+    if (!window.confirm(t('confirmRoleChange', { name: p.displayName || p.email, role: roleLabel(next) }))) return
     await changeRole(p.id, next)
     show(t('roleChanged'))
   }
@@ -160,6 +165,13 @@ export default function Users() {
               >
                 {t('roleOwner')}
               </button>
+              <button
+                type="button"
+                aria-pressed={form.role === 'super_owner'}
+                onClick={() => set('role', 'super_owner')}
+              >
+                {t('roleSuperOwner')}
+              </button>
             </div>
           </Field>
 
@@ -180,13 +192,14 @@ export default function Users() {
           {profiles.map((p) => {
             const isMe = p.id === user?.uid
             const owner = p.role === 'owner'
+            const sup = p.role === 'super_owner'
             return (
               <div key={p.id} className="row">
                 <div className="row-main">
                   <div className="row-title">
                     <span className="row-label">{p.displayName || p.email}</span>
-                    <span className={`badge ${owner ? 'owner' : 'type'}`}>
-                      {owner ? `👑 ${t('roleOwner')}` : t('roleWorker')}
+                    <span className={`badge ${sup ? 'owner' : owner ? 'lactating' : 'type'}`}>
+                      {sup ? `⭐ ${t('roleSuperOwner')}` : owner ? `👑 ${t('roleOwner')}` : t('roleWorker')}
                     </span>
                     {isMe && <span className="badge type">{t('you')}</span>}
                   </div>
@@ -198,10 +211,21 @@ export default function Users() {
 
                 {!isMe && (
                   <div style={{ display: 'flex', gap: 2, flex: '0 0 auto' }}>
-                    <button type="button" className="row-icon" title={t('changeRole')} onClick={() => toggleRole(p)}>
-                      {owner ? '↓' : '👑'}
+                    <button
+                      type="button"
+                      className="row-icon"
+                      title={`${t('changeRole')} → ${roleLabel(NEXT_ROLE[p.role] || 'worker')}`}
+                      onClick={() => cycleRole(p)}
+                    >
+                      {sup ? '↓' : owner ? '⭐' : '👑'}
                     </button>
-                    <button type="button" className="row-icon danger" title={t('delete')} onClick={() => remove(p)}>
+                    <button
+                      type="button"
+                      className="row-icon danger"
+                      title={t('removePerson')}
+                      aria-label={`${t('removePerson')}: ${p.displayName || p.email}`}
+                      onClick={() => remove(p)}
+                    >
                       ✕
                     </button>
                   </div>

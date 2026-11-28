@@ -2,13 +2,16 @@ rules_version = '2';
 
 // Mishra's Dairy Farm - Firestore security rules
 //
-// Two roles, stored per user in profiles/{uid}.role:
-//   owner  - full access: create/edit/delete everything, manage people
-//   worker - can record daily work (milk, expenses, care, milk animals)
-//            but cannot delete records or manage people
+// Three roles, stored per user in profiles/{uid}.role:
 //
-// Nobody without a login can do anything. Accounts are created by the owner
-// from inside the app (or the Firebase console).
+//   super_owner - everything: manage people (including other owners) and
+//                 delete animals outright
+//   owner       - full records access: add, EDIT and delete milk, money,
+//                 care entries
+//   worker      - records daily work; cannot edit or delete existing records
+//
+// Nobody without a login can do anything. Logins are created by a super owner
+// from inside the app.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -21,90 +24,99 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data;
     }
 
-    function isOwner() {
+    function role() {
       return signedIn()
         && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
-        && myProfile().role == 'owner';
+        ? myProfile().role
+        : '';
+    }
+
+    // Owner or super owner: may edit and delete records.
+    function canEdit() {
+      return role() == 'owner' || role() == 'super_owner';
+    }
+
+    // Super owner only: manage people, delete animals.
+    function isSuperOwner() {
+      return role() == 'super_owner';
+    }
+
+    function ownerExists() {
+      return exists(/databases/$(database)/documents/roleIndex/owner);
     }
 
     // ---- farm records ----
-    // Workers record; only the owner deletes. Keeps an accidental tap from
-    // wiping a month of records, while nobody is blocked from entering data.
+    // Everyone signed in may add. Only owners may change or remove what is
+    // already recorded, so a worker cannot rewrite last month's numbers.
+
+    // Animals: records are shared, but only a super owner may delete one,
+    // because deleting an animal also destroys its history.
     match /animals/{doc} {
       allow read: if signedIn();
-      allow create, update: if signedIn();
-      allow delete: if isOwner();
+      allow create: if signedIn();
+      allow update: if canEdit();
+      allow delete: if isSuperOwner();
     }
 
     match /milk/{doc} {
       allow read: if signedIn();
-      allow create, update: if signedIn();
-      allow delete: if isOwner();
+      allow create: if signedIn();
+      allow update, delete: if canEdit();
     }
 
     match /expenses/{doc} {
       allow read: if signedIn();
-      allow create, update: if signedIn();
-      allow delete: if isOwner();
+      allow create: if signedIn();
+      allow update, delete: if canEdit();
     }
 
     match /income/{doc} {
       allow read: if signedIn();
-      allow create, update: if signedIn();
-      allow delete: if isOwner();
+      allow create: if signedIn();
+      allow update, delete: if canEdit();
     }
 
     match /careEvents/{doc} {
       allow read: if signedIn();
-      allow create, update: if signedIn();
-      allow delete: if isOwner();
+      allow create: if signedIn();
+      allow update, delete: if canEdit();
     }
 
     // ---- profiles ----
     match /profiles/{uid} {
       allow read: if signedIn();
 
-      // Create your own profile. You may claim 'owner' only if no owner exists
-      // yet - that is how the very first account bootstraps itself.
+      // Your own first profile. You may claim super_owner only if nobody holds
+      // it yet - that is how the very first account bootstraps itself.
       allow create: if signedIn()
         && uid == request.auth.uid
         && (
           request.resource.data.role == 'worker'
-          || (request.resource.data.role == 'owner' && !ownerExists())
+          || request.resource.data.role == 'owner'
+          || (request.resource.data.role == 'super_owner' && !ownerExists())
         );
 
-      // Your own name/phone, but never your own role - EXCEPT the one-time
-      // bootstrap: while no owner exists at all, the person may claim it.
-      // Only one account can ever win that race, and only before the farm has
-      // an owner, so it cannot be used to escalate later.
       allow update: if signedIn() && (
-        (
-          uid == request.auth.uid
-          && (
-            request.resource.data.role == resource.data.role
-            || (request.resource.data.role == 'owner' && !ownerExists())
-          )
-        )
-        || isOwner()
+        // your own name/phone, but never your own role
+        (uid == request.auth.uid
+          && request.resource.data.role == resource.data.role)
+        // one-time bootstrap of the first super owner
+        || (uid == request.auth.uid
+          && request.resource.data.role == 'super_owner'
+          && !ownerExists())
+        // or you are a super owner, changing anyone's role
+        || isSuperOwner()
       );
 
-      // Remove people in the Firebase console; the owner may also clear a
-      // profile document from the app's People screen.
-      allow delete: if isOwner();
+      // Removing people is a super-owner action.
+      allow delete: if isSuperOwner();
     }
 
-    // Does any profile already have the owner role?
-    function ownerExists() {
-      return exists(/databases/$(database)/documents/roleIndex/owner);
-    }
-
-    // A tiny marker document the app writes when the first owner is claimed.
-    // Rules cannot scan a collection, so this is how "does an owner exist"
-    // is answered in O(1).
+    // Marker used to answer "does a super owner exist" in O(1).
     match /roleIndex/{key} {
       allow read: if signedIn();
       allow create: if signedIn() && key == 'owner' && !ownerExists();
-      allow update, delete: if isOwner();
+      allow update, delete: if isSuperOwner();
     }
   }
 }

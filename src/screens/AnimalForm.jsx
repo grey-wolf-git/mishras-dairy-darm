@@ -5,7 +5,6 @@ import { useCollection } from '../hooks/useCollection'
 import {
   ANIMAL_STATUSES,
   ANIMAL_TYPES,
-  CALF_KINDS,
   BREED_SUGGESTIONS,
   CARE_TYPES,
   labelFor,
@@ -35,11 +34,15 @@ const blankAnimal = () => ({
   tagNo: '',
   name: '',
   type: 'cow',
-  calfKind: 'cow',
   breed: '',
   dob: '',
   status: 'healthy',
   statusNote: '',
+  parentId: '',
+  // What the animal cost to buy. Informational only - it is never counted as
+  // an expense, so it does not affect monthly profit.
+  purchasePrice: '',
+  purchaseDate: '',
   lactating: true,
   pregnant: false,
   lastCalvingDate: '',
@@ -53,7 +56,7 @@ export default function AnimalForm() {
   const { id } = useParams()
   const { rows: animals, loading } = useCollection('animals')
 
-  if (!id) return <AnimalEditor animal={null} />
+  if (!id) return <AnimalEditor animal={null} allAnimals={animals} />
 
   if (loading && !animals.length) return <Spinner />
 
@@ -70,14 +73,14 @@ export default function AnimalForm() {
   if (!animal) return <Spinner />
 
   // key forces a fresh editor (and fresh local state) if the animal changes.
-  return <AnimalEditor key={animal.id} animal={animal} />
+  return <AnimalEditor key={animal.id} animal={animal} allAnimals={animals} />
 }
 
 /**
  * The editor. Seeded directly from the animal prop - remounting is the reset,
  * so there is no "hydrate from effect" step.
  */
-function AnimalEditor({ animal }) {
+function AnimalEditor({ animal, allAnimals }) {
   const { t, lang } = useApp()
   const nav = useNavigate()
   const id = animal?.id
@@ -90,17 +93,14 @@ function AnimalEditor({ animal }) {
       ? {
           tagNo: animal.tagNo ?? '',
           name: animal.name ?? '',
-          type: animal.type ?? 'cow',
-          calfKind: animal.calfKind ?? 'cow',
+          type: animal.type === 'buffalo' ? 'buffalo' : 'cow',
           breed: animal.breed ?? '',
           dob: animal.dob ?? '',
           status: animal.status ?? 'healthy',
           statusNote: animal.statusNote ?? '',
-          lactating: animal.lactating ?? true,
-          pregnant: animal.pregnant ?? false,
-          lastCalvingDate: animal.lastCalvingDate ?? '',
-          expectedCalvingDate: animal.expectedCalvingDate ?? '',
-          lactationNo: animal.lactationNo ?? '',
+          parentId: animal.parentId ?? '',
+          purchasePrice: animal.purchasePrice ?? '',
+          purchaseDate: animal.purchaseDate ?? '',
         }
       : {}),
   }))
@@ -124,10 +124,13 @@ function AnimalEditor({ animal }) {
       tagNo: form.tagNo.trim(),
       name: form.name.trim(),
       breed: form.breed.trim(),
-      // A calf is never milked; keeping the flag honest avoids wrong reports.
-      lactating: form.type === 'calf' ? false : Boolean(form.lactating),
+      lactating: Boolean(form.lactating),
       pregnant: Boolean(form.pregnant),
       lactationNo: form.lactationNo === '' ? '' : Number(form.lactationNo),
+      // Informational only. Deliberately NOT written to `expenses`, so buying an
+      // animal never shows up as a monthly loss.
+      purchasePrice: form.purchasePrice === '' ? '' : Number(form.purchasePrice),
+      purchaseDate: form.purchaseDate || '',
       statusUpdatedAt: today,
     }
     try {
@@ -189,7 +192,8 @@ function AnimalEditor({ animal }) {
   }
 
   const remove = async () => {
-    if (!window.confirm(t('confirmDelete'))) return
+    const label = form.name || `#${form.tagNo}`
+    if (!window.confirm(t('confirmDeleteAnimal', { name: label }))) return
     await repo.remove('animals', id)
     nav('/animals')
   }
@@ -202,6 +206,11 @@ function AnimalEditor({ animal }) {
     ? minusDays(form.expectedCalvingDate, 60)
     : ''
   const breeds = BREED_SUGGESTIONS[form.type] ?? []
+
+  // Parent can be any other animal on the farm (usually the mother).
+  const possibleParents = (allAnimals || [])
+    .filter((a) => a.id !== id)
+    .sort((x, y) => String(x.name || x.tagNo).localeCompare(String(y.name || y.tagNo)))
 
   return (
     <div className="screen">
@@ -221,7 +230,7 @@ function AnimalEditor({ animal }) {
             <MilkBadge lactating={state.lactating} />
             <PregnancyBadge pregnant={state.pregnant} />
             <StateFlagBadges flags={state.flags} />
-            {form.type !== 'calf' && form.breed && (
+            {form.breed && (
               <span className="badge type">{form.breed}</span>
             )}
           </div>
@@ -324,22 +333,11 @@ function AnimalEditor({ animal }) {
             value={form.type}
             options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
             onChange={(v) =>
-              setForm((f) => ({ ...f, type: v, lactating: v === 'calf' ? false : f.lactating }))
+              setForm((f) => ({ ...f, type: v }))
             }
             label={t('animalType')}
           />
         </Field>
-
-        {form.type === 'calf' && (
-          <Field label={t('calfKind')}>
-            <Segmented
-              value={form.calfKind}
-              options={CALF_KINDS.map((c) => ({ value: c.value, label: t(c.labelKey) }))}
-              onChange={(v) => set('calfKind', v)}
-              label={t('calfKind')}
-            />
-          </Field>
-        )}
 
         <div className="field-row">
           <Field label={t('tagNo')}>
@@ -350,21 +348,30 @@ function AnimalEditor({ animal }) {
           </Field>
         </div>
 
-        {form.type !== 'calf' && (
-          <Field label={t('breed')} hint={t('breedHint')}>
-            <input
-              value={form.breed}
-              onChange={(e) => set('breed', e.target.value)}
-              list="breed-suggestions"
-              placeholder={breeds[0] ?? ''}
-            />
-            <datalist id="breed-suggestions">
-              {breeds.map((b) => (
-                <option key={b} value={b} />
-              ))}
-            </datalist>
-          </Field>
-        )}
+        <Field label={t('breed')} hint={t('breedHint')}>
+          <input
+            value={form.breed}
+            onChange={(e) => set('breed', e.target.value)}
+            list="breed-suggestions"
+            placeholder={breeds[0] ?? ''}
+          />
+          <datalist id="breed-suggestions">
+            {breeds.map((b) => (
+              <option key={b} value={b} />
+            ))}
+          </datalist>
+        </Field>
+
+        <Field label={t('parent')} hint={t('parentHint')}>
+          <select value={form.parentId} onChange={(e) => set('parentId', e.target.value)}>
+            <option value="">{t('noParent')}</option>
+            {(possibleParents || []).map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
+              </option>
+            ))}
+          </select>
+        </Field>
 
         <Field label={t('dob')} hint={age ? t('ageYearsMonths', { y: age.years, m: age.months }) : t('optional')}>
           <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
@@ -384,12 +391,40 @@ function AnimalEditor({ animal }) {
         </Field>
       </div>
 
-      {form.type !== 'calf' && (
-        <>
-          <div className="section-title">
-            <h2>{t('milkCycle')}</h2>
-          </div>
-          <div className="card">
+      <div className="section-title">
+        <h2>{t('purchaseInfo')}</h2>
+        <span className="hint">{t('notInProfit')}</span>
+      </div>
+      <div className="card">
+        <div className="field-row">
+          <Field label={t('purchasePrice')} hint={t('optional')}>
+            <input
+              type="number"
+              inputMode="numeric"
+              min="0"
+              value={form.purchasePrice}
+              onChange={(e) => set('purchasePrice', e.target.value)}
+              placeholder="0"
+            />
+          </Field>
+          <Field label={t('purchaseDate')} hint={t('optional')}>
+            <input
+              type="date"
+              value={form.purchaseDate}
+              onChange={(e) => set('purchaseDate', e.target.value)}
+              max={today}
+            />
+          </Field>
+        </div>
+        <p className="muted" style={{ fontSize: '0.78rem', lineHeight: 1.5 }}>
+          {t('purchaseHint')}
+        </p>
+      </div>
+
+      <div className="section-title">
+        <h2>{t('milkCycle')}</h2>
+      </div>
+      <div className="card">
             <Field label={t('lactating')}>
               <YesNo value={form.lactating} onChange={(v) => set('lactating', v)} label={t('lactating')} />
             </Field>
@@ -422,9 +457,7 @@ function AnimalEditor({ animal }) {
                 />
               </Field>
             </div>
-          </div>
-        </>
-      )}
+      </div>
 
       <div style={{ marginTop: 14 }}>
         <button type="button" className="btn primary" disabled={busy || !canSave} onClick={save}>
@@ -489,9 +522,12 @@ function AnimalEditor({ animal }) {
           )}
 
           <div style={{ marginTop: 20 }}>
-            <button type="button" className="btn danger" onClick={remove}>
-              {t('delete')}
+            <button type="button" className="btn danger" style={{ width: '100%' }} onClick={remove}>
+              {t('deleteAnimal')}
             </button>
+            <p className="muted" style={{ marginTop: 8, fontSize: '0.76rem', lineHeight: 1.5 }}>
+              {t('deleteAnimalNote')}
+            </p>
           </div>
         </>
       )}

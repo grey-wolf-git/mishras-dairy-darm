@@ -1,40 +1,41 @@
 // Shared enums. `key` is what goes in Firestore; the label comes from i18n.
 
 // Roles are stored per-user in the `profiles` collection in Firestore.
-// Nothing about who is owner is hardcoded in the app.
+// Nothing about who holds which role is hardcoded in the app.
+//
+//   super_owner - everything, plus managing owners and deleting animals
+//   owner       - full records access: edit and delete milk, money, care
+//   worker      - records daily work; cannot edit or delete existing records
 export const ROLES = [
+  { value: 'super_owner', labelKey: 'roleSuperOwner' },
   { value: 'owner', labelKey: 'roleOwner' },
   { value: 'worker', labelKey: 'roleWorker' },
 ]
 
-// Animal types. Bull was deliberately removed - the farm has no bull.
-//
-// A calf is additionally described by `calfKind` (cow calf or buffalo calf),
-// because "buffalo calf" and "cow calf" are different animals to a farmer but
-// both are just `type: 'calf'` for the milk/reporting logic.
+/** Roles allowed to edit or delete existing records. */
+export const EDIT_ROLES = ['super_owner', 'owner']
+
+// Animal types. Just two: a cow or a buffalo. A young animal is still a cow or
+// a buffalo - its age tells you it is young, and `parentId` links it to its
+// mother. There is no separate "calf" type and no bull (the farm has none).
 export const ANIMAL_TYPES = [
   { value: 'cow', labelKey: 'cow' },
   { value: 'buffalo', labelKey: 'buffalo' },
-  { value: 'calf', labelKey: 'calf' },
 ]
 
-export const CALF_KINDS = [
-  { value: 'cow', labelKey: 'calfOfCow' },
-  { value: 'buffalo', labelKey: 'calfOfBuffalo' },
-]
-
-/** What kind of animal is this, counting a calf's parent species? */
-export function speciesOf(animal) {
-  if (animal?.type === 'calf') return animal.calfKind || 'cow'
-  return animal?.type || 'cow'
+/** Label key for an animal's type, tolerating older records with type 'calf'. */
+export function typeLabelKey(animal) {
+  const t = animal?.type
+  if (t === 'buffalo') return 'buffalo'
+  if (t === 'cow') return 'cow'
+  // Legacy records created before the type was simplified.
+  if (t === 'calf') return animal?.calfKind === 'buffalo' ? 'buffalo' : 'cow'
+  return 'cow'
 }
 
-/** Human label key for the animal, e.g. 'calfOfBuffalo' or 'cow'. */
-export function typeLabelKey(animal) {
-  if (animal?.type === 'calf') {
-    return animal.calfKind === 'buffalo' ? 'calfOfBuffalo' : 'calfOfCow'
-  }
-  return animal?.type === 'buffalo' ? 'buffalo' : animal?.type === 'cow' ? 'cow' : 'calf'
+/** Emoji for a list row. */
+export function typeEmoji(animal) {
+  return animal?.type === 'buffalo' || animal?.calfKind === 'buffalo' ? '🐃' : '🐄'
 }
 
 // Health / lifecycle state. Kept separate from the breeding flags below:

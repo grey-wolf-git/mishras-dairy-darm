@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkForDate } from '../hooks/useCollection'
 import { INACTIVE_STATUSES, SESSIONS, labelFor } from '../constants'
 import { repo, todayISO, formatDate } from '../db'
@@ -8,6 +9,7 @@ import { Empty, Field, Segmented, Spinner, useToast } from '../components/UI'
 
 export default function Milk() {
   const { t, lang } = useApp()
+  const { isOwner } = useAuth()
   const { show, toastNode } = useToast()
   const nav = useNavigate()
 
@@ -179,6 +181,11 @@ export default function Milk() {
                 <span className="row-amount">
                   {m.litres} {t('litresShort')}
                 </span>
+                {isOwner && (
+                  <Link to={`/milk/${m.id}`} className="row-icon" aria-label={t('editMilk')} title={t('editMilk')}>
+                    ✎
+                  </Link>
+                )}
               </div>
             )
           })}

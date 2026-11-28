@@ -20,9 +20,15 @@ export default function Money() {
 
   // Deleting a wrong entry has to be possible; a typo otherwise inflates the
   // month's totals forever.
-  const remove = async (collection, id) => {
-    if (!window.confirm(t('confirmDelete'))) return
-    await repo.remove(collection, id)
+  const remove = async (collection, row) => {
+    const isExpense = collection === 'expenses'
+    const amount = `₹${formatMoney(row.amount)}`
+    const what = isExpense
+      ? t('confirmDeleteExpense', { amount })
+      : t('confirmDeleteIncome', { amount })
+    // The button below says exactly which entry it removes; this confirms it.
+    if (!window.confirm(what)) return
+    await repo.remove(collection, row.id)
   }
 
   const rows = tab === 'expense' ? expenses : incomes
@@ -104,8 +110,9 @@ export default function Money() {
               <button
                 type="button"
                 className="row-delete"
-                aria-label={t('delete')}
-                onClick={() => remove(tab === 'expense' ? 'expenses' : 'income', r.id)}
+                aria-label={`${t('delete')} ₹${formatMoney(r.amount)}`}
+                title={`${t('delete')} ₹${formatMoney(r.amount)}`}
+                onClick={() => remove(tab === 'expense' ? 'expenses' : 'income', r)}
               >
                 ✕
               </button>

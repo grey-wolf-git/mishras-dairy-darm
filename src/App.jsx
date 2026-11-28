@@ -9,6 +9,7 @@ import { useOnline } from './hooks/useOnline'
 
 import Dashboard from './screens/Dashboard'
 import Milk from './screens/Milk'
+import MilkEdit from './screens/MilkEdit'
 import Animals from './screens/Animals'
 import AnimalForm from './screens/AnimalForm'
 import Money from './screens/Money'
@@ -43,6 +44,7 @@ function Shell() {
         {/* Home is the landing screen after sign-in. */}
         <Route path="/" element={<Dashboard />} />
         <Route path="/milk" element={<Milk />} />
+        <Route path="/milk/:id" element={<MilkEdit />} />
         <Route path="/animals" element={<Animals />} />
         <Route path="/animals/new" element={<AnimalForm />} />
         <Route path="/animals/:id" element={<AnimalForm />} />
