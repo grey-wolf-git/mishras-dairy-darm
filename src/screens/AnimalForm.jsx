@@ -214,14 +214,16 @@ function AnimalEditor({ animal, allAnimals }) {
 
   return (
     <div className="screen">
-      <div className="section-title">
-        <h2>{isEdit ? form.name || `#${form.tagNo}` : t('addAnimal')}</h2>
-        {isEdit && (
+      {/* The title lives here once. For a new animal it is also the form
+          heading below, so this row only appears when editing. */}
+      {isEdit && (
+        <div className="section-title">
+          <h2>{form.name || `#${form.tagNo}`}</h2>
           <button type="button" className="btn ghost" onClick={() => setCareOpen((v) => !v)}>
             + {t('addCare')}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {isEdit && (
         <>
@@ -323,9 +325,13 @@ function AnimalEditor({ animal, allAnimals }) {
         </>
       )}
 
-      <div className="section-title">
-        <h2>{isEdit ? t('animalDetail') : t('addAnimal')}</h2>
-      </div>
+      {/* Only for a new animal - when editing, the name is the page title
+          above, so repeating it here would be noise. */}
+      {!isEdit && (
+        <div className="section-title">
+          <h2>{t('addAnimal')}</h2>
+        </div>
+      )}
 
       <div className="card">
         <Field label={t('animalType')}>
