@@ -8,31 +8,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png'],
-      manifest: {
-        name: 'Village Dairy Farm',
-        short_name: 'Dairy Farm',
-        description: 'Milk, animal and expense records for a small dairy farm.',
-        theme_color: '#15803d',
-        background_color: '#faf8f4',
-        display: 'standalone',
-        orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
-        lang: 'hi',
-        icons: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-          {
-            src: '/icon-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-      },
+      // Branding is always English, so the manifest is an explicit file rather
+      // than being generated from translated strings.
+      manifest: false,
+      includeAssets: ['favicon.svg', 'manifest.json', 'icon-192.png', 'icon-512.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
         // Never cache Firebase / Google endpoints - Firestore handles its own
         // offline cache and stale API responses would be worse than no cache.
         navigateFallbackDenylist: [/^\/__/],

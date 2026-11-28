@@ -5,6 +5,7 @@ import { isDemo } from '../db'
 import { useApp } from '../context/AppContext'
 import { LANGUAGES } from '../i18n'
 import { Field } from '../components/UI'
+import Logo, { BRAND_NAME } from '../components/Logo'
 
 export function useAuthUser() {
   const [user, setUser] = useState(isDemo ? { uid: 'demo', email: 'demo@farm.local' } : null)
@@ -45,9 +46,7 @@ export default function Login() {
     <div className="login-wrap">
       <div className="login-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div className="login-logo" aria-hidden="true">
-            🐄
-          </div>
+          <Logo size={56} />
           <div className="lang-toggle" style={{ background: '#f0fdf4' }}>
             {LANGUAGES.map((l) => (
               <button
@@ -63,7 +62,7 @@ export default function Login() {
           </div>
         </div>
 
-        <h1>{t('appName')}</h1>
+        <h1 style={{ marginTop: 14 }}>{BRAND_NAME}</h1>
         <p className="sub">{t('tagline')}</p>
 
         {error && <div className="form-error">{error}</div>}

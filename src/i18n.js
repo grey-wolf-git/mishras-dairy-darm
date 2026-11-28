@@ -10,8 +10,10 @@ export const LANGUAGES = [
 
 export const strings = {
   // ---- app shell ----
-  appName: { hi: 'गाँव की डेयरी', en: 'Village Dairy Farm' },
+  // The brand name is always English and is NOT translated - it lives in
+  // src/components/Logo.jsx as BRAND_NAME.
   tagline: { hi: 'दूध, पशु और खर्च का हिसाब', en: 'Milk, animals and money' },
+  appName: { hi: "Mishra's Dairy Farm", en: "Mishra's Dairy Farm" },
   loading: { hi: 'लोड हो रहा है…', en: 'Loading…' },
   save: { hi: 'सेव करें', en: 'Save' },
   saving: { hi: 'सेव हो रहा है…', en: 'Saving…' },
@@ -93,8 +95,31 @@ export const strings = {
   statusDry: { hi: 'सूखा (दूध बंद)', en: 'Dry' },
   statusSold: { hi: 'बेच दिया', en: 'Sold' },
   statusDied: { hi: 'मर गया', en: 'Died' },
+
+  // ---- reproduction / lactation flags ----
+  milkCycle: { hi: 'दूध और प्रजनन', en: 'Milk & breeding' },
+  lactating: { hi: 'दूध दे रही है', en: 'Lactating' },
+  notLactating: { hi: 'दूध नहीं दे रही', en: 'Not lactating' },
+  pregnant: { hi: 'गर्भवती', en: 'Pregnant' },
+  notPregnant: { hi: 'गर्भवती नहीं', en: 'Not pregnant' },
+  yes: { hi: 'हाँ', en: 'Yes' },
+  no: { hi: 'नहीं', en: 'No' },
+  calvingDate: { hi: 'बच्चा होने की तारीख', en: 'Calving date' },
+  expectedCalving: { hi: 'बच्चा होने की संभावित तारीख', en: 'Expected calving' },
+  daysToCalving: { hi: 'दिन बाकी', en: 'days to go' },
+  lastCalving: { hi: 'पिछला बच्चा', en: 'Last calving' },
+  lactationNo: { hi: 'कौन-सा बच्चा (लैक्टेशन)', en: 'Lactation number' },
+  monthsPregnant: { hi: 'गर्भ (महीने)', en: 'Months pregnant' },
+  dryOffDate: { hi: 'दूध बंद करने की तारीख', en: 'Dry-off date' },
+  dueForDryOff: { hi: 'दूध बंद करने का समय', en: 'Due for dry-off' },
+  closeToCalving: { hi: 'बच्चा नज़दीक', en: 'Calving soon' },
   statusNote: { hi: 'स्थिति की जानकारी', en: 'Status note' },
   statusUpdated: { hi: 'स्थिति बदली', en: 'Status updated' },
+  breedHint: {
+    hi: 'जैसे: HF, जर्सी, मुर्रा, साहीवाल, गिर',
+    en: 'e.g. HF, Jersey, Murrah, Sahiwal, Gir',
+  },
+  ageYearsMonths: { hi: '{y} साल {m} महीने', en: '{y}y {m}m' },
   animalDetail: { hi: 'पशु का ब्यौरा', en: 'Animal details' },
   careTimeline: { hi: 'देखभाल का रिकॉर्ड', en: 'Care history' },
   milkHistory: { hi: 'दूध का रिकॉर्ड', en: 'Milk history' },

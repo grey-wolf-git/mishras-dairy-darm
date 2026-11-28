@@ -2,9 +2,25 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { ANIMAL_STATUSES, ANIMAL_TYPES, CARE_TYPES, labelFor } from '../constants'
+import {
+  ANIMAL_STATUSES,
+  ANIMAL_TYPES,
+  BREED_SUGGESTIONS,
+  CARE_TYPES,
+  labelFor,
+} from '../constants'
 import { repo, todayISO, formatDate, formatMoney } from '../db'
-import { Field, Segmented, Spinner, StatusBadge } from '../components/UI'
+import { ageFromDob, animalState, minusDays } from '../lib/animalState'
+import {
+  Field,
+  MilkBadge,
+  PregnancyBadge,
+  Segmented,
+  Spinner,
+  StateFlagBadges,
+  StatusBadge,
+  YesNo,
+} from '../components/UI'
 
 const EMPTY_CARE = {
   type: 'vaccination',
@@ -13,6 +29,21 @@ const EMPTY_CARE = {
   cost: '',
   nextDueDate: '',
 }
+
+const blankAnimal = () => ({
+  tagNo: '',
+  name: '',
+  type: 'cow',
+  breed: '',
+  dob: '',
+  status: 'healthy',
+  statusNote: '',
+  lactating: true,
+  pregnant: false,
+  lastCalvingDate: '',
+  expectedCalvingDate: '',
+  lactationNo: '',
+})
 
 /** Route wrapper: loads the animal, then hands off to the editor. */
 export default function AnimalForm() {
@@ -41,29 +72,39 @@ export default function AnimalForm() {
 }
 
 /**
- * The editor. Receives the animal as a prop and seeds state directly from it,
- * so there is no "hydrate from effect" step - remounting is the reset.
+ * The editor. Seeded directly from the animal prop - remounting is the reset,
+ * so there is no "hydrate from effect" step.
  */
 function AnimalEditor({ animal }) {
   const { t, lang } = useApp()
   const nav = useNavigate()
   const id = animal?.id
   const isEdit = Boolean(id)
+  const today = todayISO()
 
   const [form, setForm] = useState(() => ({
-    tagNo: animal?.tagNo ?? '',
-    name: animal?.name ?? '',
-    type: animal?.type ?? 'cow',
-    breed: animal?.breed ?? '',
-    dob: animal?.dob ?? '',
-    status: animal?.status ?? 'healthy',
-    statusNote: animal?.statusNote ?? '',
+    ...blankAnimal(),
+    ...(animal
+      ? {
+          tagNo: animal.tagNo ?? '',
+          name: animal.name ?? '',
+          type: animal.type ?? 'cow',
+          breed: animal.breed ?? '',
+          dob: animal.dob ?? '',
+          status: animal.status ?? 'healthy',
+          statusNote: animal.statusNote ?? '',
+          lactating: animal.lactating ?? true,
+          pregnant: animal.pregnant ?? false,
+          lastCalvingDate: animal.lastCalvingDate ?? '',
+          expectedCalvingDate: animal.expectedCalvingDate ?? '',
+          lactationNo: animal.lactationNo ?? '',
+        }
+      : {}),
   }))
   const [busy, setBusy] = useState(false)
   const [careOpen, setCareOpen] = useState(false)
   const [care, setCare] = useState(EMPTY_CARE)
 
-  // Scoped queries. When creating, these are harmless no-match queries.
   const scope = [['animalId', '==', id ?? '__new__']]
   const { rows: milkRows } = useCollection('milk', { where: scope })
   const { rows: careRows } = useCollection('careEvents', { where: scope })
@@ -80,7 +121,11 @@ function AnimalEditor({ animal }) {
       tagNo: form.tagNo.trim(),
       name: form.name.trim(),
       breed: form.breed.trim(),
-      statusUpdatedAt: todayISO(),
+      // A calf is never milked; keeping the flag honest avoids wrong reports.
+      lactating: form.type === 'calf' ? false : Boolean(form.lactating),
+      pregnant: Boolean(form.pregnant),
+      lactationNo: form.lactationNo === '' ? '' : Number(form.lactationNo),
+      statusUpdatedAt: today,
     }
     try {
       if (isEdit) await repo.update('animals', id, data)
@@ -91,24 +136,51 @@ function AnimalEditor({ animal }) {
     }
   }
 
+  /** Save a field immediately from a chip/badge control (detail view only). */
+  const quickUpdate = async (patch) => {
+    setForm((f) => ({ ...f, ...patch }))
+    await repo.update('animals', id, patch)
+  }
+
   const saveCare = async () => {
     await repo.add('careEvents', {
       animalId: id,
-      date: care.date || todayISO(),
+      date: care.date || today,
       type: care.type,
       details: care.details.trim(),
       cost: Number(care.cost) || 0,
       nextDueDate: care.nextDueDate || '',
     })
-    // Recording an illness flags the animal for attention automatically.
+
     if (care.type === 'illness') {
       await repo.update('animals', id, {
         status: 'ill',
-        statusUpdatedAt: care.date || todayISO(),
+        statusUpdatedAt: care.date || today,
         statusNote: care.details.trim(),
       })
       setForm((f) => ({ ...f, status: 'ill', statusNote: care.details.trim() }))
     }
+
+    // Recording a calving sets the milk cycle going again and restarts the
+    // reproduction clock, which is what the farmer would expect it to do.
+    if (care.type === 'calving') {
+      const patch = {
+        lactating: true,
+        pregnant: false,
+        lastCalvingDate: care.date || today,
+        expectedCalvingDate: '',
+        lactationNo: form.lactationNo === '' ? 1 : Number(form.lactationNo) + 1,
+      }
+      await repo.update('animals', id, patch)
+      setForm((f) => ({ ...f, ...patch }))
+    }
+
+    // Recording a pregnancy check as positive flips the flag.
+    if (care.type === 'dry_off') {
+      await repo.update('animals', id, { lactating: false })
+      setForm((f) => ({ ...f, lactating: false }))
+    }
+
     setCare(EMPTY_CARE)
     setCareOpen(false)
   }
@@ -121,14 +193,17 @@ function AnimalEditor({ animal }) {
 
   const totalMilk = milkRows.reduce((a, r) => a + (Number(r.litres) || 0), 0)
   const ownExpense = expenseRows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
+  const state = animalState(form, today)
+  const age = ageFromDob(form.dob, today)
+  const dryOffDate = form.expectedCalvingDate
+    ? minusDays(form.expectedCalvingDate, 60)
+    : ''
+  const breeds = BREED_SUGGESTIONS[form.type] ?? []
 
   return (
     <div className="screen">
       <div className="section-title">
-        <h2>
-          {isEdit ? form.name || `#${form.tagNo}` : t('addAnimal')}{' '}
-          {isEdit && <StatusBadge status={form.status} />}
-        </h2>
+        <h2>{isEdit ? form.name || `#${form.tagNo}` : t('addAnimal')}</h2>
         {isEdit && (
           <button type="button" className="btn ghost" onClick={() => setCareOpen((v) => !v)}>
             + {t('addCare')}
@@ -138,14 +213,40 @@ function AnimalEditor({ animal }) {
 
       {isEdit && (
         <>
-          <div className="stat-grid">
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+            <StatusBadge status={form.status} />
+            <MilkBadge lactating={state.lactating} />
+            <PregnancyBadge pregnant={state.pregnant} />
+            <StateFlagBadges flags={state.flags} />
+            {form.type !== 'calf' && form.breed && (
+              <span className="badge type">{form.breed}</span>
+            )}
+          </div>
+
+          {state.pregnant && state.daysToCalving != null && state.daysToCalving >= 0 && (
+            <div className="card" style={{ background: 'var(--green-50)', borderColor: '#bbf7d0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="muted">{t('expectedCalving')}</span>
+                <strong className="num">
+                  {formatDate(form.expectedCalvingDate, lang)}
+                </strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                <span className="muted" />
+                <strong className="num" style={{ color: 'var(--green-700)', fontSize: '0.85rem' }}>
+                  {state.daysToCalving} {t('daysToCalving')}
+                </strong>
+              </div>
+            </div>
+          )}
+
+          <div className="stat-grid" style={{ marginTop: 12 }}>
             <div className="stat green">
               <div className="stat-label">🥛 {t('lifetimeMilk')}</div>
               <div className="stat-value">
                 {totalMilk.toFixed(1)} <small>{t('litresShort')}</small>
               </div>
-            </div>
-            <div className="stat amber">
+            </div>            <div className="stat amber">
               <div className="stat-label">💸 {t('costOfKeeping')}</div>
               <div className="stat-value">₹{formatMoney(ownExpense)}</div>
             </div>
@@ -190,18 +291,9 @@ function AnimalEditor({ animal }) {
               </button>
             </div>
           )}
-        </>
-      )}
 
-      <div className="section-title">
-        <h2>{isEdit ? t('animalDetail') : t('addAnimal')}</h2>
-      </div>
-
-      {isEdit && (
-        <>
-          <div className="section-title" style={{ marginTop: 0 }}>
+          <div className="section-title">
             <h2>{t('markStatus')}</h2>
-            <span className="hint">{t('statusUpdated')}</span>
           </div>
           <div className="chips" role="group" aria-label={t('markStatus')}>
             {ANIMAL_STATUSES.map((s) => (
@@ -210,13 +302,7 @@ function AnimalEditor({ animal }) {
                 type="button"
                 className="chip"
                 aria-pressed={form.status === s.value}
-                onClick={async () => {
-                  set('status', s.value)
-                  await repo.update('animals', id, {
-                    status: s.value,
-                    statusUpdatedAt: todayISO(),
-                  })
-                }}
+                onClick={() => quickUpdate({ status: s.value, statusUpdatedAt: today })}
               >
                 {t(s.labelKey)}
               </button>
@@ -225,15 +311,22 @@ function AnimalEditor({ animal }) {
         </>
       )}
 
+      <div className="section-title">
+        <h2>{isEdit ? t('animalDetail') : t('addAnimal')}</h2>
+      </div>
+
       <div className="card">
         <Field label={t('animalType')}>
           <Segmented
             value={form.type}
             options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
-            onChange={(v) => set('type', v)}
+            onChange={(v) =>
+              setForm((f) => ({ ...f, type: v, lactating: v === 'calf' ? false : f.lactating }))
+            }
             label={t('animalType')}
           />
         </Field>
+
         <div className="field-row">
           <Field label={t('tagNo')}>
             <input value={form.tagNo} onChange={(e) => set('tagNo', e.target.value)} inputMode="numeric" placeholder="12" />
@@ -242,14 +335,27 @@ function AnimalEditor({ animal }) {
             <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('optional')} />
           </Field>
         </div>
-        <div className="field-row">
-          <Field label={t('breed')} hint={t('optional')}>
-            <input value={form.breed} onChange={(e) => set('breed', e.target.value)} />
+
+        {form.type !== 'calf' && (
+          <Field label={t('breed')} hint={t('breedHint')}>
+            <input
+              value={form.breed}
+              onChange={(e) => set('breed', e.target.value)}
+              list="breed-suggestions"
+              placeholder={breeds[0] ?? ''}
+            />
+            <datalist id="breed-suggestions">
+              {breeds.map((b) => (
+                <option key={b} value={b} />
+              ))}
+            </datalist>
           </Field>
-          <Field label={t('dob')} hint={t('optional')}>
-            <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} />
-          </Field>
-        </div>
+        )}
+
+        <Field label={t('dob')} hint={age ? t('ageYearsMonths', { y: age.years, m: age.months }) : t('optional')}>
+          <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
+        </Field>
+
         <Field label={t('status')}>
           <select value={form.status} onChange={(e) => set('status', e.target.value)}>
             {ANIMAL_STATUSES.map((s) => (
@@ -262,6 +368,51 @@ function AnimalEditor({ animal }) {
         <Field label={t('statusNote')} hint={t('optional')}>
           <input value={form.statusNote} onChange={(e) => set('statusNote', e.target.value)} />
         </Field>
+      </div>
+
+      {form.type !== 'calf' && (
+        <>
+          <div className="section-title">
+            <h2>{t('milkCycle')}</h2>
+          </div>
+          <div className="card">
+            <Field label={t('lactating')}>
+              <YesNo value={form.lactating} onChange={(v) => set('lactating', v)} label={t('lactating')} />
+            </Field>
+
+            <Field label={t('pregnant')}>
+              <YesNo value={form.pregnant} onChange={(v) => set('pregnant', v)} label={t('pregnant')} />
+            </Field>
+
+            {form.pregnant && (
+              <Field label={t('expectedCalving')} hint={dryOffDate ? `${t('dueForDryOff')}: ${formatDate(dryOffDate, lang)}` : t('optional')}>
+                <input
+                  type="date"
+                  value={form.expectedCalvingDate}
+                  onChange={(e) => set('expectedCalvingDate', e.target.value)}
+                />
+              </Field>
+            )}
+
+            <div className="field-row">
+              <Field label={t('lastCalving')} hint={t('optional')}>
+                <input type="date" value={form.lastCalvingDate} onChange={(e) => set('lastCalvingDate', e.target.value)} max={today} />
+              </Field>
+              <Field label={t('lactationNo')} hint={t('optional')}>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  value={form.lactationNo}
+                  onChange={(e) => set('lactationNo', e.target.value)}
+                />
+              </Field>
+            </div>
+          </div>
+        </>
+      )}
+
+      <div style={{ marginTop: 14 }}>
         <button type="button" className="btn primary" disabled={busy || !canSave} onClick={save}>
           {busy ? t('saving') : t('save')}
         </button>

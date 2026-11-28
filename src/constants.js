@@ -1,24 +1,37 @@
 // Shared enums. `key` is what goes in Firestore; the label comes from i18n.
 
+// Animal types. Bull was deliberately removed - the farm has no bull.
 export const ANIMAL_TYPES = [
   { value: 'cow', labelKey: 'cow' },
   { value: 'buffalo', labelKey: 'buffalo' },
   { value: 'calf', labelKey: 'calf' },
-  { value: 'bull', labelKey: 'bull' },
 ]
 
+// Health / lifecycle state. Kept separate from the breeding flags below:
+// "status" answers "how is this animal doing right now", while `lactating`
+// and `pregnant` are its own attributes that can be true in several statuses.
 export const ANIMAL_STATUSES = [
   { value: 'healthy', labelKey: 'statusHealthy' },
   { value: 'ill', labelKey: 'statusIll' },
   { value: 'needs_care', labelKey: 'statusNeedsCare' },
-  { value: 'pregnant', labelKey: 'statusPregnant' },
-  { value: 'dry', labelKey: 'statusDry' },
   { value: 'sold', labelKey: 'statusSold' },
   { value: 'died', labelKey: 'statusDied' },
 ]
 
 // Sold and died animals keep their history but leave the working list.
 export const INACTIVE_STATUSES = ['sold', 'died']
+
+// Suggested breeds per type. Free text is allowed - these are just hints.
+export const BREED_SUGGESTIONS = {
+  cow: ['HF', 'Jersey', 'Gir', 'Sahiwal', 'Red Sindhi', 'Tharparkar', 'Rathi', 'Crossbred'],
+  buffalo: ['Murrah', 'Jaffarabadi', 'Mehsana', 'Surti', 'Nagpuri', 'Bhadawari'],
+  calf: [],
+}
+
+// A cow/buffalo is usually dried off about 60 days before calving.
+export const DRY_OFF_DAYS_BEFORE_CALVING = 60
+// Flag animals that are this close to calving on the dashboard.
+export const CALVING_SOON_DAYS = 21
 
 export const EXPENSE_CATEGORIES = [
   { value: 'feed', labelKey: 'catFeed' },

@@ -1,12 +1,23 @@
-# Village Dairy Farm (गाँव की डेयरी)
+# Mishra's Dairy Farm
 
-Milk, animal, care and money records for a small dairy farm (cows, buffaloes,
-calves). Built for ~5 users on phones, in Hindi and English.
+Milk, animal, care and money records for a dairy farm (cows, buffaloes, calves).
+Built for ~5 users on phones, with a Hindi / English interface.
+**The brand name is always English, in every language** (`src/components/Logo.jsx`
+→ `BRAND_NAME`).
 
 **Runs free.** React + Vite + Firebase (Firestore + Hosting), all on the free
 Spark plan. No server, no Cloud Functions, no credit card.
 
 ---
+
+## Branding
+
+- **Name:** Mishra's Dairy Farm (`BRAND_NAME` in `src/components/Logo.jsx`)
+- **Logo:** a cow mark drawn as SVG in `src/components/Logo.jsx`, used in the
+  header and the login screen. It is the same artwork as the app icon.
+- **Icons:** regenerate at any time with `npm run icons` (writes
+  `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `favicon.svg`).
+- **Palette:** primary green `#15803d`, deep green `#14532d`, cream `#faf8f4`.
 
 ## Quick start
 
@@ -23,12 +34,30 @@ localStorage. You can click through the whole app and try it out right away.
 
 | Screen | What it does |
 |---|---|
-| **Home** | Today's milk (morning/evening), animals needing care, month income/expense/profit |
+| **Home** | Today's milk (morning/evening), animals needing attention, month income/expense/profit |
 | **Milk** | Record milk — whole tank in one number, or per animal |
-| **Animals** | Profiles + status badges (healthy / ill / needs care / pregnant / dry / sold / died), care timeline, milk history, cost per animal |
+| **Animals** | Profiles, status, lactation + pregnancy, breed, care timeline, milk history, cost per animal |
 | **Money** | Expenses and income, marked **shared (whole farm)** or **for one animal** |
 | **Reports** | Monthly litres, income, expenses by category, profit, and profit per animal |
 | **Settings** | Language toggle, sign out |
+
+## Animal status vs. breeding flags
+
+Two separate ideas, deliberately not merged:
+
+- **Status** — how the animal is doing now: `healthy`, `ill`, `needs care`,
+  `sold`, `died`. This is a health/ownership state.
+- **Breeding & milk flags** — `lactating` and `pregnant` are their own
+  true/false fields, because a pregnant animal can also be ill.
+
+Everything else is **derived**, never stored twice (`src/lib/animalState.js`):
+
+- **Dry-off due** — still lactating and inside the 60 days before calving.
+- **Calving soon** — 21 days or fewer until the expected calving date.
+- **Days to calving** — shown on the animal's page.
+
+A calf has no lactation or breeding section. Animal types are cow, buffalo and
+calf — **bull was removed on purpose**.
 
 ## Where the data lives
 

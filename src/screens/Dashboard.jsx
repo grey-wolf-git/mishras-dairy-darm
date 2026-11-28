@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useMilkForDate, useMilkForMonth, useExpensesForMonth, useIncomeForMonth, useCollection } from '../hooks/useCollection'
 import { currentMonthBounds, todayISO, formatMoney } from '../db'
-import { Empty } from '../components/UI'
+import { animalState, needsAttention } from '../lib/animalState'
+import { ANIMAL_TYPES, labelFor } from '../constants'
+import { Empty, StateFlagBadges, StatusBadge } from '../components/UI'
 
 const sum = (rows, field) => rows.reduce((a, r) => a + (Number(r[field]) || 0), 0)
 
@@ -24,9 +26,7 @@ export default function Dashboard() {
   const activeAnimals = animals.filter(
     (a) => a.status !== 'sold' && a.status !== 'died',
   )
-  const attention = animals.filter(
-    (a) => a.status === 'ill' || a.status === 'needs_care',
-  )
+  const attention = activeAnimals.filter((a) => needsAttention(a, today))
 
   const milkIncome = sum(monthMilk, 'amount')
   const otherIncome = sum(monthIncome, 'amount')
@@ -91,26 +91,39 @@ export default function Dashboard() {
             </Link>
           </div>
           <div className="list-card">
-            {attention.map((a) => (
-              <Link
-                key={a.id}
-                to={`/animals/${a.id}`}
-                className="row"
-                style={{ color: 'inherit', textDecoration: 'none' }}
-              >
-                <div className="row-main">
-                  <div className="row-title">
-                    {a.name || `#${a.tagNo}`}
-                    {a.statusNote && <span className="badge needs_care">{a.statusNote}</span>}
+            {attention.map((a) => {
+              const state = animalState(a, today)
+              const reason =
+                a.status === 'ill' || a.status === 'needs_care'
+                  ? a.statusNote
+                  : state.flags.includes('calving_soon')
+                    ? t('closeToCalving')
+                    : t('dueForDryOff')
+              return (
+                <Link
+                  key={a.id}
+                  to={`/animals/${a.id}`}
+                  className="row"
+                  style={{ color: 'inherit', textDecoration: 'none' }}
+                >
+                  <div className="row-main">
+                    <div className="row-title">
+                      {a.name || `#${a.tagNo}`}
+                      <StatusBadge status={a.status} />
+                      <StateFlagBadges flags={state.flags} />
+                    </div>
+                    <div className="row-sub">
+                      {labelFor(ANIMAL_TYPES, a.type, t)}
+                      {a.tagNo ? ` · #${a.tagNo}` : ''}
+                      {reason ? ` · ${reason}` : ''}
+                    </div>
                   </div>
-                  <div className="row-sub">
-                    {t(a.type === 'buffalo' ? 'buffalo' : a.type === 'cow' ? 'cow' : a.type === 'calf' ? 'calf' : 'bull')}
-                    {a.tagNo ? ` · #${a.tagNo}` : ''}
-                  </div>
-                </div>
-                <span aria-hidden="true" style={{ color: 'var(--text-faint)' }}>›</span>
-              </Link>
-            ))}
+                  <span aria-hidden="true" style={{ color: 'var(--text-faint)' }}>
+                    ›
+                  </span>
+                </Link>
+              )
+            })}
           </div>
         </>
       )}

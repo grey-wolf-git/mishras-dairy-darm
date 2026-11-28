@@ -1,0 +1,83 @@
+// Derived animal state.
+//
+// Nothing here is stored twice: `lactating` and `pregnant` are saved on the
+// animal, and everything else (due for dry-off, calving soon, days remaining)
+// is computed from those flags plus dates, so it can never go stale.
+
+import { CALVING_SOON_DAYS, DRY_OFF_DAYS_BEFORE_CALVING } from '../constants'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Whole days from `from` to `to` (both 'YYYY-MM-DD'). Negative if past. */
+export function daysBetween(from, to) {
+  if (!from || !to) return null
+  const [y1, m1, d1] = from.split('-').map(Number)
+  const [y2, m2, d2] = to.split('-').map(Number)
+  const a = Date.UTC(y1, m1 - 1, d1)
+  const b = Date.UTC(y2, m2 - 1, d2)
+  return Math.round((b - a) / DAY_MS)
+}
+
+/** Subtract days from a 'YYYY-MM-DD' string. */
+export function minusDays(iso, days) {
+  if (!iso) return ''
+  const [y, m, d] = iso.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d) - days * DAY_MS)
+  return dt.toISOString().slice(0, 10)
+}
+
+/** Age from date of birth, as { years, months, totalMonths }. */
+export function ageFromDob(dob, today) {
+  if (!dob) return null
+  const totalDays = daysBetween(dob, today)
+  if (totalDays == null || totalDays < 0) return null
+  const totalMonths = Math.floor(totalDays / 30.4375)
+  return {
+    years: Math.floor(totalMonths / 12),
+    months: totalMonths % 12,
+    totalMonths,
+  }
+}
+
+/**
+ * The animal's practical state, for badges and the dashboard.
+ *
+ * Returns:
+ *   breeding  - 'pregnant' | 'not_pregnant' | 'unknown'
+ *   milk      - 'lactating' | 'dry'
+ *   flags     - array of short attention flags: 'calving_soon', 'dry_off_due'
+ *   daysToCalving - number | null
+ */
+export function animalState(animal, today) {
+  const pregnant = Boolean(animal.pregnant)
+  const lactating = Boolean(animal.lactating)
+
+  const daysToCalving = pregnant ? daysBetween(today, animal.expectedCalvingDate) : null
+
+  const flags = []
+  if (pregnant && daysToCalving != null) {
+    if (daysToCalving >= 0 && daysToCalving <= CALVING_SOON_DAYS) flags.push('calving_soon')
+    // Dry-off is due when we are inside the dry period window and still milking.
+    const dryOffDueAt = minusDays(animal.expectedCalvingDate, DRY_OFF_DAYS_BEFORE_CALVING)
+    const daysToDryOff = daysBetween(today, dryOffDueAt)
+    if (lactating && daysToDryOff != null && daysToDryOff <= 0 && daysToCalving >= 0) {
+      flags.push('dry_off_due')
+    }
+  }
+
+  return {
+    pregnant,
+    lactating,
+    breeding: pregnant ? 'pregnant' : 'not_pregnant',
+    milk: lactating ? 'lactating' : 'dry',
+    daysToCalving,
+    flags,
+  }
+}
+
+/** True if the animal needs attention today. */
+export function needsAttention(animal, today) {
+  if (animal.status === 'ill' || animal.status === 'needs_care') return true
+  const state = animalState(animal, today)
+  return state.flags.includes('calving_soon') || state.flags.includes('dry_off_due')
+}

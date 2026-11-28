@@ -18,6 +18,22 @@ export function Segmented({ value, options, onChange, label }) {
   )
 }
 
+/** Yes / No segmented control, for boolean flags like lactating/pregnant. */
+export function YesNo({ value, onChange, label }) {
+  const { t } = useApp()
+  return (
+    <Segmented
+      value={value ? 'yes' : 'no'}
+      options={[
+        { value: 'yes', label: `✓ ${t('yes')}` },
+        { value: 'no', label: `✗ ${t('no')}` },
+      ]}
+      onChange={(v) => onChange(v === 'yes')}
+      label={label}
+    />
+  )
+}
+
 /** Toast that auto-hides. Pass `show(msg)` in. */
 export function useToast() {
   const [msg, setMsg] = useState(null)
@@ -124,14 +140,60 @@ export function StatusBadge({ status }) {
     healthy: 'statusHealthy',
     ill: 'statusIll',
     needs_care: 'statusNeedsCare',
-    pregnant: 'statusPregnant',
-    dry: 'statusDry',
     sold: 'statusSold',
     died: 'statusDied',
+    // 'pregnant' and 'dry' used to be statuses. They are now their own flags,
+    // but older records may still carry them - show them honestly rather than
+    // falling back to "healthy", which would be wrong.
+    pregnant: 'statusPregnant',
+    dry: 'statusDry',
   }
   return (
     <span className={`badge ${status || 'healthy'}`}>
-      {t(map[status] ?? 'statusHealthy')}
+      {t(map[status] ?? 'statusNeedsCare')}
     </span>
+  )
+}
+
+/** Lactating / dry badge. */
+export function MilkBadge({ lactating }) {
+  const { t } = useApp()
+  return (
+    <span className={`badge ${lactating ? 'lactating' : 'dry'}`}>
+      {lactating ? `🥛 ${t('lactating')}` : t('notLactating')}
+    </span>
+  )
+}
+
+/** Pregnant / open badge. */
+export function PregnancyBadge({ pregnant }) {
+  const { t } = useApp()
+  return (
+    <span className={`badge ${pregnant ? 'pregnant' : 'open'}`}>
+      {pregnant ? t('pregnant') : t('notPregnant')}
+    </span>
+  )
+}
+
+/** Small warning chips derived from dates (calving soon, dry-off due). */
+export function StateFlagBadges({ flags }) {
+  const { t } = useApp()
+  if (!flags?.length) return null
+  const map = {
+    calving_soon: { labelKey: 'closeToCalving', icon: '📅' },
+    dry_off_due: { labelKey: 'dueForDryOff', icon: '⏳' },
+  }
+  return (
+    <>
+      {flags.map((f) => {
+        const m = map[f]
+        if (!m) return null
+        return (
+          <span key={f} className="badge flag">
+            {m.icon} {t(m.labelKey)}
+          </span>
+        )
+      })}
+    </>
   )
 }

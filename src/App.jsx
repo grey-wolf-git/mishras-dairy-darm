@@ -33,13 +33,12 @@ function Chrome({ children }) {
   const { t } = useApp()
   const online = useOnline()
   const loc = useLocation()
-  const titleKey = TITLES[loc.pathname] ?? 'appName'
+  const titleKey = TITLES[loc.pathname]
 
   return (
     <div className="app">
       <Header
-        title={t(titleKey)}
-        subtitle={t('tagline')}
+        subtitle={titleKey ? `${t(titleKey)} · ${t('tagline')}` : t('tagline')}
         right={
           <Link to="/settings" className="icon-btn" aria-label={t('settings')}>
             ⚙
