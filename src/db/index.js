@@ -42,6 +42,25 @@ export function currentMonthBounds() {
   return monthBounds(now.getFullYear(), now.getMonth())
 }
 
+/** Whole calendar year: ['2026-01-01', '2026-12-31']. */
+export function yearBounds(year) {
+  return [`${year}-01-01`, `${year}-12-31`]
+}
+
+/**
+ * A period for reporting. `offset` shifts backwards from the current one:
+ *   { kind: 'month', offset: 0 }  -> this month
+ *   { kind: 'month', offset: -2 } -> two months ago
+ *   { kind: 'year',  offset: 0 }  -> this year
+ */
+export function boundsFor({ kind, offset }) {
+  const now = new Date()
+  if (kind === 'year') {
+    return yearBounds(now.getFullYear() + offset)
+  }
+  return monthBounds(now.getFullYear(), now.getMonth() + offset)
+}
+
 export function formatDate(iso, lang) {
   if (!iso) return ''
   const [y, m, d] = iso.split('-').map(Number)

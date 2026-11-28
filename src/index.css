@@ -537,6 +537,29 @@ a {
   border-bottom: 0;
 }
 
+/* A whole row that is tappable (e.g. to filter reports by that animal).
+   Styled like a row but rendered as a button, so it needs the resets. */
+.row-btn {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.row-btn:last-child {
+  border-bottom: 0;
+}
+
+.row-btn:active {
+  background: #faf8f4;
+}
+
 .row-main {
   flex: 1;
   min-width: 0;

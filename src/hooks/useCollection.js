@@ -49,6 +49,37 @@ export function useMilkForMonth(bounds) {
   })
 }
 
+// Range hooks. These work for a month OR a year - the caller passes bounds.
+export function useMilkInRange(bounds) {
+  const [first, last] = bounds
+  return useCollection('milk', {
+    where: [
+      ['date', '>=', first],
+      ['date', '<=', last],
+    ],
+  })
+}
+
+export function useExpensesInRange(bounds) {
+  const [first, last] = bounds
+  return useCollection('expenses', {
+    where: [
+      ['date', '>=', first],
+      ['date', '<=', last],
+    ],
+  })
+}
+
+export function useIncomeInRange(bounds) {
+  const [first, last] = bounds
+  return useCollection('income', {
+    where: [
+      ['date', '>=', first],
+      ['date', '<=', last],
+    ],
+  })
+}
+
 export function useExpensesForMonth(bounds) {
   const [first, last] = bounds
   return useCollection('expenses', {
