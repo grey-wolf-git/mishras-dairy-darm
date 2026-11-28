@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkForDate } from '../hooks/useCollection'
 import { INACTIVE_STATUSES, SESSIONS, labelFor } from '../constants'
 import { repo, todayISO, formatDate } from '../db'
-import { Empty, Field, Segmented, Spinner, useToast } from '../components/UI'
+import { Field, Segmented, Spinner, useToast } from '../components/UI'
 
 export default function Milk() {
   const { t, lang } = useApp()
@@ -160,7 +160,9 @@ export default function Milk() {
       </div>
 
       {alreadyToday.length === 0 ? (
-        <Empty emoji="🥛" text={t('noMilkYet')} />
+        <div className="card muted center" style={{ padding: '18px 14px' }}>
+          {t('noMilkYet')}
+        </div>
       ) : (
         <div className="list-card">
           {alreadyToday.map((m) => {
