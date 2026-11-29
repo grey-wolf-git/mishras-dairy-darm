@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INACTIVE_STATUSES, INCOME_SOURCES } from '../constants'
 import { repo, todayISO } from '../db'
-import { Field, Segmented } from '../components/UI'
+import { Field, FormGroup, Segmented } from '../components/UI'
 
 export default function MoneyForm({ kind }) {
   const { t } = useApp()
@@ -62,7 +62,7 @@ export default function MoneyForm({ kind }) {
         <h2>{isExpense ? t('addExpense') : t('addIncome')}</h2>
       </div>
 
-      <div className="card">
+      <FormGroup icon={isExpense ? '💸' : '💰'} title={isExpense ? t('addExpense') : t('addIncome')}>
         <Field label={t('amountRs')}>
           <input
             type="number"
@@ -141,7 +141,7 @@ export default function MoneyForm({ kind }) {
         <button type="button" className="btn primary" disabled={busy || !canSave} onClick={save}>
           {busy ? t('saving') : t('save')}
         </button>
-      </div>
+      </FormGroup>
     </div>
   )
 }

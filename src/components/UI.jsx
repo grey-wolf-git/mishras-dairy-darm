@@ -79,6 +79,29 @@ export function Field({ label, hint, children }) {
 }
 
 /**
+ * A labelled group of related fields.
+ *
+ * Forms read as a list of boxes without this. Grouping by meaning ("Animal",
+ * "Milk", "Money") with a small icon lets someone scan to the part they care
+ * about instead of reading every label.
+ */
+export function FormGroup({ icon, title, children }) {
+  return (
+    <section className="form-group">
+      <header className="form-group-head">
+        {icon && (
+          <span className="form-group-icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        <h2 className="form-group-title">{title}</h2>
+      </header>
+      <div className="form-group-body">{children}</div>
+    </section>
+  )
+}
+
+/**
  * A collapsible block of optional fields.
  *
  * Village users are put off by a long form. The fields they fill every day stay

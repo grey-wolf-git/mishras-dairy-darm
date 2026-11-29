@@ -1,23 +1,37 @@
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import Logo, { BRAND_NAME } from './Logo'
+import { BRAND_NAME } from './Logo'
 
 /**
- * Single-row navbar:
+ * Heritage navbar, built from the brand sheet:
  *
- *   [logo]  Mishra's Dairy Farm                    [⚙]
+ *   (cow+buffalo mark)  Mishra's Dairy Farm        ( ⚙ )
+ *                       ─────────────────
  *
- * The language switch lives only in Settings, so the navbar stays simple and
- * the brand always gets the remaining width. There is deliberately no tagline
- * here - the brand name alone is the identity.
+ * Deep forest green (#015922, sampled from the brand), the real cream cow +
+ * buffalo mark, the wordmark in a serif, and a thin gold hairline beneath it.
+ *
+ * The language switch lives only in Settings, so the brand always gets the
+ * remaining width.
  */
 export default function Header() {
   const { t } = useApp()
 
   return (
     <header className="header">
-      <Logo size={36} />
-      <h1 className="brand">{BRAND_NAME}</h1>
+      <img
+        className="brand-mark"
+        src="/mark-cream.png"
+        alt=""
+        aria-hidden="true"
+        width="30"
+        height="34"
+      />
+
+      <div className="brand-block">
+        <h1 className="brand">{BRAND_NAME}</h1>
+      </div>
+
       <Link to="/settings" className="icon-btn" aria-label={t('settings')}>
         ⚙
       </Link>

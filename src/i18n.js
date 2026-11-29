@@ -99,6 +99,9 @@ export const strings = {
   noParent: { hi: 'कोई नहीं', en: 'None' },
 
   // ---- purchase info (informational, never counted in profit) ----
+  groupAnimal: { hi: 'पशु की जानकारी', en: 'Animal' },
+  groupMilk: { hi: 'दूध और प्रजनन', en: 'Milk & breeding' },
+  groupMoney: { hi: 'पैसे की जानकारी', en: 'Money' },
   purchaseInfo: { hi: 'खरीद की जानकारी', en: 'Purchase details' },
   calvingDetails: { hi: 'बच्चे की जानकारी', en: 'Calving details' },
   moreInfo: { hi: 'और जानकारी', en: 'More details' },

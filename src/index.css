@@ -4,38 +4,58 @@
    correctly without downloading a webfont. */
 
 :root {
-  /* earthy farm palette */
-  --green-900: #14532d;
-  --green-700: #15803d;
-  --green-600: #16a34a;
-  --green-50: #f0fdf4;
+  /* ---- Brand palette, sampled directly from the brand sheet ---- */
+  --brand-green: #015922;        /* deep forest - primary */
+  --brand-green-mid: #026d23;
+  --brand-green-lite: #088f31;
+  --brand-cream: #fcf9ee;        /* warm paper cream */
+  --brand-cream-deep: #f4eee0;
+  --brand-gold: #b9962f;         /* seal gold */
+  --brand-gold-soft: rgba(185, 150, 47, 0.4);
 
-  --amber-600: #d97706;
-  --amber-50: #fffbeb;
+  /* Aliases used across the app so one change repaints everything. */
+  --green-900: #014a1c;
+  --green-700: var(--brand-green);
+  --green-600: var(--brand-green-lite);
+  --green-50: #eef5ea;
 
-  --red-600: #dc2626;
-  --red-50: #fef2f2;
+  --amber-600: #a9741b;
+  --amber-50: #fdf6e6;
 
-  --blue-600: #2563eb;
-  --blue-50: #eff6ff;
+  --red-600: #a8332c;
+  --red-50: #fbeeec;
 
-  --cream: #faf8f4;
-  --surface: #ffffff;
-  --border: #e7e2d8;
-  --text: #1c1917;
-  --text-soft: #6b6459;
-  --text-faint: #a8a094;
+  --blue-600: #2a5c7a;
+  --blue-50: #eef4f8;
+
+  --cream: var(--brand-cream);
+  --surface: #fffdf8;
+  --border: #e6dfcc;
+  --text: #1f2a1d;
+  --text-soft: #6b6a58;
+  --text-faint: #a5a08c;
+
+  --gold: var(--brand-gold);
+  --gold-soft: var(--brand-gold-soft);
+  --header-cream: var(--brand-cream);
+  --bark: #2f2416;
+
+  /* Serif for headings/wordmark; system sans for body so Devanagari is crisp. */
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia,
+    'Noto Serif Devanagari', 'Noto Serif', serif;
 
   --radius: 14px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(28, 25, 23, 0.06), 0 4px 12px rgba(28, 25, 23, 0.05);
-  --shadow-lg: 0 8px 28px rgba(28, 25, 23, 0.14);
+  --shadow: 0 1px 2px rgba(31, 42, 29, 0.06), 0 4px 12px rgba(31, 42, 29, 0.06);
+  --shadow-lg: 0 8px 28px rgba(31, 42, 29, 0.16);
 
-  --tap: 48px; /* minimum comfortable tap target */
+  --tap: 48px;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
+  /* System sans: Android ships Noto Sans Devanagari, so Hindi is crisp with no
+     webfont download. Headings opt into --serif separately. */
   font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Devanagari',
     'Noto Sans', Roboto, Arial, sans-serif;
   color: var(--text);
@@ -129,44 +149,70 @@ a {
   }
 }
 
-/* ---------- header (single row navbar) ---------- */
+/* ---------- header (heritage navbar) ----------
+   Deep forest bar, cream serif wordmark, thin gold hairline under the name.
+   The logo sits in a cream disc so it reads as a seal rather than a sticker. */
 
 .header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: linear-gradient(180deg, var(--green-700), var(--green-900));
-  color: #fff;
-  padding: calc(9px + var(--safe-top)) 14px 9px;
+  background: linear-gradient(160deg, #06702a 0%, #015922 60%, #014016 100%);
+  color: var(--header-cream);
+  padding: calc(10px + var(--safe-top)) 14px 0;
   border-radius: 0 0 18px 18px;
-  box-shadow: var(--shadow);
-  /* One row: logo, brand (flexible), settings button. */
+  box-shadow: 0 2px 10px rgba(15, 61, 33, 0.28);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
 }
 
-.header > svg {
+/* The real cream cow+buffalo mark from the brand sheet. */
+.header .brand-mark {
   flex: 0 0 auto;
+  width: auto;
+  height: 34px;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
+}
+
+.brand-block {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-bottom: 9px;
 }
 
 .brand {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: clamp(1rem, 4.7vw, 1.3rem);
+  font-family: var(--serif);
+  font-size: clamp(1.02rem, 4.6vw, 1.32rem);
   font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
+  color: var(--header-cream);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* Thin gold hairline - the one flourish that makes it feel established. */
+.brand::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--gold) 0%,
+    rgba(201, 162, 39, 0.45) 45%,
+    transparent 100%
+  );
+}
+
 .icon-btn {
   border: 0;
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: rgba(251, 247, 238, 0.12);
+  color: var(--header-cream);
   width: 38px;
   height: 38px;
   border-radius: 999px;
@@ -174,6 +220,12 @@ a {
   place-items: center;
   flex: 0 0 auto;
   font-size: 1rem;
+  margin-bottom: 9px;
+  box-shadow: inset 0 0 0 1px rgba(251, 247, 238, 0.14);
+}
+
+.icon-btn:active {
+  background: rgba(251, 247, 238, 0.22);
 }
 
 /* Language switch is only used on the Settings screen now. */
@@ -242,6 +294,8 @@ a {
 
 .section-title h2 {
   color: var(--text);
+  font-family: var(--serif);
+  letter-spacing: 0.005em;
 }
 
 .section-title .hint {
@@ -566,6 +620,73 @@ a {
   background: var(--surface);
   color: var(--green-700);
   box-shadow: 0 1px 3px rgba(28, 25, 23, 0.14);
+}
+
+/* ---------- grouped form sections ----------
+   Fields grouped by meaning, each group a soft card with an icon and title.
+   Keeps long forms scannable on a phone. */
+
+.form-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.form-group + .form-group {
+  margin-top: 0;
+}
+
+.form-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px 9px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #fffdf8, var(--surface));
+}
+
+.form-group-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--green-50);
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  flex: 0 0 auto;
+}
+
+.form-group-title {
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--green-900);
+  margin: 0;
+}
+
+.form-group-body {
+  padding: 14px 14px 2px;
+}
+
+.form-group-body .field:last-child {
+  margin-bottom: 14px;
+}
+
+/* Inside a group the fields sit flush, without their own card chrome. */
+.form-group-body .field input,
+.form-group-body .field select,
+.form-group-body .field textarea {
+  background: #fdfcf9;
+}
+
+.form-group-body .field input:focus,
+.form-group-body .field select:focus,
+.form-group-body .field textarea:focus {
+  background: var(--surface);
 }
 
 /* ---------- collapsible "more details" block ---------- */
@@ -967,6 +1088,12 @@ a {
   box-shadow: var(--shadow-lg);
 }
 
+.login-mark {
+  width: auto;
+  height: 56px;
+  display: block;
+}
+
 .login-logo {
   width: 56px;
   height: 56px;
@@ -979,6 +1106,8 @@ a {
 }
 
 .login-card h1 {
+  font-family: var(--serif);
+  letter-spacing: 0.005em;
   font-size: 1.45rem;
   margin-bottom: 4px;
 }

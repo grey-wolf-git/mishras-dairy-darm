@@ -7,7 +7,7 @@ import { toLoginEmail } from '../lib/people'
 import { useApp } from '../context/AppContext'
 import { LANGUAGES } from '../i18n'
 import { Field } from '../components/UI'
-import Logo, { BRAND_NAME } from '../components/Logo'
+import { BRAND_NAME } from '../components/Logo'
 
 export default function Login() {
   const { t, lang, setLang } = useApp()
@@ -43,7 +43,14 @@ export default function Login() {
     <div className="login-wrap">
       <div className="login-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Logo size={56} />
+          <img
+            className="login-mark"
+            src="/mark-green.png"
+            alt=""
+            aria-hidden="true"
+            width="52"
+            height="59"
+          />
           <div className="lang-toggle" style={{ background: '#f0fdf4' }}>
             {LANGUAGES.map((l) => (
               <button

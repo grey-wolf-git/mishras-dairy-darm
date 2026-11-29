@@ -13,6 +13,7 @@ import { repo, todayISO, formatDate, formatMoney } from '../db'
 import { ageFromDob, animalState, minusDays } from '../lib/animalState'
 import {
   Field,
+  FormGroup,
   MilkBadge,
   MoreDetails,
   PregnancyBadge,
@@ -343,7 +344,7 @@ function AnimalEditor({ animal, allAnimals }) {
         </div>
       )}
 
-      <div className="card">
+      <FormGroup icon="🐄" title={t('groupAnimal')}>
         <Field label={t('animalType')}>
           <Segmented
             value={form.type}
@@ -402,7 +403,7 @@ function AnimalEditor({ animal, allAnimals }) {
             ))}
           </select>
         </Field>
-      </div>
+      </FormGroup>
 
       <MoreDetails title={t('moreInfo')} hint={t('optional')}>
         <Field label={t('statusNote')} hint={t('optional')}>
@@ -435,7 +436,7 @@ function AnimalEditor({ animal, allAnimals }) {
 
       {/* Milking state is the one thing checked daily, so it stays open.
           Calving dates are only needed occasionally - shown once pregnant. */}
-      <div className="card">
+      <FormGroup icon="🥛" title={t('groupMilk')}>
         <Field label={t('lactating')}>
           <YesNo
             value={form.lactating}
@@ -459,7 +460,7 @@ function AnimalEditor({ animal, allAnimals }) {
             label={t('pregnant')}
           />
         </Field>
-      </div>
+      </FormGroup>
 
       {form.pregnant && (
         <MoreDetails title={t('calvingDetails')} defaultOpen>
