@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { useExpensesForMonth, useIncomeForMonth, useCollection } from '../hooks/useCollection'
+import { useExpensesForMonth, useIncomeForMonth, useMilkForMonth, useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
 import { currentMonthBounds, formatDate, formatMoney, repo } from '../db'
 import { Empty, Spinner, useToast } from '../components/UI'
@@ -21,6 +21,9 @@ export default function Money() {
 
   const { rows: expenses, loading: l1 } = useExpensesForMonth(bounds)
   const { rows: incomes, loading: l2 } = useIncomeForMonth(bounds)
+  // Milk money is earned from milk records, not written to `income`. It must be
+  // counted here or this page disagrees with Home and Reports.
+  const { rows: milk, loading: l3 } = useMilkForMonth(bounds)
   const { rows: animals } = useCollection('animals')
 
   // Deleting a wrong entry has to be possible; a typo otherwise inflates the
@@ -36,9 +39,14 @@ export default function Money() {
     await repo.remove(collection, row.id)
   }
 
-  const rows = tab === 'expense' ? expenses : incomes
+  const milkIncome = sum(milk)
+  // On the income tab, show milk sales too - otherwise the tab lists nothing
+  // while the total above it says money came in.
+  const milkRows = milk.map((m) => ({ ...m, __milk: true }))
+  const rows = tab === 'expense' ? expenses : [...milkRows, ...incomes]
   const totalExpense = sum(expenses)
-  const totalIncome = sum(incomes)
+  // Same definition as Home and Reports: milk sales + other income.
+  const totalIncome = milkIncome + sum(incomes)
 
   const animalName = (id) => {
     const a = animals.find((x) => x.id === id)
@@ -80,11 +88,11 @@ export default function Money() {
           {t('expense')} ({expenses.length})
         </button>
         <button type="button" className="chip" aria-pressed={tab === 'income'} onClick={() => setTab('income')}>
-          {t('income')} ({incomes.length})
+          {t('income')} ({incomes.length + milk.length})
         </button>
       </div>
 
-      {(tab === 'expense' ? l1 : l2) ? (
+      {(tab === 'expense' ? l1 : l2 || l3) ? (
         <Spinner />
       ) : rows.length === 0 ? (
         <Empty
@@ -99,7 +107,10 @@ export default function Money() {
                 <div className="row-title">
                   {tab === 'expense'
                     ? labelFor(EXPENSE_CATEGORIES, r.category, t)
-                    : labelFor(INCOME_SOURCES, r.source, t)}
+                    : r.__milk
+                      ? t('srcMilk')
+                      : labelFor(INCOME_SOURCES, r.source, t)}
+                  {r.__milk && <span className="badge type">{t('fromMilkRecords')}</span>}
                   {tab === 'expense' && r.scope === 'animal' && r.animalId && (
                     <span className="badge type">{animalName(r.animalId)}</span>
                   )}
@@ -109,21 +120,32 @@ export default function Money() {
                 </div>
                 <div className="row-sub">
                   {formatDate(r.date, lang)}
-                  {r.note ? ` · ${r.note}` : ''}
+                  {r.__milk
+                    ? ` · ${r.litres} ${t('litresShort')}${r.soldTo ? ` · ${r.soldTo}` : ''}`
+                    : r.note
+                      ? ` · ${r.note}`
+                      : ''}
                 </div>
               </div>
               <span className={`row-amount ${tab === 'expense' ? 'neg' : 'pos'}`}>
                 {tab === 'expense' ? '−' : '+'}₹{formatMoney(r.amount)}
               </span>
-              <button
-                type="button"
-                className="row-delete"
-                aria-label={`${t('delete')} ₹${formatMoney(r.amount)}`}
-                title={`${t('delete')} ₹${formatMoney(r.amount)}`}
-                onClick={() => remove(tab === 'expense' ? 'expenses' : 'income', r)}
-              >
-                ✕
-              </button>
+              {/* Milk rows are edited on the Milk screen, not here. */}
+              {r.__milk ? (
+                <Link to="/milk/records" className="row-icon" title={t('editMilk')} aria-label={t('editMilk')}>
+                  ✎
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="row-delete"
+                  aria-label={`${t('delete')} ₹${formatMoney(r.amount)}`}
+                  title={`${t('delete')} ₹${formatMoney(r.amount)}`}
+                  onClick={() => remove(tab === 'expense' ? 'expenses' : 'income', r)}
+                >
+                  ✕
+                </button>
+              )}
             </div>
           ))}
         </div>

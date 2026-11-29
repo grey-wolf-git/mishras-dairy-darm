@@ -4,7 +4,7 @@ import { useMilkForDate, useMilkForMonth, useExpensesForMonth, useIncomeForMonth
 import { currentMonthBounds, todayISO, formatMoney } from '../db'
 import { animalState, needsAttention } from '../lib/animalState'
 import { ANIMAL_TYPES, labelFor } from '../constants'
-import { Empty, MilkBadge, StateFlagBadges, StatusBadge } from '../components/UI'
+import { Empty, StateFlagBadges, StatusBadge } from '../components/UI'
 
 const sum = (rows, field) => rows.reduce((a, r) => a + (Number(r[field]) || 0), 0)
 
@@ -88,53 +88,6 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {attention.length > 0 && (
-        <>
-          <div className="section-title">
-            <h2>{t('needsCare')}</h2>
-            <Link to="/animals" className="btn add">
-              {t('all')} <span aria-hidden="true">›</span>
-            </Link>
-          </div>
-          <div className="list-card">
-            {attention.map((a) => {
-              const state = animalState(a, today)
-              const reason =
-                a.status === 'ill' || a.status === 'needs_care'
-                  ? a.statusNote
-                  : state.flags.includes('calving_soon')
-                    ? t('closeToCalving')
-                    : t('dueForDryOff')
-              return (
-                <Link
-                  key={a.id}
-                  to={`/animals/${a.id}`}
-                  className="row"
-                  style={{ color: 'inherit', textDecoration: 'none' }}
-                >
-                  <div className="row-main">
-                    <div className="row-title">
-                      <span className="row-label">{a.name || `#${a.tagNo}`}</span>
-                      <StatusBadge status={a.status} />
-                      <MilkBadge lactating={state.lactating} />
-                      <StateFlagBadges flags={state.flags} />
-                    </div>
-                    <div className="row-sub">
-                      {labelFor(ANIMAL_TYPES, a.type, t)}
-                      {a.tagNo ? ` · #${a.tagNo}` : ''}
-                      {reason ? ` · ${reason}` : ''}
-                    </div>
-                  </div>
-                  <span aria-hidden="true" style={{ color: 'var(--text-faint)' }}>
-                    ›
-                  </span>
-                </Link>
-              )
-            })}
-          </div>
-        </>
-      )}
-
       <div className="section-title">
         <h2>{t('thisMonth')}</h2>
         <Link to="/reports" className="btn add">
@@ -169,6 +122,56 @@ export default function Dashboard() {
           <strong className="num">{activeAnimals.length}</strong>
         </div>
       </div>
+
+      {attention.length > 0 && (
+        <>
+          <div className="section-title">
+            <h2>{t('needsCare')}</h2>
+            <Link to="/animals" className="btn add">
+              {t('all')} <span aria-hidden="true">›</span>
+            </Link>
+          </div>
+          <div className="list-card">
+            {attention.map((a) => {
+              const state = animalState(a, today)
+              const reason =
+                a.status === 'ill' || a.status === 'needs_care'
+                  ? a.statusNote
+                  : state.flags.includes('calving_soon')
+                    ? t('closeToCalving')
+                    : t('dueForDryOff')
+              return (
+                <Link
+                  key={a.id}
+                  to={`/animals/${a.id}`}
+                  className="row"
+                  style={{ color: 'inherit', textDecoration: 'none' }}
+                >
+                  <div className="row-main">
+                    {/* This list answers one question: why does this animal
+                        need attention? Milking state is irrelevant here, so it
+                        is deliberately left out - it made the row noisy and
+                        pushed the actual reason out of view. */}
+                    <div className="row-title">
+                      <span className="row-label">{a.name || `#${a.tagNo}`}</span>
+                      <StatusBadge status={a.status} />
+                      <StateFlagBadges flags={state.flags} />
+                    </div>
+                    <div className="row-sub">
+                      {labelFor(ANIMAL_TYPES, a.type, t)}
+                      {a.tagNo ? ` · #${a.tagNo}` : ''}
+                      {reason ? ` · ${reason}` : ''}
+                    </div>
+                  </div>
+                  <span aria-hidden="true" style={{ color: 'var(--text-faint)' }}>
+                    ›
+                  </span>
+                </Link>
+              )
+            })}
+          </div>
+        </>
+      )}
 
       {animals.length === 0 && (
         <div style={{ marginTop: 16 }}>

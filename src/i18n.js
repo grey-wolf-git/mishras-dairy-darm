@@ -235,6 +235,7 @@ export const strings = {
   catEquipment: { hi: 'औज़ार/सामान', en: 'Equipment' },
   catOther: { hi: 'अन्य', en: 'Other' },
   // income sources
+  fromMilkRecords: { hi: 'दूध के रिकॉर्ड से', en: 'from milk records' },
   srcMilk: { hi: 'दूध की बिक्री', en: 'Milk sale' },
   srcAnimalSale: { hi: 'पशु बेचा', en: 'Animal sale' },
   srcOther: { hi: 'अन्य', en: 'Other' },
