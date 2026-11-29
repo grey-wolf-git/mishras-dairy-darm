@@ -154,6 +154,9 @@ export default function Milk() {
         <h2>
           {t('today')} · {labelFor(SESSIONS, session, t)}
         </h2>
+        <Link to="/milk/records" className="btn add">
+          {t('allRecords')} <span aria-hidden="true">›</span>
+        </Link>
         <span className="hint num">
           {sessionTotal} {t('litresShort')}
         </span>

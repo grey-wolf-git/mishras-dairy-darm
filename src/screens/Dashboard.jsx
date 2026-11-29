@@ -92,8 +92,8 @@ export default function Dashboard() {
         <>
           <div className="section-title">
             <h2>{t('needsCare')}</h2>
-            <Link to="/animals" className="hint">
-              {t('all')} ›
+            <Link to="/animals" className="btn add">
+              {t('all')} <span aria-hidden="true">›</span>
             </Link>
           </div>
           <div className="list-card">
@@ -136,8 +136,8 @@ export default function Dashboard() {
 
       <div className="section-title">
         <h2>{t('thisMonth')}</h2>
-        <Link to="/reports" className="hint">
-          {t('reports')} ›
+        <Link to="/reports" className="btn add">
+          {t('reports')} <span aria-hidden="true">›</span>
         </Link>
       </div>
 
@@ -172,8 +172,8 @@ export default function Dashboard() {
       {animals.length === 0 && (
         <div style={{ marginTop: 16 }}>
           <Empty emoji="🐄" text={t('noData')} />
-          <Link to="/animals/new" className="btn primary" style={{ textDecoration: 'none' }}>
-            {t('addAnimal')}
+          <Link to="/animals/new" className="btn add-wide" style={{ textDecoration: 'none' }}>
+            <span aria-hidden="true">+</span> {t('addAnimal')}
           </Link>
         </div>
       )}

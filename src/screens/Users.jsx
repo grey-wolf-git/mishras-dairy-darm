@@ -117,8 +117,8 @@ export default function Users() {
       {toastNode}
       <div className="section-title">
         <h2>{t('users')}</h2>
-        <button type="button" className="btn ghost" onClick={() => setOpen((v) => !v)}>
-          {open ? t('cancel') : `+ ${t('addPerson')}`}
+        <button type="button" className="btn add" onClick={() => setOpen((v) => !v)}>
+          {open ? t('cancel') : <><span aria-hidden="true">+</span> {t('addPerson')}</>}
         </button>
       </div>
 

@@ -10,6 +10,7 @@ import { useOnline } from './hooks/useOnline'
 import Dashboard from './screens/Dashboard'
 import Milk from './screens/Milk'
 import MilkEdit from './screens/MilkEdit'
+import MilkRecords from './screens/MilkRecords'
 import Animals from './screens/Animals'
 import AnimalForm from './screens/AnimalForm'
 import Money from './screens/Money'
@@ -48,6 +49,7 @@ function Shell() {
             treats "new" as an entry id and opens the edit screen with nothing
             to show. */}
         <Route path="/milk/new" element={<Milk />} />
+        <Route path="/milk/records" element={<MilkRecords />} />
         <Route path="/milk/:id" element={<MilkEdit />} />
         <Route path="/animals" element={<Animals />} />
         <Route path="/animals/new" element={<AnimalForm />} />

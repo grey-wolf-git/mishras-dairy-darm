@@ -219,8 +219,8 @@ function AnimalEditor({ animal, allAnimals }) {
       {isEdit && (
         <div className="section-title">
           <h2>{form.name || `#${form.tagNo}`}</h2>
-          <button type="button" className="btn ghost" onClick={() => setCareOpen((v) => !v)}>
-            + {t('addCare')}
+          <button type="button" className="btn add" onClick={() => setCareOpen((v) => !v)}>
+            <span aria-hidden="true">+</span> {t('addCare')}
           </button>
         </div>
       )}

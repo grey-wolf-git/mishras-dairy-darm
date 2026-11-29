@@ -48,8 +48,8 @@ export default function Animals() {
             ({shown.length})
           </span>
         </h2>
-        <Link to="/animals/new" className="btn ghost">
-          + {t('addAnimal')}
+        <Link to="/animals/new" className="btn add">
+          <span aria-hidden="true">+</span> {t('addAnimal')}
         </Link>
       </div>
 
@@ -72,8 +72,8 @@ export default function Animals() {
       ) : shown.length === 0 ? (
         <>
           <Empty emoji="🐄" text={t('noData')} />
-          <Link to="/animals/new" className="btn primary" style={{ textDecoration: 'none' }}>
-            {t('addAnimal')}
+          <Link to="/animals/new" className="btn add-wide" style={{ textDecoration: 'none' }}>
+            <span aria-hidden="true">+</span> {t('addAnimal')}
           </Link>
         </>
       ) : (

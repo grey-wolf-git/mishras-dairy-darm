@@ -97,8 +97,8 @@ export default function Settings() {
               <div className="row-title">{t('users')}</div>
               <div className="row-sub">{t('onlyOwnerUsers')}</div>
             </div>
-            <Link to="/users" className="btn ghost">
-              {t('all')} ›
+            <Link to="/users" className="btn add">
+              {t('all')} <span aria-hidden="true">›</span>
             </Link>
           </div>
           <p className="muted" style={{ fontSize: '0.78rem', marginTop: 10 }}>

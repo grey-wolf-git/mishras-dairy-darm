@@ -414,6 +414,47 @@ a {
   font-size: 0.9rem;
 }
 
+/* A compact but unmistakable "add" button, for the top of a list screen.
+   The old borderless version looked like plain text and people did not
+   realise it was tappable. */
+.btn.add {
+  background: var(--green-50);
+  border: 1.5px solid #bbf7d0;
+  color: var(--green-700);
+  border-radius: 999px;
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  gap: 6px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.btn.add:active {
+  background: #dcfce7;
+  border-color: var(--green-600);
+}
+
+/* Full-width add button under a list, for the primary "no records yet" case. */
+.btn.add-wide {
+  background: var(--surface);
+  border: 1.5px dashed #bbf7d0;
+  color: var(--green-700);
+  border-radius: var(--radius);
+  min-height: var(--tap);
+  width: 100%;
+  font-size: 0.95rem;
+  font-weight: 700;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn.add-wide:active {
+  background: var(--green-50);
+  border-style: solid;
+}
+
 .btn:disabled {
   opacity: 0.55;
 }

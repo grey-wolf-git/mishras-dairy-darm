@@ -199,6 +199,22 @@ export const strings = {
   milkSaved: { hi: 'दूध सेव हो गया', en: 'Milk saved' },
   selectAnimal: { hi: 'पशु चुनें', en: 'Select animal' },
   noMilkYet: { hi: 'आज का दूध दर्ज नहीं है', en: 'No milk recorded today' },
+  milkRecords: { hi: 'दूध का पूरा रिकॉर्ड', en: 'All milk records' },
+  allRecords: { hi: 'पुराना रिकॉर्ड', en: 'Past records' },
+  byDay: { hi: 'दिन से', en: 'By day' },
+  allAnimals: { hi: 'सभी पशु', en: 'All animals' },
+  whichAnimal: { hi: 'किस पशु का दूध', en: 'Which animal' },
+  search: { hi: 'खोजें', en: 'Search' },
+  searchMilkPlaceholder: {
+    hi: 'नाम, टैग, रकम या खरीदार लिखें',
+    en: 'Name, tag, amount or buyer',
+  },
+  totalMilk: { hi: 'कुल दूध', en: 'Total milk' },
+  noMatch: { hi: 'कुछ नहीं मिला', en: 'Nothing matched' },
+  tapEditHint: {
+    hi: 'किसी रिकॉर्ड पर ✎ दबाकर उसे बदलें या हटाएँ।',
+    en: 'Tap ✎ on a record to change or delete it.',
+  },
   editMilk: { hi: 'दूध का रिकॉर्ड बदलें', en: 'Edit milk entry' },
   deleteMilkEntry: { hi: 'यह दूध का रिकॉर्ड हटाएँ', en: 'Delete this milk entry' },
   deleteMilkNote: {

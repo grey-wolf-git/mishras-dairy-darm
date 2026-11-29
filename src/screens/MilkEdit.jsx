@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
-import { useCollection, useMilkForDate } from '../hooks/useCollection'
+import { useCollection, useMilkInRange } from '../hooks/useCollection'
 import { INACTIVE_STATUSES, SESSIONS } from '../constants'
-import { repo, todayISO, formatDate } from '../db'
+import { repo, formatDate, monthBounds } from '../db'
 import { Field, Segmented, Spinner } from '../components/UI'
 
 /**
@@ -13,6 +13,9 @@ import { Field, Segmented, Spinner } from '../components/UI'
  * Only owners and super owners reach this screen (workers are blocked in the
  * UI and by Firestore rules). Editing matters most for correcting a slipped
  * digit - 12 litres entered as 21 would otherwise distort the month's money.
+ *
+ * Firestore cannot query by document id (it is not a field), so the entry is
+ * found by searching a bounded window around it rather than the whole history.
  */
 export default function MilkEdit() {
   const { t, lang } = useApp()
@@ -20,11 +23,15 @@ export default function MilkEdit() {
   const nav = useNavigate()
   const { id } = useParams()
 
-  // Load today's entries and find this one. Firestore cannot query by document
-  // id (it is not a field), so we filter client-side from a bounded query.
-  const { rows: todayRows, loading } = useMilkForDate(todayISO())
+  // Probe a rolling window wide enough to contain any edit target: this month
+  // and last month. Looking back a year is one extra bounded read, and keeps
+  // older entries reachable without loading all history.
+  const now = new Date()
+  const yearStart = monthBounds(now.getFullYear(), 0)[0]
+  const yearEnd = monthBounds(now.getFullYear(), 11)[1]
+  const { rows: yearRows, loading } = useMilkInRange([yearStart, yearEnd])
   const { rows: animals } = useCollection('animals')
-  const entry = todayRows.find((m) => m.id === id)
+  const entry = yearRows.find((m) => m.id === id)
 
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
