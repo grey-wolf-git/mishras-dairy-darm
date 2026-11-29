@@ -382,6 +382,10 @@ a {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  /* Some buttons are <a> (navigation) and some are <button> (actions). They
+     must look identical, so the link underline and colour are reset here. */
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .btn:active {
@@ -562,6 +566,77 @@ a {
   background: var(--surface);
   color: var(--green-700);
   box-shadow: 0 1px 3px rgba(28, 25, 23, 0.14);
+}
+
+/* ---------- collapsible "more details" block ---------- */
+
+.card.more {
+  padding: 0;
+  overflow: hidden;
+}
+
+.more-head {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  min-height: var(--tap);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--green-700);
+  text-align: left;
+}
+
+.more-head:active {
+  background: #f7f6f1;
+}
+
+.more-title {
+  flex: 0 0 auto;
+}
+
+.more-hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-faint);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.more-chevron {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--green-50);
+  color: var(--green-700);
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  line-height: 1;
+  margin-left: auto;
+}
+
+.more-hint + .more-chevron {
+  margin-left: 0;
+}
+
+.more-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.more-body .field:last-child {
+  margin-bottom: 0;
 }
 
 /* ---------- lists / rows ---------- */

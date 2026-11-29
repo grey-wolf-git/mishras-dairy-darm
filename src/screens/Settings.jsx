@@ -76,14 +76,6 @@ export default function Settings() {
           />
         </Field>
 
-        <Field label={t('role')} hint={isSuperOwner ? t('roleSuperOwnerHint') : isOwner ? t('roleOwnerHint') : t('roleWorkerHint')}>
-          <div className="muted" style={{ padding: '4px 0' }}>
-            <strong>
-              {t(isSuperOwner ? 'roleSuperOwner' : isOwner ? 'roleOwner' : 'roleWorker')}
-            </strong>
-          </div>
-        </Field>
-
         <button type="button" className="btn primary" disabled={busy || !dirty} onClick={save}>
           {busy ? t('saving') : t('save')}
         </button>
@@ -92,18 +84,14 @@ export default function Settings() {
       {/* ---- owner only: manage people ---- */}
       {isOwner && (
         <div className="card">
-          <div className="row" style={{ paddingTop: 0, borderBottom: '1px solid var(--border)' }}>
+          <div className="row" style={{ padding: '2px 0' }}>
             <div className="row-main">
               <div className="row-title">{t('users')}</div>
-              <div className="row-sub">{t('onlyOwnerUsers')}</div>
             </div>
             <Link to="/users" className="btn add">
               {t('all')} <span aria-hidden="true">›</span>
             </Link>
           </div>
-          <p className="muted" style={{ fontSize: '0.78rem', marginTop: 10 }}>
-            {t('addUserHint')}
-          </p>
         </div>
       )}
 
@@ -123,7 +111,6 @@ export default function Settings() {
               </button>
             ))}
           </div>
-          <div className="field-hint">{t('languageHint')}</div>
         </div>
       </div>
 

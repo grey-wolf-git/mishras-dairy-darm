@@ -14,6 +14,7 @@ import { ageFromDob, animalState, minusDays } from '../lib/animalState'
 import {
   Field,
   MilkBadge,
+  MoreDetails,
   PregnancyBadge,
   Segmented,
   Spinner,
@@ -392,16 +393,15 @@ function AnimalEditor({ animal, allAnimals }) {
             ))}
           </select>
         </Field>
+      </div>
+
+      <MoreDetails title={t('moreInfo')} hint={t('optional')}>
         <Field label={t('statusNote')} hint={t('optional')}>
           <input value={form.statusNote} onChange={(e) => set('statusNote', e.target.value)} />
         </Field>
-      </div>
+      </MoreDetails>
 
-      <div className="section-title">
-        <h2>{t('purchaseInfo')}</h2>
-        <span className="hint">{t('notInProfit')}</span>
-      </div>
-      <div className="card">
+      <MoreDetails title={t('purchaseInfo')} hint={t('notInProfit')}>
         <div className="field-row">
           <Field label={t('purchasePrice')} hint={t('optional')}>
             <input
@@ -422,48 +422,64 @@ function AnimalEditor({ animal, allAnimals }) {
             />
           </Field>
         </div>
-        <p className="muted" style={{ fontSize: '0.78rem', lineHeight: 1.5 }}>
-          {t('purchaseHint')}
-        </p>
-      </div>
+      </MoreDetails>
 
-      <div className="section-title">
-        <h2>{t('milkCycle')}</h2>
-      </div>
+      {/* Milking state is the one thing checked daily, so it stays open.
+          Calving dates are only needed occasionally - shown once pregnant. */}
       <div className="card">
-            <Field label={t('lactating')}>
-              <YesNo value={form.lactating} onChange={(v) => set('lactating', v)} label={t('lactating')} />
-            </Field>
+        <Field label={t('lactating')}>
+          <YesNo value={form.lactating} onChange={(v) => set('lactating', v)} label={t('lactating')} />
+        </Field>
 
-            <Field label={t('pregnant')}>
-              <YesNo value={form.pregnant} onChange={(v) => set('pregnant', v)} label={t('pregnant')} />
-            </Field>
-
-            {form.pregnant && (
-              <Field label={t('expectedCalving')} hint={dryOffDate ? `${t('dueForDryOff')}: ${formatDate(dryOffDate, lang)}` : t('optional')}>
-                <input
-                  type="date"
-                  value={form.expectedCalvingDate}
-                  onChange={(e) => set('expectedCalvingDate', e.target.value)}
-                />
-              </Field>
-            )}
-
-            <div className="field-row">
-              <Field label={t('lastCalving')} hint={t('optional')}>
-                <input type="date" value={form.lastCalvingDate} onChange={(e) => set('lastCalvingDate', e.target.value)} max={today} />
-              </Field>
-              <Field label={t('lactationNo')} hint={t('optional')}>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  value={form.lactationNo}
-                  onChange={(e) => set('lactationNo', e.target.value)}
-                />
-              </Field>
-            </div>
+        <Field label={t('pregnant')}>
+          <YesNo value={form.pregnant} onChange={(v) => set('pregnant', v)} label={t('pregnant')} />
+        </Field>
       </div>
+
+      {form.pregnant && (
+        <MoreDetails title={t('calvingDetails')} defaultOpen>
+          <Field label={t('expectedCalving')} hint={dryOffDate ? `${t('dueForDryOff')}: ${formatDate(dryOffDate, lang)}` : t('optional')}>
+            <input
+              type="date"
+              value={form.expectedCalvingDate}
+              onChange={(e) => set('expectedCalvingDate', e.target.value)}
+            />
+          </Field>
+          <div className="field-row">
+            <Field label={t('lastCalving')} hint={t('optional')}>
+              <input type="date" value={form.lastCalvingDate} onChange={(e) => set('lastCalvingDate', e.target.value)} max={today} />
+            </Field>
+            <Field label={t('lactationNo')} hint={t('optional')}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                value={form.lactationNo}
+                onChange={(e) => set('lactationNo', e.target.value)}
+              />
+            </Field>
+          </div>
+        </MoreDetails>
+      )}
+
+      {!form.pregnant && (
+        <MoreDetails title={t('calvingDetails')} hint={t('optional')}>
+          <div className="field-row">
+            <Field label={t('lastCalving')} hint={t('optional')}>
+              <input type="date" value={form.lastCalvingDate} onChange={(e) => set('lastCalvingDate', e.target.value)} max={today} />
+            </Field>
+            <Field label={t('lactationNo')} hint={t('optional')}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                value={form.lactationNo}
+                onChange={(e) => set('lactationNo', e.target.value)}
+              />
+            </Field>
+          </div>
+        </MoreDetails>
+      )}
 
       <div style={{ marginTop: 14 }}>
         <button type="button" className="btn primary" disabled={busy || !canSave} onClick={save}>

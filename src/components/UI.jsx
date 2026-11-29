@@ -78,6 +78,34 @@ export function Field({ label, hint, children }) {
   )
 }
 
+/**
+ * A collapsible block of optional fields.
+ *
+ * Village users are put off by a long form. The fields they fill every day stay
+ * visible; the rest live behind a single closed row they can ignore forever and
+ * still save a valid animal.
+ */
+export function MoreDetails({ title, hint, defaultOpen = false, children }) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <div className="card more">
+      <button
+        type="button"
+        className="more-head"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="more-title">{title}</span>
+        {hint && !open && <span className="more-hint">{hint}</span>}
+        <span className="more-chevron" aria-hidden="true">
+          {open ? '−' : '+'}
+        </span>
+      </button>
+      {open && <div className="more-body">{children}</div>}
+    </div>
+  )
+}
+
 /** Status badge, shared by list and detail screens. */
 export function StatusBadge({ status }) {
   const { t } = useApp()
