@@ -43,13 +43,15 @@ export default function Login() {
     <div className="login-wrap">
       <div className="login-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          {/* Cow-only tile: the brand name is set as the heading below, so
+              using the full logo here would print the name twice. */}
           <img
             className="login-mark"
-            src="/logo.png"
+            src="/logo-mark.png"
             alt=""
             aria-hidden="true"
-            width="64"
-            height="64"
+            width="56"
+            height="56"
           />
           <div className="lang-toggle" style={{ background: '#f0fdf4' }}>
             {LANGUAGES.map((l) => (

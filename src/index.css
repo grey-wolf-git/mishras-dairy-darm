@@ -1091,9 +1091,9 @@ a {
 }
 
 .login-mark {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
   display: block;
   box-shadow: 0 2px 8px rgba(1, 40, 14, 0.18);
 }
