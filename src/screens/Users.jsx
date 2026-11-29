@@ -84,7 +84,14 @@ export default function Users() {
       if (code === 'auth/email-already-in-use') setError(t('errEmailInUse'))
       else if (code === 'auth/weak-password') setError(t('errWeakPassword'))
       else if (code === 'auth/invalid-email') setError(t('errBadEmail'))
-      else {
+      else if (code === 'permission-denied' || code === 'firestore/permission-denied') {
+        // The login was created but its profile write was rejected by the
+        // security rules. Say so plainly instead of a generic failure, and
+        // point at the one thing that fixes it.
+        setError(t('errProfileBlocked'))
+      } else if (code === 'auth/network-request-failed') {
+        setError(t('loginOffline'))
+      } else {
         console.error('[people] create failed', err)
         setError(t('saveFailed'))
       }

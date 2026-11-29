@@ -4,7 +4,7 @@ import { useMilkForDate, useMilkForMonth, useExpensesForMonth, useIncomeForMonth
 import { currentMonthBounds, todayISO, formatMoney } from '../db'
 import { animalState, needsAttention } from '../lib/animalState'
 import { ANIMAL_TYPES, labelFor } from '../constants'
-import { Empty, StateFlagBadges, StatusBadge } from '../components/UI'
+import { Empty, MilkBadge, StateFlagBadges, StatusBadge } from '../components/UI'
 
 const sum = (rows, field) => rows.reduce((a, r) => a + (Number(r[field]) || 0), 0)
 
@@ -116,6 +116,7 @@ export default function Dashboard() {
                     <div className="row-title">
                       <span className="row-label">{a.name || `#${a.tagNo}`}</span>
                       <StatusBadge status={a.status} />
+                      <MilkBadge lactating={state.lactating} />
                       <StateFlagBadges flags={state.flags} />
                     </div>
                     <div className="row-sub">

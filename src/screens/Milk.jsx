@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkForDate } from '../hooks/useCollection'
-import { INACTIVE_STATUSES, SESSIONS, labelFor } from '../constants'
+import { SESSIONS, labelFor } from '../constants'
+import { milkingAnimals } from '../lib/animalState'
 import { repo, todayISO, formatDate } from '../db'
 import { Field, Segmented, Spinner, useToast } from '../components/UI'
 
@@ -25,10 +26,8 @@ export default function Milk() {
   const [soldTo, setSoldTo] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const milking = useMemo(
-    () => animals.filter((a) => !INACTIVE_STATUSES.includes(a.status) && a.type !== 'bull'),
-    [animals],
-  )
+  // Only animals marked as milking are offered. See milkingAnimals().
+  const milking = useMemo(() => milkingAnimals(animals), [animals])
 
   const alreadyToday = milkRows.filter((m) => m.session === session)
   const sessionTotal = milkRows

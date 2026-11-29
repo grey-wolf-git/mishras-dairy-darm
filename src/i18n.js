@@ -369,6 +369,10 @@ export const strings = {
     hi: 'पासवर्ड कम से कम 6 अक्षर का हो।',
     en: 'Password must be at least 6 characters.',
   },
+  errProfileBlocked: {
+    hi: 'लॉग इन बन गया पर उसकी प्रोफ़ाइल सेव नहीं हो सकी। मालिक से कहें कि Firestore के नियम (rules) अपडेट करें।',
+    en: 'The login was created but its profile could not be saved. Ask the owner to update the Firestore rules.',
+  },
   errBadEmail: {
     hi: 'नाम ठीक नहीं है। सिर्फ़ अक्षर और अंक लिखें, कम से कम 3।',
     en: 'That name is not valid. Use letters and numbers, at least 3.',

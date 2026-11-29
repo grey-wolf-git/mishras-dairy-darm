@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkInRange } from '../hooks/useCollection'
-import { INACTIVE_STATUSES, SESSIONS } from '../constants'
+import { SESSIONS } from '../constants'
+import { milkingAnimals } from '../lib/animalState'
 import { repo, formatDate, monthBounds } from '../db'
 import { Field, Segmented, Spinner } from '../components/UI'
 
@@ -105,7 +106,7 @@ export default function MilkEdit() {
     nav('/milk')
   }
 
-  const milking = animals.filter((a) => !INACTIVE_STATUSES.includes(a.status))
+  const milking = milkingAnimals(animals)
 
   return (
     <div className="screen">

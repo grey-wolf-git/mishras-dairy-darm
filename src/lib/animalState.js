@@ -75,6 +75,24 @@ export function animalState(animal, today) {
   }
 }
 
+/**
+ * Animals that should appear in milk-entry pickers.
+ *
+ * One place, so every screen agrees: an animal counts as milking only if it is
+ * marked lactating, still on the farm, and not a bull. Previously the pickers
+ * only checked status, so an animal marked "not milking" could still be
+ * selected - which made the flag look like it did nothing.
+ */
+export function milkingAnimals(animals) {
+  return (animals || []).filter(
+    (a) =>
+      a.lactating === true &&
+      a.status !== 'sold' &&
+      a.status !== 'died' &&
+      a.type !== 'bull',
+  )
+}
+
 /** True if the animal needs attention today. */
 export function needsAttention(animal, today) {
   if (animal.status === 'ill' || animal.status === 'needs_care') return true

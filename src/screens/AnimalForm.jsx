@@ -102,6 +102,15 @@ function AnimalEditor({ animal, allAnimals }) {
           parentId: animal.parentId ?? '',
           purchasePrice: animal.purchasePrice ?? '',
           purchaseDate: animal.purchaseDate ?? '',
+          // These two MUST be loaded from the stored animal. They were missing,
+          // so the page always showed the defaults (milking = yes, pregnant =
+          // no) no matter what was saved - and pressing Save then overwrote the
+          // real values with those defaults.
+          lactating: animal.lactating === true,
+          pregnant: animal.pregnant === true,
+          lastCalvingDate: animal.lastCalvingDate ?? '',
+          expectedCalvingDate: animal.expectedCalvingDate ?? '',
+          lactationNo: animal.lactationNo ?? '',
         }
       : {}),
   }))
@@ -428,11 +437,27 @@ function AnimalEditor({ animal, allAnimals }) {
           Calving dates are only needed occasionally - shown once pregnant. */}
       <div className="card">
         <Field label={t('lactating')}>
-          <YesNo value={form.lactating} onChange={(v) => set('lactating', v)} label={t('lactating')} />
+          <YesNo
+            value={form.lactating}
+            onChange={(v) => {
+              set('lactating', v)
+              // Save straight away when editing, so the badges on the list,
+              // dashboard and milk pickers change together.
+              if (isEdit) repo.update('animals', id, { lactating: v })
+            }}
+            label={t('lactating')}
+          />
         </Field>
 
         <Field label={t('pregnant')}>
-          <YesNo value={form.pregnant} onChange={(v) => set('pregnant', v)} label={t('pregnant')} />
+          <YesNo
+            value={form.pregnant}
+            onChange={(v) => {
+              set('pregnant', v)
+              if (isEdit) repo.update('animals', id, { pregnant: v })
+            }}
+            label={t('pregnant')}
+          />
         </Field>
       </div>
 

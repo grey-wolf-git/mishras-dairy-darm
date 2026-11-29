@@ -86,15 +86,22 @@ service cloud.firestore {
     match /profiles/{uid} {
       allow read: if signedIn();
 
-      // Your own first profile. You may claim super_owner only if nobody holds
-      // it yet - that is how the very first account bootstraps itself.
-      allow create: if signedIn()
-        && uid == request.auth.uid
-        && (
-          request.resource.data.role == 'worker'
-          || request.resource.data.role == 'owner'
-          || (request.resource.data.role == 'super_owner' && !ownerExists())
-        );
+      // Profile creation, two paths:
+      //  1. You create your own profile when you first sign in.
+      //  2. An owner adds a person: the new login exists (created via a
+      //     secondary app) and the owner writes that person's profile. Without
+      //     this, "Add person" creates a login with no role at all.
+      allow create: if signedIn() && (
+        (
+          uid == request.auth.uid
+          && (
+            request.resource.data.role == 'worker'
+            || request.resource.data.role == 'owner'
+            || (request.resource.data.role == 'super_owner' && !ownerExists())
+          )
+        )
+        || isOwner()
+      );
 
       allow update: if signedIn() && (
         // your own name/phone, but never your own role
@@ -104,8 +111,8 @@ service cloud.firestore {
         || (uid == request.auth.uid
           && request.resource.data.role == 'super_owner'
           && !ownerExists())
-        // or you are a super owner, changing anyone's role
-        || isSuperOwner()
+        // or you are an owner, changing anyone's profile or role
+        || isOwner()
       );
 
       // Removing people is a super-owner action.
