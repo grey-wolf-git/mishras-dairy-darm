@@ -48,48 +48,70 @@ if (isConfigured) {
 
 export { app, auth, db }
 
+
 /**
- * Create a new login without disturbing the current one.
+ * Create a login, or attach to the existing one if it is already there.
  *
- * Creating a user with the normal `auth` instance signs the *current* user out
- * and signs in the new one. Using a second, throwaway Firebase app instance
- * keeps the owner signed in while a worker account is created.
+ * Returns { uid, created }.
  *
- * Returns the new user's uid.
+ * Note on the flow: Firebase deliberately returns the SAME error
+ * (INVALID_LOGIN_CREDENTIALS) for "no such account" and "wrong password", so we
+ * cannot detect an existing account by trying to sign in. Instead we attempt
+ * creation and treat "already in use" as the signal - then, only to verify the
+ * password matches, we try signing in. If that fails the caller gets a clear
+ * "login exists with a different password" message.
  */
-export async function createAuthUser(email, password) {
+export async function createOrAttachAuthUser(email, password) {
   const { initializeApp: initApp, deleteApp } = await import('firebase/app')
-  const { getAuth: getAuthOf, createUserWithEmailAndPassword } = await import('firebase/auth')
+  const {
+    getAuth: getAuthOf,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+  } = await import('firebase/auth')
 
-  const secondary = initApp(config, `secondary-${Date.now()}`)
-  try {
-    const secondaryAuth = getAuthOf(secondary)
+  const mkApp = () =>
+    initApp(config, `secondary-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`)
 
-    // Do NOT call signOut() on this instance. Firebase auth shares one
-    // persistence key across app instances, so signing out here would also
-    // sign the owner out - and the follow-up profile write would then fail
-    // with PERMISSION_DENIED. Deleting the app instance is enough.
-    const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password)
-    return cred.user.uid
-  } finally {
-    await deleteApp(secondary)
+  const dispose = async (app) => {
+    try {
+      await deleteApp(app)
+    } catch {
+      /* already gone */
+    }
   }
-}
 
-/** Set a user's password from the owner's session (secondary app again). */
-export async function setAuthPassword(email, newPassword) {
-  const { initializeApp: initApp, deleteApp } = await import('firebase/app')
-  const { getAuth: getAuthOf, signInWithEmailAndPassword, updatePassword, signOut: signOutOf } =
-    await import('firebase/auth')
-
-  const secondary = initApp(config, `secondary-pw-${Date.now()}`)
+  // --- 1. try to create ---
+  const appA = mkApp()
   try {
-    const a = getAuthOf(secondary)
-    const cred = await signInWithEmailAndPassword(a, email, newPassword)
-    void cred
-    await updatePassword(cred.user, newPassword)
-    await signOutOf(a)
+    const cred = await createUserWithEmailAndPassword(getAuthOf(appA), email, password)
+    return { uid: cred.user.uid, created: true }
+  } catch (err) {
+    const code = err?.code ?? ''
+    if (code !== 'auth/email-already-in-use') throw err
+    // fall through: the account exists, check the password below
   } finally {
-    await deleteApp(secondary)
+    await dispose(appA)
+  }
+
+  // --- 2. account exists: does the password match? ---
+  const appB = mkApp()
+  try {
+    const cred = await signInWithEmailAndPassword(getAuthOf(appB), email, password)
+    return { uid: cred.user.uid, created: false }
+  } catch (err) {
+    const code = err?.code ?? ''
+    if (
+      code === 'auth/invalid-login-credentials' ||
+      code === 'auth/wrong-password' ||
+      code === 'auth/invalid-credential'
+    ) {
+      const e = new Error('login exists with a different password')
+      e.code = 'login-exists-wrong-password'
+      throw e
+    }
+    throw err
+  } finally {
+    // Never signOut() - it would sign the owner out too.
+    await dispose(appB)
   }
 }

@@ -25,6 +25,8 @@ export const strings = {
   optional: { hi: 'वैकल्पिक', en: 'optional' },
   all: { hi: 'सभी', en: 'All' },
   none: { hi: 'कोई नहीं', en: 'None' },
+  noExpensesYet: { hi: 'इस महीने कोई खर्च दर्ज नहीं', en: 'No expenses recorded this month' },
+  noIncomeYet: { hi: 'इस महीने कोई आमदनी दर्ज नहीं', en: 'No income recorded this month' },
   noData: { hi: 'अभी कोई जानकारी नहीं', en: 'Nothing recorded yet' },
   offlineBanner: {
     hi: 'इंटरनेट नहीं है — जानकारी फ़ोन में सेव हो रही है, बाद में अपने आप भेज दी जाएगी।',
@@ -368,6 +370,10 @@ export const strings = {
   errWeakPassword: {
     hi: 'पासवर्ड कम से कम 6 अक्षर का हो।',
     en: 'Password must be at least 6 characters.',
+  },
+  errLoginExistsWrongPassword: {
+    hi: 'इस नंबर का लॉग इन पहले से बना है, पर पासवर्ड अलग है। वही पासवर्ड डालें जो पहले दिया था — तब यह व्यक्ति फिर जुड़ जाएगा।',
+    en: 'This number already has a login, but with a different password. Enter the password used before and the person will be re-added.',
   },
   errProfileBlocked: {
     hi: 'लॉग इन बन गया पर उसकी प्रोफ़ाइल सेव नहीं हो सकी। मालिक से कहें कि Firestore के नियम (rules) अपडेट करें।',

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useExpensesForMonth, useIncomeForMonth, useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
@@ -12,7 +12,12 @@ export default function Money() {
   const { t, lang } = useApp()
   const { toastNode } = useToast()
   const bounds = currentMonthBounds()
-  const [tab, setTab] = useState('expense')
+  // Default to expenses, but if we arrived from "Add income" or an income
+  // link, show that tab - otherwise a just-saved income looks like it vanished.
+  const loc = useLocation()
+  const [tab, setTab] = useState(
+    new URLSearchParams(loc.search).get('tab') === 'income' ? 'income' : 'expense',
+  )
 
   const { rows: expenses, loading: l1 } = useExpensesForMonth(bounds)
   const { rows: incomes, loading: l2 } = useIncomeForMonth(bounds)
@@ -82,7 +87,10 @@ export default function Money() {
       {(tab === 'expense' ? l1 : l2) ? (
         <Spinner />
       ) : rows.length === 0 ? (
-        <Empty emoji={tab === 'expense' ? '💸' : '💰'} text={t('noData')} />
+        <Empty
+          emoji={tab === 'expense' ? '💸' : '💰'}
+          text={tab === 'expense' ? t('noExpensesYet') : t('noIncomeYet')}
+        />
       ) : (
         <div className="list-card">
           {rows.map((r) => (

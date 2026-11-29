@@ -21,6 +21,7 @@ export default function MoneyForm({ kind }) {
   const [animalId, setAnimalId] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   const canSave = Number(amount) > 0 && (!isExpense || scope === 'shared' || Boolean(animalId))
 
@@ -46,7 +47,10 @@ export default function MoneyForm({ kind }) {
           note: note.trim(),
         })
       }
-      nav('/money')
+      nav(isExpense ? '/money' : '/money?tab=income')
+    } catch (err) {
+      console.error('[money] save failed', err)
+      setError(t('saveFailed'))
     } finally {
       setBusy(false)
     }
@@ -131,6 +135,8 @@ export default function MoneyForm({ kind }) {
         <Field label={t('note')} hint={t('optional')}>
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('optional')} />
         </Field>
+
+        {error && <div className="form-error">{error}</div>}
 
         <button type="button" className="btn primary" disabled={busy || !canSave} onClick={save}>
           {busy ? t('saving') : t('save')}

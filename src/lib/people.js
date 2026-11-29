@@ -3,7 +3,7 @@
 // Creating a login needs the secondary Firebase app so the signed-in owner is
 // not replaced by the new user.
 import { doc, getDoc, setDoc, deleteDoc, updateDoc } from 'firebase/firestore'
-import { db, createAuthUser } from '../firebase'
+import { db, createOrAttachAuthUser } from '../firebase'
 import { isDemo, repo } from '../db'
 
 export const EMPTY = {
@@ -104,10 +104,14 @@ export async function createPerson({ displayName, email, password, phone, role }
     return
   }
 
-  // 1. Create the login (owner stays signed in - secondary app instance).
-  const uid = await createAuthUser(cleanEmail, password)
+  // A login for this number may already exist from a person who was removed
+  // earlier: removing a person deletes their profile, not their login (that
+  // needs the Admin SDK). Rather than failing with "already in use", attach a
+  // fresh profile to the existing login.
+  const { uid } = await createOrAttachAuthUser(cleanEmail, password)
 
-  // 2. Create the profile document tied to that uid.
+  // 2. Create the profile document tied to that uid. setDoc overwrites, so a
+  //    re-added person simply gets their details back.
   await setDoc(doc(db, 'profiles', uid), {
     email: cleanEmail,
     displayName: displayName.trim(),
