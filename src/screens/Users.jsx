@@ -75,7 +75,7 @@ export default function Users() {
     setError('')
     setBusy(true)
     try {
-      await createPerson({ ...form, phone: form.email.trim() })
+      await createPerson(form)
       setForm(EMPTY)
       setOpen(false)
       show(t('personAdded'))

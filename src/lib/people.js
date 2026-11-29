@@ -89,13 +89,16 @@ async function getOwnerIndex() {
 }
 
 export async function createPerson({ displayName, email, password, phone, role }) {
+  // `email` here is what the person typed: a mobile number, a name, or an email.
   const cleanEmail = toLoginEmail(email)
+  // Their contact number is the number they sign in with.
+  const contactPhone = phone?.trim() || normalisePhone(email)
 
   if (isDemo) {
     await repo.add('profiles', {
       email: cleanEmail,
       displayName: displayName.trim(),
-      phone: phone.trim(),
+      phone: contactPhone,
       role,
     })
     return
@@ -108,7 +111,7 @@ export async function createPerson({ displayName, email, password, phone, role }
   await setDoc(doc(db, 'profiles', uid), {
     email: cleanEmail,
     displayName: displayName.trim(),
-    phone: phone.trim(),
+    phone: contactPhone,
     role,
     createdAt: new Date().toISOString(),
   })

@@ -59,17 +59,18 @@ export { app, auth, db }
  */
 export async function createAuthUser(email, password) {
   const { initializeApp: initApp, deleteApp } = await import('firebase/app')
-  const { getAuth: getAuthOf, createUserWithEmailAndPassword, signOut: signOutOf } =
-    await import('firebase/auth')
+  const { getAuth: getAuthOf, createUserWithEmailAndPassword } = await import('firebase/auth')
 
   const secondary = initApp(config, `secondary-${Date.now()}`)
   try {
     const secondaryAuth = getAuthOf(secondary)
+
+    // Do NOT call signOut() on this instance. Firebase auth shares one
+    // persistence key across app instances, so signing out here would also
+    // sign the owner out - and the follow-up profile write would then fail
+    // with PERMISSION_DENIED. Deleting the app instance is enough.
     const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password)
-    const uid = cred.user.uid
-    // The secondary session is not needed; drop it so only the owner stays in.
-    await signOutOf(secondaryAuth)
-    return uid
+    return cred.user.uid
   } finally {
     await deleteApp(secondary)
   }
