@@ -44,6 +44,10 @@ function Shell() {
         {/* Home is the landing screen after sign-in. */}
         <Route path="/" element={<Dashboard />} />
         <Route path="/milk" element={<Milk />} />
+        {/* "/milk/new" must come before "/milk/:id", otherwise React Router
+            treats "new" as an entry id and opens the edit screen with nothing
+            to show. */}
+        <Route path="/milk/new" element={<Milk />} />
         <Route path="/milk/:id" element={<MilkEdit />} />
         <Route path="/animals" element={<Animals />} />
         <Route path="/animals/new" element={<AnimalForm />} />
