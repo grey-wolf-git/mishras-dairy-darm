@@ -64,15 +64,17 @@ export default function Login() {
         {error && <div className="form-error">{error}</div>}
 
         <form onSubmit={submit}>
-          <Field label={t('loginIdentifier')} hint={t('loginIdentifierHint')}>
+          <Field label={t('mobileNumber')} hint={t('loginIdentifierHint')}>
             <input
-              type="text"
+              type="tel"
+              inputMode="tel"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               autoComplete="username"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck="false"
+              placeholder={t('mobilePlaceholder')}
               required
             />
           </Field>

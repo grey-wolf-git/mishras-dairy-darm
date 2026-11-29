@@ -15,26 +15,58 @@ export const EMPTY = {
 }
 
 /**
- * Workers often have no email. They type a simple name ("ramesh") and the app
- * turns it into a real address by appending this domain. Nothing is ever sent
- * to it - it is only a login identifier.
+ * Login identifiers.
+ *
+ * People can sign in with any of these, all free and offline-friendly:
+ *   - a mobile number   9876543210
+ *   - a short name      ramesh
+ *   - a real email      ramesh@example.com
+ *
+ * Whatever they type is turned into a single internal address (see
+ * toLoginEmail) which is never emailed anywhere - it is only a key.
  */
 export const LOGIN_DOMAIN = 'mishradairyfarm.local'
 
-/** Turn what the user typed into a valid login address. */
-export function toLoginEmail(input) {
-  const v = String(input || '').trim().toLowerCase().replace(/\s+/g, '')
-  if (!v) return ''
-  return v.includes('@') ? v : `${v}@${LOGIN_DOMAIN}`
+/** Digits only, with the India country code stripped. Accepts +91, 0 prefixes. */
+export function normalisePhone(input) {
+  const digits = String(input || '').replace(/\D/g, '')
+  if (!digits) return ''
+  // 919876543210 -> 9876543210
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2)
+  // 09876543210 -> 9876543210
+  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1)
+  return digits
 }
 
-/** True when the input can become a login (an email, or a simple username). */
+/** True for any 10-digit Indian mobile number (starting 6-9). */
+export function isValidPhone(input) {
+  return /^[6-9]\d{9}$/.test(normalisePhone(input))
+}
+
+/** Turn whatever they typed into a valid login address. */
+export function toLoginEmail(input) {
+  const raw = String(input || '').trim()
+  if (!raw) return ''
+  if (raw.includes('@')) return raw.toLowerCase()
+
+  // A phone number becomes ph-<digits>, so it can never collide with a name.
+  const digits = normalisePhone(raw)
+  const looksLikePhone = /^\+?[\d\s-]{10,}$/.test(raw) && digits.length >= 10
+  if (looksLikePhone) return `ph-${digits}@${LOGIN_DOMAIN}`
+
+  return `${raw.toLowerCase().replace(/\s+/g, '')}@${LOGIN_DOMAIN}`
+}
+
+/** True when the input can become a login (phone, simple name, or email). */
 export function isValidLogin(input) {
   const raw = String(input || '').trim()
   if (!raw) return false
   if (raw.includes('@')) return /^\S+@\S+\.\S+$/.test(raw)
-  // A simple username: letters, digits, dot, underscore, hyphen.
-  return /^[a-zA-Z0-9._-]{3,}$/.test(raw.replace(/\s+/g, ''))
+  // Ten or more digits: treat as a phone number.
+  const digits = normalisePhone(raw)
+  if (/^\+?[\d\s-]{10,}$/.test(raw)) return isValidPhone(raw)
+  // Otherwise a simple username: letters, digits, dot, underscore, hyphen.
+  return /^[a-zA-Z0-9._-]{3,}$/.test(raw.replace(/\s+/g, '')) && digits.length < 10
 }
 
 /** Claim the owner role for the very first account. */

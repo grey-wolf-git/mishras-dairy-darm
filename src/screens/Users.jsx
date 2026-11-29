@@ -64,8 +64,9 @@ export default function Users() {
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
 
+  const loginOk = isValidLogin(form.email)
   const canSave =
-    isValidLogin(form.email) &&
+    loginOk &&
     form.password.length >= 6 &&
     form.displayName.trim().length > 0
 
@@ -74,7 +75,7 @@ export default function Users() {
     setError('')
     setBusy(true)
     try {
-      await createPerson(form)
+      await createPerson({ ...form, phone: form.email.trim() })
       setForm(EMPTY)
       setOpen(false)
       show(t('personAdded'))
@@ -127,15 +128,14 @@ export default function Users() {
           <Field label={t('displayName')} hint={t('displayNameHint')}>
             <input value={form.displayName} onChange={(e) => set('displayName', e.target.value)} placeholder={t('namePlaceholder')} />
           </Field>
-          <Field label={t('username')} hint={t('usernameHint')}>
+          <Field label={t('mobileNumber')} hint={t('mobileNumberHint')}>
             <input
-              type="text"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck="false"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="off"
               value={form.email}
               onChange={(e) => set('email', e.target.value)}
-              placeholder={t('usernamePlaceholder')}
+              placeholder={t('mobilePlaceholder')}
             />
           </Field>
           <Field label={t('password')} hint={t('passwordHint')}>
@@ -145,9 +145,6 @@ export default function Users() {
               onChange={(e) => set('password', e.target.value)}
               placeholder={t('passwordPlaceholder')}
             />
-          </Field>
-          <Field label={t('phone')} hint={t('optional')}>
-            <input type="tel" inputMode="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
           </Field>
           <Field label={t('role')}>
             <div className="segmented">

@@ -43,7 +43,6 @@ export const strings = {
   navReports: { hi: 'रिपोर्ट', en: 'Reports' },
 
   // ---- login ----
-  email: { hi: 'ईमेल', en: 'Email' },
   password: { hi: 'पासवर्ड', en: 'Password' },
   loginBtn: { hi: 'लॉग इन', en: 'Sign in' },
   logout: { hi: 'लॉग आउट', en: 'Sign out' },
@@ -57,8 +56,8 @@ export const strings = {
     en: 'Too many attempts. Please wait a while and try again.',
   },
   loginHint: {
-    hi: 'लॉग इन मालिक बनाता है। मालिक से अपना ईमेल और पासवर्ड ले लें।',
-    en: 'The farm owner creates logins. Ask the owner for your name and password.',
+    hi: 'लॉग इन मालिक बनाता है। मालिक से अपना नंबर और पासवर्ड ले लें।',
+    en: 'The farm owner creates logins. Ask the owner for your number and password.',
   },
   demoMode: { hi: 'सिर्फ़ इस फ़ोन में', en: 'This phone only' },
   demoModeHint: {
@@ -345,23 +344,18 @@ export const strings = {
   addPerson: { hi: 'नया व्यक्ति', en: 'Add person' },
   personAdded: { hi: 'व्यक्ति जुड़ गया', en: 'Person added' },
   personRemoved: { hi: 'व्यक्ति हट गया', en: 'Person removed' },
-  emailLoginHint: {
-    hi: 'इसी ईमेल और पासवर्ड से वह ऐप में लॉग इन करेगा।',
-    en: 'They will sign in to the app with this email and password.',
-  },
   // Plain-language login words for village users: a short name, not an email.
-  username: { hi: 'लॉग इन नाम', en: 'Login name' },
-  usernameHint: {
-    hi: 'छोटा नाम लिखें, जैसे ramesh। ईमेल की ज़रूरत नहीं।',
-    en: 'A short name like ramesh. No email needed.',
+  mobileNumber: { hi: 'मोबाइल नंबर', en: 'Mobile number' },
+  mobileNumberHint: {
+    hi: 'इसी नंबर और पासवर्ड से वह लॉग इन करेगा। ईमेल की जरूरत नहीं।',
+    en: 'They will sign in with this number and password. No email needed.',
   },
-  usernamePlaceholder: { hi: 'ramesh', en: 'ramesh' },
+  mobilePlaceholder: { hi: '98765 43210', en: '98765 43210' },
   namePlaceholder: { hi: 'जैसे: रमेश', en: 'e.g. Ramesh' },
   passwordPlaceholder: { hi: 'कम से कम 6 अक्षर', en: 'at least 6 characters' },
-  loginIdentifier: { hi: 'लॉग इन नाम', en: 'Login name' },
   loginIdentifierHint: {
-    hi: 'जो नाम मालिक ने दिया है वही लिखें।',
-    en: 'Type the name the owner gave you.',
+    hi: 'जो नंबर मालिक ने दिया है वही डालें।',
+    en: 'Enter the number the owner gave you.',
   },
   passwordHint: {
     hi: 'कम से कम 6 अक्षर। इसे उन्हें बता दें।',
