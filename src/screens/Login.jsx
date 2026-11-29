@@ -45,11 +45,11 @@ export default function Login() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <img
             className="login-mark"
-            src="/mark-green.png"
+            src="/logo.png"
             alt=""
             aria-hidden="true"
-            width="52"
-            height="59"
+            width="64"
+            height="64"
           />
           <div className="lang-toggle" style={{ background: '#f0fdf4' }}>
             {LANGUAGES.map((l) => (
