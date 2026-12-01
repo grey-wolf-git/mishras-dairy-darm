@@ -29,8 +29,16 @@ export default function Header() {
       />
 
       <div className="brand-block">
-        <h1 className="brand">Mishra&rsquo;s Dairy Farm</h1>
+        <img
+        className="branding"
+        src="/branding.png"
+        alt=""
+        aria-hidden="true"
+        width="60"
+        height="40"
+      />
       </div>
+
 
       <Link to="/settings" className="icon-btn" aria-label={t('settings')}>
         ⚙

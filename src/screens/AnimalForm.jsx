@@ -45,6 +45,8 @@ const blankAnimal = () => ({
   // an expense, so it does not affect monthly profit.
   purchasePrice: '',
   purchaseDate: '',
+  // 'bought' = money spent to acquire it; 'born' = born on the farm (no cost).
+  source: 'bought',
   lactating: true,
   pregnant: false,
   lastCalvingDate: '',
@@ -103,6 +105,7 @@ function AnimalEditor({ animal, allAnimals }) {
           parentId: animal.parentId ?? '',
           purchasePrice: animal.purchasePrice ?? '',
           purchaseDate: animal.purchaseDate ?? '',
+          source: animal.source === 'born' ? 'born' : 'bought',
           // These two MUST be loaded from the stored animal. They were missing,
           // so the page always showed the defaults (milking = yes, pregnant =
           // no) no matter what was saved - and pressing Save then overwrote the
@@ -142,6 +145,7 @@ function AnimalEditor({ animal, allAnimals }) {
       // animal never shows up as a monthly loss.
       purchasePrice: form.purchasePrice === '' ? '' : Number(form.purchasePrice),
       purchaseDate: form.purchaseDate || '',
+      source: form.source === 'born' ? 'born' : 'bought',
       statusUpdatedAt: today,
     }
     try {
@@ -411,7 +415,19 @@ function AnimalEditor({ animal, allAnimals }) {
         </Field>
       </MoreDetails>
 
-      <MoreDetails title={t('purchaseInfo')} hint={t('notInProfit')}>
+      <MoreDetails title={t('purchaseInfo')} hint={t('countsInProfit')}>
+        <Field label={t('acquiredHow')}>
+          <Segmented
+            value={form.source}
+            options={[
+              { value: 'bought', label: t('acquiredBought') },
+              { value: 'born', label: t('acquiredBorn') },
+            ]}
+            onChange={(v) => set('source', v)}
+            label={t('acquiredHow')}
+          />
+        </Field>
+        {form.source === 'bought' && (
         <div className="field-row">
           <Field label={t('purchasePrice')} hint={t('optional')}>
             <input
@@ -420,6 +436,11 @@ function AnimalEditor({ animal, allAnimals }) {
               min="0"
               value={form.purchasePrice}
               onChange={(e) => set('purchasePrice', e.target.value)}
+              onBlur={(e) => {
+                if (!isEdit) return
+                const v = e.target.value === '' ? '' : Number(e.target.value)
+                repo.update('animals', id, { purchasePrice: v })
+              }}
               placeholder="0"
             />
           </Field>
@@ -428,10 +449,18 @@ function AnimalEditor({ animal, allAnimals }) {
               type="date"
               value={form.purchaseDate}
               onChange={(e) => set('purchaseDate', e.target.value)}
+              onBlur={(e) => {
+                if (!isEdit) return
+                repo.update('animals', id, { purchaseDate: e.target.value || '' })
+              }}
               max={today}
             />
           </Field>
         </div>
+        )}
+        <p className="muted" style={{ fontSize: '0.76rem', lineHeight: 1.5 }}>
+          {form.source === 'bought' ? t('purchaseHint') : t('bornHint')}
+        </p>
       </MoreDetails>
 
       {/* Milking state is the one thing checked daily, so it stays open.

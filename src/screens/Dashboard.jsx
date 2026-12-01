@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { useMilkForDate, useMilkForMonth, useExpensesForMonth, useIncomeForMonth, useCollection } from '../hooks/useCollection'
-import { currentMonthBounds, todayISO, formatMoney } from '../db'
+import { useMilkForDate, useCollection, useTotal } from '../hooks/useCollection'
+import { todayISO, formatMoney } from '../db'
 import { animalState, needsAttention } from '../lib/animalState'
 import { ANIMAL_TYPES, labelFor } from '../constants'
 import { Empty, StateFlagBadges, StatusBadge } from '../components/UI'
@@ -11,13 +11,19 @@ const sum = (rows, field) => rows.reduce((a, r) => a + (Number(r[field]) || 0), 
 export default function Dashboard() {
   const { t, lang } = useApp()
   const today = todayISO()
-  const month = currentMonthBounds()
 
   const { rows: todayMilk } = useMilkForDate(today)
-  const { rows: monthMilk } = useMilkForMonth(month)
-  const { rows: monthExpenses } = useExpensesForMonth(month)
-  const { rows: monthIncome } = useIncomeForMonth(month)
   const { rows: animals } = useCollection('animals')
+
+  // All-time money, not just this month. A new month starts with zero records,
+  // so a month-only figure made the farm look like it had lost everything on
+  // the 1st. These are Firestore aggregates - one document read each.
+  const { total: milkIncomeAll } = useTotal('milk', 'amount')
+  const { total: otherIncomeAll } = useTotal('income', 'amount')
+  const { total: expenseAll } = useTotal('expenses', 'amount')
+  // Buying an animal is an investment, not a monthly bill - but it IS money
+  // spent, so it has to count or the profit figure is fiction.
+  const { total: purchaseAll } = useTotal('animals', 'purchasePrice')
 
   const morning = sum(todayMilk.filter((m) => m.session === 'morning'), 'litres')
   const evening = sum(todayMilk.filter((m) => m.session === 'evening'), 'litres')
@@ -28,10 +34,8 @@ export default function Dashboard() {
   )
   const attention = activeAnimals.filter((a) => needsAttention(a, today))
 
-  const milkIncome = sum(monthMilk, 'amount')
-  const otherIncome = sum(monthIncome, 'amount')
-  const totalIncome = milkIncome + otherIncome
-  const totalExpense = sum(monthExpenses, 'amount')
+  const totalIncome = milkIncomeAll + otherIncomeAll
+  const totalExpense = expenseAll + purchaseAll
   const profit = totalIncome - totalExpense
 
   return (
@@ -89,7 +93,7 @@ export default function Dashboard() {
       </div>
 
       <div className="section-title">
-        <h2>{t('thisMonth')}</h2>
+        <h2>{t('allTime')}</h2>
         <Link to="/reports" className="btn add">
           {t('reports')} <span aria-hidden="true">›</span>
         </Link>
@@ -97,16 +101,27 @@ export default function Dashboard() {
 
       <div className="stat-grid">
         <div className="stat blue">
-          <div className="stat-label">↑ {t('thisMonthIncome')}</div>
+          <div className="stat-label">↑ {t('totalIncome')}</div>
           <div className="stat-value">₹{formatMoney(totalIncome)}</div>
         </div>
         <div className="stat amber">
-          <div className="stat-label">↓ {t('thisMonthExpense')}</div>
+          <div className="stat-label">↓ {t('totalExpense')}</div>
           <div className="stat-value">₹{formatMoney(totalExpense)}</div>
         </div>
       </div>
 
       <div className="card" style={{ marginTop: 10 }}>
+        {purchaseAll > 0 && (
+          <>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span className="muted">🐄 {t('purchaseCost')}</span>
+              <strong className="num" style={{ color: 'var(--red-600)' }}>
+                ₹{formatMoney(purchaseAll)}
+              </strong>
+            </div>
+            <div className="divider" />
+          </>
+        )}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="muted">{profit >= 0 ? t('profit') : t('loss')}</span>
           <strong

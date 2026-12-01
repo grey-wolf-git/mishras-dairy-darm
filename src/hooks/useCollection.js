@@ -106,3 +106,35 @@ export function useCareDue(onOrBefore) {
     where: [['nextDueDate', '<=', onOrBefore]],
   })
 }
+
+/**
+ * All-time total of a numeric field in a collection.
+ *
+ * Uses a Firestore aggregate (one document read, regardless of how many records
+ * exist), so "total profit since day one" stays cheap forever.
+ */
+export function useTotal(name, field) {
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    repo
+      .sumField(name, field)
+      .then((v) => {
+        if (!cancelled) {
+          setTotal(v)
+          setLoading(false)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [name, field])
+
+  return { total, loading }
+}

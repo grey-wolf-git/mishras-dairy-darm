@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { useExpensesForMonth, useIncomeForMonth, useMilkForMonth, useCollection } from '../hooks/useCollection'
+import { useExpensesInRange, useIncomeInRange, useMilkInRange, useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
-import { currentMonthBounds, formatDate, formatMoney, repo } from '../db'
+import { boundsFor, todayISO, formatDate, formatMoney, repo } from '../db'
 import { Empty, Spinner, useToast } from '../components/UI'
 
 const sum = (rows) => rows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
@@ -11,7 +11,18 @@ const sum = (rows) => rows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
 export default function Money() {
   const { t, lang } = useApp()
   const { toastNode } = useToast()
-  const bounds = currentMonthBounds()
+
+  // Period filter. A month-only view meant the page showed zero on the 1st of
+  // every month even though the farm had plenty of records.
+  const [range, setRange] = useState('month') // month | year | day
+  const [offset, setOffset] = useState(0)
+  const [day, setDay] = useState(todayISO())
+
+  const bounds = useMemo(() => {
+    if (range === 'day') return [day, day]
+    return boundsFor({ kind: range, offset })
+  }, [range, offset, day])
+
   // Default to expenses, but if we arrived from "Add income" or an income
   // link, show that tab - otherwise a just-saved income looks like it vanished.
   const loc = useLocation()
@@ -19,11 +30,11 @@ export default function Money() {
     new URLSearchParams(loc.search).get('tab') === 'income' ? 'income' : 'expense',
   )
 
-  const { rows: expenses, loading: l1 } = useExpensesForMonth(bounds)
-  const { rows: incomes, loading: l2 } = useIncomeForMonth(bounds)
+  const { rows: expenses, loading: l1 } = useExpensesInRange(bounds)
+  const { rows: incomes, loading: l2 } = useIncomeInRange(bounds)
   // Milk money is earned from milk records, not written to `income`. It must be
   // counted here or this page disagrees with Home and Reports.
-  const { rows: milk, loading: l3 } = useMilkForMonth(bounds)
+  const { rows: milk, loading: l3 } = useMilkInRange(bounds)
   const { rows: animals } = useCollection('animals')
 
   // Deleting a wrong entry has to be possible; a typo otherwise inflates the
@@ -48,6 +59,17 @@ export default function Money() {
   // Same definition as Home and Reports: milk sales + other income.
   const totalIncome = milkIncome + sum(incomes)
 
+  // Human label for whatever period is selected.
+  const periodLabel =
+    range === 'day'
+      ? formatDate(day, lang)
+      : range === 'year'
+        ? String(new Date(bounds[0]).getFullYear())
+        : new Date(bounds[0]).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
+            month: 'long',
+            year: 'numeric',
+          })
+
   const animalName = (id) => {
     const a = animals.find((x) => x.id === id)
     return a ? a.name || `#${a.tagNo}` : ''
@@ -58,8 +80,54 @@ export default function Money() {
       {toastNode}
       <div className="section-title">
         <h2>{t('money')}</h2>
-        <span className="hint">{t('thisMonth')}</span>
       </div>
+
+      {/* ---- period filter ---- */}
+      <div className="segmented" role="group" style={{ marginBottom: 8 }}>
+        {/* Switching period type resets to "this", otherwise the old offset
+            carries over and "By year" can silently mean last year. */}
+        <button
+          type="button"
+          aria-pressed={range === 'day'}
+          onClick={() => { setRange('day'); setOffset(0) }}
+        >
+          {t('byDay')}
+        </button>
+        <button
+          type="button"
+          aria-pressed={range === 'month'}
+          onClick={() => { setRange('month'); setOffset(0) }}
+        >
+          {t('byMonth')}
+        </button>
+        <button
+          type="button"
+          aria-pressed={range === 'year'}
+          onClick={() => { setRange('year'); setOffset(0) }}
+        >
+          {t('byYear')}
+        </button>
+      </div>
+
+      {range === 'day' ? (
+        <div className="field">
+          <label>{t('date')}</label>
+          <input type="date" value={day} max={todayISO()} onChange={(e) => setDay(e.target.value)} />
+        </div>
+      ) : (
+        <div className="segmented" role="group" style={{ marginBottom: 12 }}>
+          <button type="button" aria-pressed={offset === 0} onClick={() => setOffset(0)}>
+            {range === 'year' ? t('thisYear') : t('thisMonth')}
+          </button>
+          <button type="button" aria-pressed={offset === -1} onClick={() => setOffset(-1)}>
+            {range === 'year' ? t('lastYear') : t('lastMonth')}
+          </button>
+        </div>
+      )}
+
+      <p className="muted center" style={{ marginBottom: 12 }}>
+        {periodLabel}
+      </p>
 
       <div className="stat-grid">
         <div className="stat amber">

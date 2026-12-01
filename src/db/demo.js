@@ -110,6 +110,17 @@ export const demoRepo = {
     )
   },
 
+  /** Same interface as the Firestore backend: total of a numeric field. */
+  async sumField(col, field) {
+    return read(col).reduce((a, r) => a + (Number(r[field]) || 0), 0)
+  },
+
+  async sumFieldWhere(col, field, where) {
+    return read(col)
+      .filter((r) => matches(r, where))
+      .reduce((a, r) => a + (Number(r[field]) || 0), 0)
+  },
+
   unsubscribeAll() {
     listeners.clear()
     return demoRepo

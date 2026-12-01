@@ -102,6 +102,19 @@ export const strings = {
   groupAnimal: { hi: 'पशु की जानकारी', en: 'Animal' },
   groupMilk: { hi: 'दूध और प्रजनन', en: 'Milk & breeding' },
   groupMoney: { hi: 'पैसे की जानकारी', en: 'Money' },
+  acquiredHow: { hi: 'पशु कैसे आया', en: 'How acquired' },
+  acquiredBought: { hi: 'खरीदा', en: 'Bought' },
+  acquiredBorn: { hi: 'यहाँ पैदा हुआ', en: 'Born here' },
+  bornHint: {
+    hi: 'यहाँ पैदा हुआ पशु — कोई खरीद खर्च नहीं।',
+    en: 'Born on the farm — no purchase cost.',
+  },
+  countsInProfit: { hi: 'मुनाफ़े में जुड़ेगा', en: 'counted in profit' },
+  purchaseCost: { hi: 'पशु खरीद', en: 'Animal purchases' },
+  investmentNote: {
+    hi: 'पशु खरीदने का पैसा लागत में जुड़ा है, इसलिए मुनाफ़ा सही दिखेगा।',
+    en: 'Money spent buying animals is counted as cost, so profit is accurate.',
+  },
   purchaseInfo: { hi: 'खरीद की जानकारी', en: 'Purchase details' },
   calvingDetails: { hi: 'बच्चे की जानकारी', en: 'Calving details' },
   moreInfo: { hi: 'और जानकारी', en: 'More details' },
@@ -259,6 +272,9 @@ export const strings = {
 
   // ---- reports ----
   reports: { hi: 'रिपोर्ट', en: 'Reports' },
+  allTime: { hi: 'अब तक का हिसाब', en: 'All time' },
+  totalIncome: { hi: 'कुल आमदनी', en: 'Total income' },
+  totalExpense: { hi: 'कुल खर्च', en: 'Total expense' },
   thisMonth: { hi: 'इस महीने', en: 'This month' },
   lastMonth: { hi: 'पिछले महीने', en: 'Last month' },
   byMonth: { hi: 'महीने से', en: 'By month' },
