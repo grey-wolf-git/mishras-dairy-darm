@@ -213,6 +213,7 @@ export const strings = {
   from: { hi: 'से', en: 'From' },
   to: { hi: 'तक', en: 'To' },
   done: { hi: 'ठीक है', en: 'Done' },
+  deleting: { hi: 'हट रहा है…', en: 'Deleting…' },
   byDay: { hi: 'दिन से', en: 'By day' },
   allAnimals: { hi: 'सभी पशु', en: 'All animals' },
   whichAnimal: { hi: 'किस पशु का दूध', en: 'Which animal' },

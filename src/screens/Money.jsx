@@ -37,17 +37,25 @@ export default function Money() {
   const { rows: milk, loading: l3 } = useMilkInRange(bounds)
   const { rows: animals } = useCollection('animals')
 
-  // Deleting a wrong entry has to be possible; a typo otherwise inflates the
-  // month's totals forever.
-  const remove = async (collection, row) => {
-    const isExpense = collection === 'expenses'
-    const amount = `₹${formatMoney(row.amount)}`
-    const what = isExpense
-      ? t('confirmDeleteExpense', { amount })
-      : t('confirmDeleteIncome', { amount })
-    // The button below says exactly which entry it removes; this confirms it.
-    if (!window.confirm(what)) return
-    await repo.remove(collection, row.id)
+  // Delete confirmation is shown inside the app, not via window.confirm.
+  // Mobile browsers (and home-screen PWAs especially) can suppress the native
+  // dialog entirely, which makes the delete button appear to do nothing.
+  const [confirming, setConfirming] = useState(null) // { collection, row } | null
+  const [deleting, setDeleting] = useState(false)
+
+  const askDelete = (collection, row) => setConfirming({ collection, row })
+
+  const doDelete = async () => {
+    if (!confirming || deleting) return
+    setDeleting(true)
+    try {
+      await repo.remove(confirming.collection, confirming.row.id)
+      setConfirming(null)
+    } catch (err) {
+      console.error('[money] delete failed', err)
+    } finally {
+      setDeleting(false)
+    }
   }
 
   const milkIncome = sum(milk)
@@ -154,13 +162,50 @@ export default function Money() {
                   className="row-delete"
                   aria-label={`${t('delete')} ₹${formatMoney(r.amount)}`}
                   title={`${t('delete')} ₹${formatMoney(r.amount)}`}
-                  onClick={() => remove(tab === 'expense' ? 'expenses' : 'income', r)}
+                  onClick={() => askDelete(tab === 'expense' ? 'expenses' : 'income', r)}
                 >
                   ✕
                 </button>
               )}
             </div>
           ))}
+        </div>
+      )}
+
+      {/* In-app confirm sheet - works even where the browser blocks
+          window.confirm, which made delete look broken on phones. */}
+      {confirming && (
+        <div className="confirm-backdrop" role="dialog" aria-modal="true">
+          <div className="confirm-sheet">
+            <p className="confirm-text">
+              {t(
+                confirming.collection === 'expenses'
+                  ? 'confirmDeleteExpense'
+                  : 'confirmDeleteIncome',
+                { amount: formatMoney(confirming.row.amount) },
+              )}
+            </p>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="btn"
+                style={{ flex: 1 }}
+                disabled={deleting}
+                onClick={() => setConfirming(null)}
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="button"
+                className="btn danger"
+                style={{ flex: 1 }}
+                disabled={deleting}
+                onClick={doDelete}
+              >
+                {deleting ? t('deleting') : t('delete')}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
