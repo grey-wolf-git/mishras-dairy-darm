@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
@@ -25,6 +25,8 @@ export default function Milk() {
   const [rate, setRate] = useState('')
   const [soldTo, setSoldTo] = useState('')
   const [busy, setBusy] = useState(false)
+  // Blocks a double tap from saving the same milking twice.
+  const savingRef = useRef(false)
 
   // Only animals marked as milking are offered. See milkingAnimals().
   const milking = useMemo(() => milkingAnimals(animals), [animals])
@@ -41,7 +43,8 @@ export default function Milk() {
     Number(litres) > 0 && (mode === 'bulk' || Boolean(animalId))
 
   const save = async () => {
-    if (!canSave) return
+    if (!canSave || savingRef.current) return
+    savingRef.current = true
     setBusy(true)
     await repo.add('milk', {
       date: todayISO(),
@@ -57,6 +60,7 @@ export default function Milk() {
     setLitres('')
     setFat('')
     setAnimalId('')
+    savingRef.current = false
     setBusy(false)
     show(t('milkSaved'))
   }

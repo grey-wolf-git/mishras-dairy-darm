@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
@@ -22,11 +22,16 @@ export default function MoneyForm({ kind }) {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // Guards against a double-tap creating two records. The `disabled` attribute
+  // only takes effect after React re-renders, so a fast double tap (or a slow
+  // connection with no visible feedback) could previously save twice.
+  const savingRef = useRef(false)
 
   const canSave = Number(amount) > 0 && (!isExpense || scope === 'shared' || Boolean(animalId))
 
   const save = async () => {
-    if (!canSave) return
+    if (!canSave || savingRef.current) return
+    savingRef.current = true
     setBusy(true)
     try {
       if (isExpense) {
@@ -52,6 +57,7 @@ export default function MoneyForm({ kind }) {
       console.error('[money] save failed', err)
       setError(t('saveFailed'))
     } finally {
+      savingRef.current = false
       setBusy(false)
     }
   }

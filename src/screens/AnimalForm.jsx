@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
@@ -119,6 +119,7 @@ function AnimalEditor({ animal, allAnimals }) {
       : {}),
   }))
   const [busy, setBusy] = useState(false)
+  const savingRef = useRef(false)
   const [careOpen, setCareOpen] = useState(false)
   const [care, setCare] = useState(EMPTY_CARE)
 
@@ -131,7 +132,8 @@ function AnimalEditor({ animal, allAnimals }) {
   const canSave = Boolean(form.tagNo.trim() || form.name.trim())
 
   const save = async () => {
-    if (!canSave) return
+    if (!canSave || savingRef.current) return
+    savingRef.current = true
     setBusy(true)
     const data = {
       ...form,
@@ -153,6 +155,7 @@ function AnimalEditor({ animal, allAnimals }) {
       else await repo.add('animals', data)
       nav('/animals')
     } finally {
+      savingRef.current = false
       setBusy(false)
     }
   }
