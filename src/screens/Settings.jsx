@@ -9,7 +9,7 @@ import { BRAND_NAME } from '../components/Logo'
 
 export default function Settings() {
   const { t, lang, setLang } = useApp()
-  const { profile, profileLoading, isOwner, isSuperOwner, saveProfile, user } = useAuth()
+  const { profile, profileLoading, saveProfile, user } = useAuth()
   const { show, toastNode } = useToast()
 
   const [name, setName] = useState('')
@@ -54,9 +54,7 @@ export default function Settings() {
           <div className="row-main">
             <div className="row-title">
               {profile?.displayName || user?.email}
-              <span className={`badge ${isSuperOwner ? 'owner' : isOwner ? 'lactating' : 'type'}`}>
-                {isSuperOwner ? `⭐ ${t('roleSuperOwner')}` : isOwner ? `👑 ${t('roleOwner')}` : t('roleWorker')}
-              </span>
+              <span className="badge owner">⭐ {t('roleSuperOwner')}</span>
             </div>
             <div className="row-sub">{user?.email}</div>
           </div>
@@ -81,19 +79,17 @@ export default function Settings() {
         </button>
       </div>
 
-      {/* ---- owner only: manage people ---- */}
-      {isOwner && (
-        <div className="card">
-          <div className="row" style={{ padding: '2px 0' }}>
-            <div className="row-main">
-              <div className="row-title">{t('users')}</div>
-            </div>
-            <Link to="/users" className="btn add">
-              {t('all')} <span aria-hidden="true">›</span>
-            </Link>
+      {/* ---- manage people (every account has full access) ---- */}
+      <div className="card">
+        <div className="row" style={{ padding: '2px 0' }}>
+          <div className="row-main">
+            <div className="row-title">{t('users')}</div>
           </div>
+          <Link to="/users" className="btn add">
+            {t('all')} <span aria-hidden="true">›</span>
+          </Link>
         </div>
-      )}
+      </div>
 
       {/* ---- language ---- */}
       <div className="card">

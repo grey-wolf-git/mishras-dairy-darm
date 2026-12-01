@@ -21,10 +21,9 @@ const DEMO_UID = 'demo-user'
  * Every user has a document in the Firestore `profiles` collection:
  *   profiles/{uid} = { email, displayName, role, phone, createdAt }
  *
- * `role` is 'owner' or 'worker' and lives ONLY in the database - the app has no
- * hardcoded owner. The first profile ever created (the first person to sign in,
- * which is the farm's account) is seeded as 'owner'; everyone after that
- * defaults to 'worker' and the owner can promote them.
+ * Every account is a super_owner for now: full access to records and people.
+ * The role is still stored in the database, so finer roles can be introduced
+ * later without changing the data model.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -79,27 +78,10 @@ export function AuthProvider({ children }) {
         if (cancelled) return
 
         if (!snap.exists()) {
-          // Bootstrap: the first person to ever sign in owns the farm. After
-          // that, everyone new starts as a worker and the owner promotes them.
-          let role = 'worker'
-          try {
-            const marker = await getDoc(doc(db, 'roleIndex', 'owner'))
-            if (!marker.exists()) {
-              role = 'owner'
-              await setDoc(doc(db, 'roleIndex', 'owner'), {
-                uid: user.uid,
-                at: new Date().toISOString(),
-              })
-            }
-          } catch {
-            // If the check fails, fall back to worker rather than silently
-            // granting ownership.
-          }
-
           const fresh = {
             email: user.email,
             displayName: user.email.split('@')[0],
-            role,
+            role: 'super_owner',
             phone: '',
             createdAt: new Date().toISOString(),
           }
@@ -166,8 +148,9 @@ export function AuthProvider({ children }) {
       profileLoading,
       role: profile?.role ?? null,
       // Owner-level access: edit and delete records.
-      isOwner: profile?.role === 'owner' || profile?.role === 'super_owner',
-      isSuperOwner: profile?.role === 'super_owner',
+      // Single-role model: every account has full access.
+      isOwner: true,
+      isSuperOwner: true,
       displayName: profile?.displayName || user?.email?.split('@')[0] || '',
       saveProfile,
       setUserRole,

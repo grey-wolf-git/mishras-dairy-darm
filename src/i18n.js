@@ -347,17 +347,9 @@ export const strings = {
   role: { hi: 'भूमिका', en: 'Role' },
   roleOwner: { hi: 'मालिक', en: 'Owner' },
   roleWorker: { hi: 'मज़दूर', en: 'Worker' },
-  roleOwnerHint: {
-    hi: 'मालिक दर्ज किया हुआ दूध, खर्च और देखभाल बदल या हटा सकता है।',
-    en: 'An owner can edit and delete milk, expenses and care records.',
-  },
   roleSuperOwnerHint: {
     hi: 'सुपर मालिक सब कुछ कर सकता है — लोग जोड़ना, भूमिका बदलना और पशु हटाना भी।',
     en: 'A super owner can do everything, including managing people and deleting animals.',
-  },
-  roleWorkerHint: {
-    hi: 'मज़दूर रोज़ का दूध और खर्च दर्ज कर सकता है, पर पुराना हिसाब बदल नहीं सकता।',
-    en: 'A worker records daily milk and expenses, but cannot change past records.',
   },
   profileSaved: { hi: 'प्रोफ़ाइल सेव हो गई', en: 'Profile saved' },
   saveFailed: {
@@ -418,10 +410,6 @@ export const strings = {
   errBadEmail: {
     hi: 'नाम ठीक नहीं है। सिर्फ़ अक्षर और अंक लिखें, कम से कम 3।',
     en: 'That name is not valid. Use letters and numbers, at least 3.',
-  },
-  confirmRoleChange: {
-    hi: '{name} की भूमिका बदलकर “{role}” करनी है?',
-    en: "Change {name}'s role to \"{role}\"?",
   },
   confirmRemovePerson: {
     hi: '{name} को फार्म से हटाना है? उसका दर्ज किया हुआ सारा हिसाब सुरक्षित रहेगा, बस वह और लॉग इन नहीं कर पाएगा।',

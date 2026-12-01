@@ -1,19 +1,9 @@
 // Shared enums. `key` is what goes in Firestore; the label comes from i18n.
 
-// Roles are stored per-user in the `profiles` collection in Firestore.
-// Nothing about who holds which role is hardcoded in the app.
-//
-//   super_owner - everything, plus managing owners and deleting animals
-//   owner       - full records access: edit and delete milk, money, care
-//   worker      - records daily work; cannot edit or delete existing records
-export const ROLES = [
-  { value: 'super_owner', labelKey: 'roleSuperOwner' },
-  { value: 'owner', labelKey: 'roleOwner' },
-  { value: 'worker', labelKey: 'roleWorker' },
-]
-
-/** Roles allowed to edit or delete existing records. */
-export const EDIT_ROLES = ['super_owner', 'owner']
+// One role for now: super_owner can do everything - add and remove people,
+// edit and delete any record. Other roles will be added here later; keeping it
+// to a single role avoids accidentally locking someone out of their own farm.
+export const ROLES = [{ value: 'super_owner', labelKey: 'roleSuperOwner' }]
 
 // Animal types. Just two: a cow or a buffalo. A young animal is still a cow or
 // a buffalo - its age tells you it is young, and `parentId` links it to its

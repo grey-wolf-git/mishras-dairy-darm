@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection } from '../hooks/useCollection'
 import { Field, Spinner, useToast } from '../components/UI'
-import { EMPTY, createPerson, deletePerson, changeRole, isValidLogin } from '../lib/people'
+import { EMPTY, createPerson, deletePerson, isValidLogin } from '../lib/people'
 import { BRAND_NAME } from '../components/Logo'
 
 /**
@@ -100,18 +100,6 @@ export default function Users() {
     }
   }
 
-  // Cycle worker -> owner -> super owner -> worker.
-  const NEXT_ROLE = { worker: 'owner', owner: 'super_owner', super_owner: 'worker' }
-  const roleLabel = (v) =>
-    t(v === 'super_owner' ? 'roleSuperOwner' : v === 'owner' ? 'roleOwner' : 'roleWorker')
-
-  const cycleRole = async (p) => {
-    const next = NEXT_ROLE[p.role] || 'worker'
-    if (!window.confirm(t('confirmRoleChange', { name: p.displayName || p.email, role: roleLabel(next) }))) return
-    await changeRole(p.id, next)
-    show(t('roleChanged'))
-  }
-
   const remove = async (p) => {
     if (!window.confirm(t('confirmRemovePerson', { name: p.displayName || p.email }))) return
     await deletePerson(p)
@@ -153,31 +141,6 @@ export default function Users() {
               placeholder={t('passwordPlaceholder')}
             />
           </Field>
-          <Field label={t('role')}>
-            <div className="segmented">
-              <button
-                type="button"
-                aria-pressed={form.role === 'worker'}
-                onClick={() => set('role', 'worker')}
-              >
-                {t('roleWorker')}
-              </button>
-              <button
-                type="button"
-                aria-pressed={form.role === 'owner'}
-                onClick={() => set('role', 'owner')}
-              >
-                {t('roleOwner')}
-              </button>
-              <button
-                type="button"
-                aria-pressed={form.role === 'super_owner'}
-                onClick={() => set('role', 'super_owner')}
-              >
-                {t('roleSuperOwner')}
-              </button>
-            </div>
-          </Field>
 
           {error && <div className="form-error">{error}</div>}
 
@@ -195,16 +158,12 @@ export default function Users() {
         <div className="list-card">
           {profiles.map((p) => {
             const isMe = p.id === user?.uid
-            const owner = p.role === 'owner'
-            const sup = p.role === 'super_owner'
             return (
               <div key={p.id} className="row">
                 <div className="row-main">
                   <div className="row-title">
                     <span className="row-label">{p.displayName || p.email}</span>
-                    <span className={`badge ${sup ? 'owner' : owner ? 'lactating' : 'type'}`}>
-                      {sup ? `⭐ ${t('roleSuperOwner')}` : owner ? `👑 ${t('roleOwner')}` : t('roleWorker')}
-                    </span>
+                    <span className="badge owner">⭐ {t('roleSuperOwner')}</span>
                     {isMe && <span className="badge type">{t('you')}</span>}
                   </div>
                   <div className="row-sub">
@@ -215,14 +174,6 @@ export default function Users() {
 
                 {!isMe && (
                   <div style={{ display: 'flex', gap: 2, flex: '0 0 auto' }}>
-                    <button
-                      type="button"
-                      className="row-icon"
-                      title={`${t('changeRole')} → ${roleLabel(NEXT_ROLE[p.role] || 'worker')}`}
-                      onClick={() => cycleRole(p)}
-                    >
-                      {sup ? '↓' : owner ? '⭐' : '👑'}
-                    </button>
                     <button
                       type="button"
                       className="row-icon danger"

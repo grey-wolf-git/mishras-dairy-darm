@@ -1,42 +1,51 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 
 /**
- * Heritage navbar:
+ * Navbar: deep forest green (#00652F), logo blended straight into the bar.
  *
- *   (cow tile)  [Mishra's Dairy Farm]              ( ⚙ )
+ * The logo is a transparent PNG (white artwork), so it sits on the green with no
+ * card, badge or container of any kind - the file's own proportions are kept and
+ * only its height is set.
  *
- * The cow mark and the wordmark artwork sit together on the deep green bar.
- * The wordmark is served as /branding-navbar.png - the same artwork recoloured
- * cream with a transparent background, so it blends into the bar instead of
- * showing a bright cream box.
+ * Desktop shows the full lockup; on narrow phones the logo scales down by height
+ * alone, so it never squashes or crops.
  */
 export default function Header() {
   const { t } = useApp()
+  const loc = useLocation()
+  const onSettings = loc.pathname === '/settings'
 
   return (
     <header className="header">
-      <img
-        className="brand-mark"
-        src="/logo-mark.png"
-        alt=""
-        aria-hidden="true"
-        width="36"
-        height="36"
-      />
-
-      <div className="brand-block">
+      <Link to="/" className="brand-link" aria-label="Mishra's Dairy Farm — home">
         <img
-          className="branding"
-          src="/branding-navbar.png"
+          className="brand-logo"
+          src="/brand/navbar-logo.png"
           alt="Mishra's Dairy Farm"
-          height="30"
         />
-      </div>
-
-      <Link to="/settings" className="icon-btn" aria-label={t('settings')}>
-        ⚙
       </Link>
+
+      <nav className="header-nav" aria-label="Main">
+        <Link
+          to="/reports"
+          className="nav-link"
+          aria-current={loc.pathname === '/reports' ? 'page' : undefined}
+          aria-label={t('reports')}
+          title={t('reports')}
+        >
+          <span className="nav-icon" aria-hidden="true">📊</span>
+        </Link>
+        <Link
+          to="/settings"
+          className="nav-link"
+          aria-current={onSettings ? 'page' : undefined}
+          aria-label={t('settings')}
+          title={t('settings')}
+        >
+          <span className="nav-icon" aria-hidden="true">⚙</span>
+        </Link>
+      </nav>
     </header>
   )
 }
