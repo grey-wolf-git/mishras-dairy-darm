@@ -42,6 +42,7 @@ export default function Money() {
   // dialog entirely, which makes the delete button appear to do nothing.
   const [confirming, setConfirming] = useState(null) // { collection, row } | null
   const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   const askDelete = (collection, row) => setConfirming({ collection, row })
 
@@ -53,6 +54,7 @@ export default function Money() {
       setConfirming(null)
     } catch (err) {
       console.error('[money] delete failed', err)
+      setDeleteError(t('saveFailed'))
     } finally {
       setDeleting(false)
     }
@@ -177,6 +179,7 @@ export default function Money() {
       {confirming && (
         <div className="confirm-backdrop" role="dialog" aria-modal="true">
           <div className="confirm-sheet">
+            {deleteError && <div className="form-error">{deleteError}</div>}
             <p className="confirm-text">
               {t(
                 confirming.collection === 'expenses'

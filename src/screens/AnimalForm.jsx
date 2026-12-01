@@ -162,9 +162,21 @@ function AnimalEditor({ animal, allAnimals }) {
 
   /** Save a field immediately from a chip/badge control (detail view only). */
   const quickUpdate = async (patch) => {
+    const before = { ...form }
     setForm((f) => ({ ...f, ...patch }))
-    await repo.update('animals', id, patch)
+    try {
+      await repo.update('animals', id, patch)
+    } catch (err) {
+      // Roll the UI back and SAY so. Before this, a rejected write (e.g. the
+      // security rules refusing a worker's edit) changed the chip on screen and
+      // then silently reverted on reload - which looked like "not saving".
+      console.error('[animal] update failed', err)
+      setForm(before)
+      setSaveError(t('saveFailed'))
+    }
   }
+
+  const [saveError, setSaveError] = useState('')
 
   const saveCare = async () => {
     await repo.add('careEvents', {
@@ -327,6 +339,7 @@ function AnimalEditor({ animal, allAnimals }) {
           <div className="section-title">
             <h2>{t('markStatus')}</h2>
           </div>
+          {saveError && <div className="form-error">{saveError}</div>}
           <div className="chips" role="group" aria-label={t('markStatus')}>
             {ANIMAL_STATUSES.map((s) => (
               <button

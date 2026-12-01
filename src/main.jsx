@@ -48,9 +48,22 @@ if ('serviceWorker' in navigator) {
       // Long-lived open tabs and installed apps still get refreshed.
       setInterval(() => registration.update(), 60 * 60 * 1000)
 
-      // Clear the guard once we are running the version that reloaded us.
+      // Clear the guard shortly after a reload, so the NEXT update still works.
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        setTimeout(() => sessionStorage.removeItem(RELOAD_KEY), 10000)
+        setTimeout(() => sessionStorage.removeItem(RELOAD_KEY), 5000)
+      })
+
+      // Check immediately on launch - waiting for visibilitychange means an
+      // app opened and left open never notices a new build.
+      registration.update().catch(() => {})
+
+      // A brand-new worker activating means the page is still running old code
+      // until it reloads. Do that once, guarded, so users never sit on a stale
+      // build and think features are broken.
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (sessionStorage.getItem(RELOAD_KEY)) return
+        sessionStorage.setItem(RELOAD_KEY, '1')
+        window.location.reload()
       })
     },
   })
