@@ -7,15 +7,16 @@ import {
   useCollection,
 } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INACTIVE_STATUSES } from '../constants'
-import { boundsFor, formatMoney } from '../db'
+import { formatMoney } from '../db'
 import { Empty } from '../components/UI'
+import DateRange from '../components/DateRange'
 
 const sum = (rows, f = 'amount') => rows.reduce((a, r) => a + (Number(r[f]) || 0), 0)
 
 /**
  * Reports with three independent filters:
  *
- *   period  - this month / last month / this year / last year
+ *   period  - any range: presets, a month, a year, or custom from/to
  *   animal  - whole farm, or one animal
  *   profit  - total
  *
@@ -23,14 +24,20 @@ const sum = (rows, f = 'amount') => rows.reduce((a, r) => a + (Number(r[f]) || 0
  * Filtering by year answers "how did the whole year go?".
  */
 export default function Reports() {
-  const { t, lang } = useApp()
+  const { t } = useApp()
 
-  const [kind, setKind] = useState('month') // month | year
-  const [offset, setOffset] = useState(0)
+  // One date range drives the whole report - the same control as the Money
+  // page, so presets, months, years and custom ranges all work here too.
+  const [span, setSpan] = useState(() => {
+    const n = new Date()
+    const pad = (v) => String(v).padStart(2, '0')
+    const first = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-01`
+    const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`
+    return { key: 'thisMonth', from: first, to: today }
+  })
   const [animalFilter, setAnimalFilter] = useState('all') // 'all' | animalId
 
-  const bounds = useMemo(() => boundsFor({ kind, offset }), [kind, offset])
-  const [first] = bounds
+  const bounds = useMemo(() => [span.from, span.to], [span])
 
   const { rows: milkAll } = useMilkInRange(bounds)
   const { rows: expensesAll } = useExpensesInRange(bounds)
@@ -67,7 +74,10 @@ export default function Reports() {
   const totalIncome = milkIncome + sum(otherIncome)
   const ownExpenses = sum(expenses)
   const sharedShare = selectedAnimal ? sharedPerAnimal : 0
-  const totalExpense = ownExpenses + sharedShare
+  // Buying the animal is part of what it cost to keep, so an animal's own
+  // profit has to account for its purchase price.
+  const purchaseCost = selectedAnimal ? Number(selectedAnimal.purchasePrice) || 0 : 0
+  const totalExpense = ownExpenses + sharedShare + purchaseCost
   const profit = totalIncome - totalExpense
 
   const totalLitres = sum(milk, 'litres')
@@ -92,7 +102,9 @@ export default function Reports() {
       const ownMilk = milkAll.filter((m) => m.animalId === a.id)
       const ownIncome = sum(ownMilk)
       const ownCost =
-        sum(expensesAll.filter((e) => e.animalId === a.id)) + sharedPerAnimal
+        sum(expensesAll.filter((e) => e.animalId === a.id)) +
+        sharedPerAnimal +
+        (Number(a.purchasePrice) || 0)
       return {
         ...a,
         litres: sum(ownMilk, 'litres'),
@@ -108,55 +120,50 @@ export default function Reports() {
   const bulkLitresAll = sum(milkAll.filter((m) => !m.animalId), 'litres')
 
   // ---- period label ----
-  const periodLabel =
-    kind === 'year'
-      ? String(new Date(first).getFullYear())
-      : new Date(first).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
-          month: 'long',
-          year: 'numeric',
-        })
-
   return (
     <div className="screen">
       <div className="section-title">
         <h2>{t('reports')}</h2>
       </div>
 
-      {/* ---- period: month or year ---- */}
-      <div className="segmented" role="group" style={{ marginBottom: 8 }}>
-        <button type="button" aria-pressed={kind === 'month'} onClick={() => { setKind('month'); setOffset(0) }}>
-          {t('byMonth')}
-        </button>
-        <button type="button" aria-pressed={kind === 'year'} onClick={() => { setKind('year'); setOffset(0) }}>
-          {t('byYear')}
-        </button>
-      </div>
+      <DateRange value={span} onChange={setSpan} />
 
-      <div className="segmented" role="group" style={{ marginBottom: 12 }}>
-        <button type="button" aria-pressed={offset === 0} onClick={() => setOffset(0)}>
-          {kind === 'year' ? t('thisYear') : t('thisMonth')}
-        </button>
-        <button type="button" aria-pressed={offset === -1} onClick={() => setOffset(-1)}>
-          {kind === 'year' ? t('lastYear') : t('lastMonth')}
-        </button>
-      </div>
-
-      <p className="muted center" style={{ marginBottom: 12 }}>
-        {periodLabel}
-      </p>
-
-      {/* ---- animal filter ---- */}
+      {/* ---- which profit: the whole farm, or one animal ---- */}
       <div className="field">
-        <label>{t('filterByAnimal')}</label>
-        <select value={animalFilter} onChange={(e) => setAnimalFilter(e.target.value)}>
-          <option value="all">{t('wholeFarm')}</option>
-          {animals.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
-            </option>
-          ))}
-        </select>
+        <label>{t('profitView')}</label>
+        <div className="segmented" role="group" aria-label={t('profitView')}>
+          <button
+            type="button"
+            aria-pressed={animalFilter === 'all'}
+            onClick={() => setAnimalFilter('all')}
+          >
+            {t('overallProfit')}
+          </button>
+          <button
+            type="button"
+            aria-pressed={animalFilter !== 'all'}
+            onClick={() => {
+              if (animalFilter === 'all' && active.length > 0) setAnimalFilter(active[0].id)
+            }}
+          >
+            {t('byAnimal')}
+          </button>
+        </div>
       </div>
+
+      {animalFilter !== 'all' && (
+        <div className="field">
+          <label>{t('filterByAnimal')}</label>
+          <select value={animalFilter} onChange={(e) => setAnimalFilter(e.target.value)}>
+            {active.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
+                {a.purchasePrice ? ` · ₹${formatMoney(a.purchasePrice)}` : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* ---- headline numbers ---- */}
       <div className="stat-grid">
@@ -182,18 +189,17 @@ export default function Reports() {
           </strong>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0' }}>
-          <span className="muted">
-            {t('expense')}
-            {selectedAnimal && sharedShare > 0 ? ` + ${t('sharedShare')}` : ''}
-          </span>
+          <span className="muted">{t('expense')}</span>
           <strong className="num" style={{ color: 'var(--red-600)' }}>
             −₹{formatMoney(totalExpense)}
           </strong>
         </div>
 
-        {selectedAnimal && sharedShare > 0 && (
+        {selectedAnimal && (sharedShare > 0 || purchaseCost > 0) && (
           <p className="muted" style={{ fontSize: '0.76rem', marginTop: 2 }}>
-            {t('ownExpenses')}: ₹{formatMoney(ownExpenses)} · {t('sharedShare')}: ₹{formatMoney(sharedShare)}
+            {t('ownExpenses')}: ₹{formatMoney(ownExpenses)}
+            {sharedShare > 0 ? ` · ${t('sharedShare')}: ₹${formatMoney(sharedShare)}` : ''}
+            {purchaseCost > 0 ? ` · ${t('purchaseCost')}: ₹${formatMoney(purchaseCost)}` : ''}
           </p>
         )}
 
