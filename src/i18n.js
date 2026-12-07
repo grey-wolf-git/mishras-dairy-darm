@@ -289,6 +289,7 @@ export const strings = {
   // ---- reports ----
   reports: { hi: 'रिपोर्ट', en: 'Reports' },
   allTime: { hi: 'अब तक का हिसाब', en: 'All time' },
+  total: { hi: 'कुल', en: 'Total' },
   totalIncome: { hi: 'कुल आमदनी', en: 'Total income' },
   totalExpense: { hi: 'कुल खर्च', en: 'Total expense' },
   thisMonth: { hi: 'इस महीने', en: 'This month' },
@@ -298,6 +299,9 @@ export const strings = {
   thisYear: { hi: 'इस साल', en: 'This year' },
   lastYear: { hi: 'पिछले साल', en: 'Last year' },
   filterByAnimal: { hi: 'किस पशु का हिसाब', en: 'Whose numbers' },
+  tabSummary: { hi: 'सार', en: 'Summary' },
+  tabAnimals: { hi: 'पशु के हिसाब', en: 'By animal' },
+  tabExpenses: { hi: 'खर्च', en: 'Expenses' },
   profitView: { hi: 'मुनाफ़ा कैसे देखें', en: 'Profit view' },
   overallProfit: { hi: 'कुल मुनाफ़ा', en: 'Overall profit' },
   byAnimal: { hi: 'पशु के हिसाब से', en: 'By animal' },

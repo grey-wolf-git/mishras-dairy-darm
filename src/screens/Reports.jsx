@@ -36,6 +36,8 @@ export default function Reports() {
     return { key: 'thisMonth', from: first, to: today }
   })
   const [animalFilter, setAnimalFilter] = useState('all') // 'all' | animalId
+  // Three tabs keep each view inside one screen - no long vertical scroll.
+  const [tab, setTab] = useState('summary') // summary | animals | expenses
 
   const bounds = useMemo(() => [span.from, span.to], [span])
 
@@ -128,141 +130,103 @@ export default function Reports() {
 
       <DateRange value={span} onChange={setSpan} />
 
-      {/* ---- which profit: the whole farm, or one animal ---- */}
-      <div className="field">
-        <label>{t('profitView')}</label>
-        <div className="segmented" role="group" aria-label={t('profitView')}>
-          <button
-            type="button"
-            aria-pressed={animalFilter === 'all'}
-            onClick={() => setAnimalFilter('all')}
-          >
-            {t('overallProfit')}
-          </button>
-          <button
-            type="button"
-            aria-pressed={animalFilter !== 'all'}
-            onClick={() => {
-              if (animalFilter === 'all' && active.length > 0) setAnimalFilter(active[0].id)
-            }}
-          >
-            {t('byAnimal')}
-          </button>
-        </div>
-      </div>
-
-      {animalFilter !== 'all' && (
+      {/* The animal picker only matters on the summary tab, where it narrows
+          the figures to one animal. "By animal" is its own tab. */}
+      {tab === 'summary' && (
         <div className="field">
           <label>{t('filterByAnimal')}</label>
           <select value={animalFilter} onChange={(e) => setAnimalFilter(e.target.value)}>
+            <option value="all">{t('wholeFarm')}</option>
             {active.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
-                {a.purchasePrice ? ` · ₹${formatMoney(a.purchasePrice)}` : ''}
               </option>
             ))}
           </select>
         </div>
       )}
 
-      {/* ---- headline numbers ---- */}
-      <div className="stat-grid">
-        <div className="stat green">
-          <div className="stat-label">🥛 {t('milkPeriod')}</div>
-          <div className="stat-value">
-            {totalLitres} <small>{t('litresShort')}</small>
-          </div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">⚖️ {t('avgRate')}</div>
-          <div className="stat-value">
-            ₹{avgRate} <small>/{t('litresShort')}</small>
-          </div>
-        </div>
+      {/* ---- tabs: each view fits one screen ---- */}
+      <div className="segmented" role="group" style={{ marginBottom: 12 }}>
+        <button type="button" aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>
+          {t('tabSummary')}
+        </button>
+        <button type="button" aria-pressed={tab === 'animals'} onClick={() => setTab('animals')}>
+          {t('tabAnimals')}
+        </button>
+        <button type="button" aria-pressed={tab === 'expenses'} onClick={() => setTab('expenses')}>
+          {t('tabExpenses')}
+        </button>
       </div>
 
-      <div className="card" style={{ marginTop: 12 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0' }}>
-          <span className="muted">{t('income')}</span>
-          <strong className="num" style={{ color: 'var(--green-700)' }}>
-            ₹{formatMoney(totalIncome)}
-          </strong>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0' }}>
-          <span className="muted">{t('expense')}</span>
-          <strong className="num" style={{ color: 'var(--red-600)' }}>
-            −₹{formatMoney(totalExpense)}
-          </strong>
-        </div>
-
-        {selectedAnimal && (sharedShare > 0 || purchaseCost > 0) && (
-          <p className="muted" style={{ fontSize: '0.76rem', marginTop: 2 }}>
-            {t('ownExpenses')}: ₹{formatMoney(ownExpenses)}
-            {sharedShare > 0 ? ` · ${t('sharedShare')}: ₹${formatMoney(sharedShare)}` : ''}
-            {purchaseCost > 0 ? ` · ${t('purchaseCost')}: ₹${formatMoney(purchaseCost)}` : ''}
-          </p>
-        )}
-
-        <div className="divider" />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <strong>{profit >= 0 ? t('profit') : t('loss')}</strong>
-          <strong
-            className="num"
-            style={{ fontSize: '1.3rem', color: profit >= 0 ? 'var(--green-700)' : 'var(--red-600)' }}
-          >
-            ₹{formatMoney(Math.abs(profit))}
-          </strong>
-        </div>
-      </div>
-
-      {/* The honest caveat when looking at one animal: bulk milk can't be
-          attributed to it, so its income may look lower than reality. */}
-      {selectedAnimal && bulkLitres > 0 && (
-        <div className="card" style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginTop: 12 }}>
-          <p style={{ fontSize: '0.8rem', color: '#92400e', lineHeight: 1.45 }}>
-            {t('bulkNotIncluded', { litres: bulkLitres })}
-          </p>
-        </div>
-      )}
-
-      {/* ---- expense breakdown ---- */}
-      {byCategory.length > 0 && (
+      {/* ===== SUMMARY ===== */}
+      {tab === 'summary' && (
         <>
-          <div className="section-title">
-            <h2>{t('expensesByCategory')}</h2>
-          </div>
-          <div className="card">
-            {byCategory.map((c) => (
-              <div key={c.value} style={{ marginBottom: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                  <span>{t(c.labelKey)}</span>
-                  <strong className="num">₹{formatMoney(c.total)}</strong>
-                </div>
-                <div className="bar-track">
-                  <div
-                    className="bar-fill"
-                    style={{
-                      width: `${Math.max(4, (c.total / maxCat) * 100)}%`,
-                      background: 'var(--amber-600)',
-                    }}
-                  />
-                </div>
+          <div className="stat-grid">
+            <div className="stat green">
+              <div className="stat-label">🥛 {t('milkPeriod')}</div>
+              <div className="stat-value">
+                {totalLitres} <small>{t('litresShort')}</small>
               </div>
-            ))}
+            </div>
+            <div className="stat">
+              <div className="stat-label">⚖️ {t('avgRate')}</div>
+              <div className="stat-value">
+                ₹{avgRate} <small>/{t('litresShort')}</small>
+              </div>
+            </div>
           </div>
+
+          <div className="card" style={{ marginTop: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+              <span className="muted">{t('income')}</span>
+              <strong className="num" style={{ color: 'var(--green-700)' }}>
+                ₹{formatMoney(totalIncome)}
+              </strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+              <span className="muted">{t('expense')}</span>
+              <strong className="num" style={{ color: 'var(--red-600)' }}>
+                −₹{formatMoney(totalExpense)}
+              </strong>
+            </div>
+
+            {selectedAnimal && (sharedShare > 0 || purchaseCost > 0) && (
+              <p className="muted" style={{ fontSize: '0.74rem', marginTop: 2, lineHeight: 1.4 }}>
+                {t('ownExpenses')}: ₹{formatMoney(ownExpenses)}
+                {sharedShare > 0 ? ` · ${t('sharedShare')}: ₹${formatMoney(sharedShare)}` : ''}
+                {purchaseCost > 0 ? ` · ${t('purchaseCost')}: ₹${formatMoney(purchaseCost)}` : ''}
+              </p>
+            )}
+
+            <div className="divider" style={{ margin: '10px 0' }} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong>{profit >= 0 ? t('profit') : t('loss')}</strong>
+              <strong
+                className="num"
+                style={{ fontSize: '1.35rem', color: profit >= 0 ? 'var(--green-700)' : 'var(--red-600)' }}
+              >
+                ₹{formatMoney(Math.abs(profit))}
+              </strong>
+            </div>
+          </div>
+
+          {selectedAnimal && bulkLitres > 0 && (
+            <div className="card" style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginTop: 10 }}>
+              <p style={{ fontSize: '0.76rem', color: '#92400e', lineHeight: 1.4 }}>
+                {t('bulkNotIncluded', { litres: bulkLitres })}
+              </p>
+            </div>
+          )}
         </>
       )}
 
-      {/* ---- per-animal comparison, farm-wide only ---- */}
-      {isFarmWide && (
+      {/* ===== BY ANIMAL ===== */}
+      {tab === 'animals' && (
         <>
-          <div className="section-title">
-            <h2>{t('perAnimalProfit')}</h2>
-          </div>
-
           {bulkLitresAll > 0 && (
-            <div className="card" style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginBottom: 12 }}>
-              <p style={{ fontSize: '0.8rem', color: '#92400e', lineHeight: 1.45 }}>
+            <div className="card" style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginBottom: 10 }}>
+              <p style={{ fontSize: '0.76rem', color: '#92400e', lineHeight: 1.4 }}>
                 {t('bulkMilkNote', { litres: bulkLitresAll })}
               </p>
             </div>
@@ -277,7 +241,10 @@ export default function Reports() {
                   key={a.id}
                   type="button"
                   className="row row-btn"
-                  onClick={() => setAnimalFilter(a.id)}
+                  onClick={() => {
+                    setAnimalFilter(a.id)
+                    setTab('summary')
+                  }}
                 >
                   <div className="row-main">
                     <div className="row-title">
@@ -287,6 +254,7 @@ export default function Reports() {
                     <div className="row-sub">
                       {a.litres > 0 ? `${a.litres} ${t('litresShort')} · ` : ''}
                       {t('costOfKeeping')}: ₹{formatMoney(a.cost)}
+                      {a.purchasePrice ? ` · ${t('purchaseCost')}: ₹${formatMoney(a.purchasePrice)}` : ''}
                     </div>
                   </div>
                   {a.hasIncome ? (
@@ -301,9 +269,43 @@ export default function Reports() {
             </div>
           )}
 
-          <p className="muted" style={{ marginTop: 12, fontSize: '0.76rem', textAlign: 'center' }}>
+          <p className="muted" style={{ marginTop: 10, fontSize: '0.74rem', textAlign: 'center' }}>
             {t('tapAnimalHint')}
           </p>
+        </>
+      )}
+
+      {/* ===== EXPENSES ===== */}
+      {tab === 'expenses' && (
+        <>
+          {byCategory.length === 0 ? (
+            <Empty emoji="💸" text={t('noExpensesYet')} />
+          ) : (
+            <div className="card">
+              {byCategory.map((c) => (
+                <div key={c.value} style={{ marginBottom: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+                    <span>{t(c.labelKey)}</span>
+                    <strong className="num">₹{formatMoney(c.total)}</strong>
+                  </div>
+                  <div className="bar-track">
+                    <div
+                      className="bar-fill"
+                      style={{
+                        width: `${Math.max(4, (c.total / maxCat) * 100)}%`,
+                        background: 'var(--amber-600)',
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+              <div className="divider" />
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span className="muted">{t('total')}</span>
+                <strong className="num">₹{formatMoney(sum(expenses))}</strong>
+              </div>
+            </div>
+          )}
         </>
       )}
 
