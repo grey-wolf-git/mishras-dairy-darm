@@ -111,6 +111,7 @@ export const strings = {
     en: 'Born on the farm — no purchase cost.',
   },
   countsInProfit: { hi: 'मुनाफ़े में जुड़ेगा', en: 'counted in profit' },
+  editAnimal: { hi: 'पशु बदलें', en: 'Edit animal' },
   purchaseCost: { hi: 'पशु खरीद', en: 'Animal purchases' },
   investmentNote: {
     hi: 'पशु खरीदने का पैसा लागत में जुड़ा है, इसलिए मुनाफ़ा सही दिखेगा।',

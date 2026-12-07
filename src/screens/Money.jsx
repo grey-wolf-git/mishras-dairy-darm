@@ -64,8 +64,30 @@ export default function Money() {
   // On the income tab, show milk sales too - otherwise the tab lists nothing
   // while the total above it says money came in.
   const milkRows = milk.map((m) => ({ ...m, __milk: true }))
-  const rows = tab === 'expense' ? expenses : [...milkRows, ...incomes]
-  const totalExpense = sum(expenses)
+  // Buying an animal is money out, so it counts towards the expense total -
+  // otherwise this page disagrees with Home and the profit is overstated.
+  const purchases = animals.filter(
+    (a) =>
+      Number(a.purchasePrice) > 0 &&
+      a.purchaseDate &&
+      a.purchaseDate >= bounds[0] &&
+      a.purchaseDate <= bounds[1],
+  )
+  const purchaseTotal = purchases.reduce((t, a) => t + (Number(a.purchasePrice) || 0), 0)
+
+  // Purchase rows appear on the expense tab alongside normal expenses.
+  const animalRows = purchases.map((a) => ({
+    id: `animal-${a.id}`,
+    __animal: true,
+    date: a.purchaseDate,
+    amount: Number(a.purchasePrice),
+    name: a.name || `#${a.tagNo}`,
+    animalId: a.id,
+  }))
+
+  const rows =
+    tab === 'expense' ? [...animalRows, ...expenses] : [...milkRows, ...incomes]
+  const totalExpense = sum(expenses) + purchaseTotal
   // Same definition as Home and Reports: milk sales + other income.
   const totalIncome = milkIncome + sum(incomes)
 
@@ -128,11 +150,18 @@ export default function Money() {
             <div key={r.id} className="row">
               <div className="row-main">
                 <div className="row-title">
-                  {tab === 'expense'
-                    ? labelFor(EXPENSE_CATEGORIES, r.category, t)
-                    : r.__milk
-                      ? t('srcMilk')
-                      : labelFor(INCOME_SOURCES, r.source, t)}
+                  {r.__animal ? (
+                    <>
+                      {t('purchaseCost')}
+                      <span className="badge type">{r.name}</span>
+                    </>
+                  ) : tab === 'expense' ? (
+                    labelFor(EXPENSE_CATEGORIES, r.category, t)
+                  ) : r.__milk ? (
+                    t('srcMilk')
+                  ) : (
+                    labelFor(INCOME_SOURCES, r.source, t)
+                  )}
                   {r.__milk && <span className="badge type">{t('fromMilkRecords')}</span>}
                   {tab === 'expense' && r.scope === 'animal' && r.animalId && (
                     <span className="badge type">{animalName(r.animalId)}</span>
@@ -154,7 +183,16 @@ export default function Money() {
                 {tab === 'expense' ? '−' : '+'}₹{formatMoney(r.amount)}
               </span>
               {/* Milk rows are edited on the Milk screen, not here. */}
-              {r.__milk ? (
+              {r.__animal ? (
+                <Link
+                  to={`/animals/${r.animalId}`}
+                  className="row-icon"
+                  title={t('editAnimal')}
+                  aria-label={t('editAnimal')}
+                >
+                  ✎
+                </Link>
+              ) : r.__milk ? (
                 <Link to="/milk/records" className="row-icon" title={t('editMilk')} aria-label={t('editMilk')}>
                   ✎
                 </Link>

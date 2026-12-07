@@ -90,10 +90,28 @@ export default function Reports() {
     : 0
 
   // ---- expense breakdown ----
-  const byCategory = EXPENSE_CATEGORIES.map((c) => ({
-    ...c,
-    total: sum(expenses.filter((e) => e.category === c.value)),
-  }))
+  // Animal purchases bought inside this range form their own category, so the
+  // breakdown accounts for every rupee the expense total includes.
+  const purchasedInRange = animals.filter(
+    (a) =>
+      Number(a.purchasePrice) > 0 &&
+      a.purchaseDate &&
+      a.purchaseDate >= bounds[0] &&
+      a.purchaseDate <= bounds[1] &&
+      (selectedAnimal ? a.id === selectedAnimal.id : true),
+  )
+  const purchasesInRange = purchasedInRange.reduce(
+    (t, a) => t + (Number(a.purchasePrice) || 0),
+    0,
+  )
+
+  const byCategory = [
+    ...EXPENSE_CATEGORIES.map((c) => ({
+      ...c,
+      total: sum(expenses.filter((e) => e.category === c.value)),
+    })),
+    { value: '__purchase', labelKey: 'purchaseCost', total: purchasesInRange },
+  ]
     .filter((c) => c.total > 0)
     .sort((a, b) => b.total - a.total)
   const maxCat = byCategory[0]?.total ?? 1
@@ -302,7 +320,9 @@ export default function Reports() {
               <div className="divider" />
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span className="muted">{t('total')}</span>
-                <strong className="num">₹{formatMoney(sum(expenses))}</strong>
+                <strong className="num">
+                  ₹{formatMoney(sum(expenses) + purchasesInRange)}
+                </strong>
               </div>
             </div>
           )}
