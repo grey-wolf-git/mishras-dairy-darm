@@ -115,41 +115,35 @@ export default function MilkRecords() {
       </p>
 
       {/* filters */}
-      <div className="field">
-        <label>{t('whichAnimal')}</label>
-        <select value={animalFilter} onChange={(e) => setAnimalFilter(e.target.value)}>
-          <option value="all">{t('allAnimals')}</option>
-          <option value="bulk">{t('bulkTank')}</option>
-          {animals.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
-            </option>
-          ))}
-        </select>
-      </div>
+      <div className="field-row">
+        <div className="field">
+          <label>{t('whichAnimal')}</label>
+          <select value={animalFilter} onChange={(e) => setAnimalFilter(e.target.value)}>
+            <option value="all">{t('allAnimals')}</option>
+            <option value="bulk">{t('bulkTank')}</option>
+            {animals.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <div className="field">
-        <label>{t('search')}</label>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('searchMilkPlaceholder')}
-        />
+        <div className="field">
+          <label>{t('search')}</label>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('searchMilkPlaceholder')}
+          />
+        </div>
       </div>
 
       {/* totals for what is currently shown */}
-      <div className="stat-grid" style={{ marginBottom: 12 }}>
-        <div className="stat green">
-          <div className="stat-label">🥛 {t('totalMilk')}</div>
-          <div className="stat-value">
-            {totalLitres} <small>{t('litresShort')}</small>
-          </div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">₹ {t('amount')}</div>
-          <div className="stat-value">₹{formatMoney(totalAmount)}</div>
-        </div>
+      <div className="total-strip">
+        <span>🥛 {t('totalMilk')}: <strong className="num">{totalLitres} {t('litresShort')}</strong></span>
+        <span>{t('amount')}: <strong className="num">₹{formatMoney(totalAmount)}</strong></span>
       </div>
 
       {loading ? (

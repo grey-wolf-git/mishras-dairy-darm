@@ -385,6 +385,24 @@ function AnimalEditor({ animal, allAnimals }) {
           </Field>
         </div>
 
+        <div className="field-row">
+          <Field label={t('dob')} hint={age ? t('ageYearsMonths', { y: age.years, m: age.months }) : undefined}>
+            <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
+          </Field>
+          <Field label={t('status')}>
+            <select value={form.status} onChange={(e) => set('status', e.target.value)}>
+              {ANIMAL_STATUSES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {t(s.labelKey)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </FormGroup>
+
+      {/* Breed and parent are useful but not needed every time. */}
+      <MoreDetails title={t('breedAndParent')} hint={t('optional')}>
         <Field label={t('breed')} hint={t('breedHint')}>
           <input
             value={form.breed}
@@ -410,22 +428,6 @@ function AnimalEditor({ animal, allAnimals }) {
           </select>
         </Field>
 
-        <Field label={t('dob')} hint={age ? t('ageYearsMonths', { y: age.years, m: age.months }) : t('optional')}>
-          <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
-        </Field>
-
-        <Field label={t('status')}>
-          <select value={form.status} onChange={(e) => set('status', e.target.value)}>
-            {ANIMAL_STATUSES.map((s) => (
-              <option key={s.value} value={s.value}>
-                {t(s.labelKey)}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </FormGroup>
-
-      <MoreDetails title={t('moreInfo')} hint={t('optional')}>
         <Field label={t('statusNote')} hint={t('optional')}>
           <input value={form.statusNote} onChange={(e) => set('statusNote', e.target.value)} />
         </Field>

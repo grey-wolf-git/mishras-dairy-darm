@@ -91,6 +91,7 @@ export const strings = {
   buffalo: { hi: 'भैंस', en: 'Buffalo' },
   calf: { hi: 'बछड़ा/बछड़ी', en: 'Calf' },
   bull: { hi: 'साँड़', en: 'Bull' },
+  breedAndParent: { hi: 'नस्ल और माँ', en: 'Breed & parent' },
   parent: { hi: 'माँ / माता-पिता', en: 'Parent' },
   parentHint: {
     hi: 'अगर यह किसी पशु का बच्चा है तो उसे चुनें। न हो तो “कोई नहीं” रहने दें।',
@@ -188,6 +189,7 @@ export const strings = {
   fat: { hi: 'फैट', en: 'Fat' },
   rate: { hi: 'भाव (₹/ली)', en: 'Rate (₹/L)' },
   amount: { hi: 'रकम', en: 'Amount' },
+  fatRateBuyer: { hi: 'फैट, भाव और खरीदार', en: 'Fat, rate & buyer' },
   soldTo: { hi: 'किसे बेचा', en: 'Sold to' },
   bulkTank: { hi: 'पूरा दूध (एक साथ)', en: 'Whole tank (all together)' },
   perAnimal: { hi: 'हर पशु अलग', en: 'Per animal' },

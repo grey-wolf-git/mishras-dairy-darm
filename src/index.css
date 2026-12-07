@@ -821,6 +821,21 @@ a {
   gap: 10px;
 }
 
+/* A slim one-line totals strip - saves ~60px over two stat cards. */
+.total-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--green-50);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  font-size: 0.84rem;
+  color: var(--green-900);
+}
+
 /* ---------- date range control ---------- */
 
 .daterange {

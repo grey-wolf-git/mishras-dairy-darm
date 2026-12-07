@@ -6,7 +6,7 @@ import { useCollection, useMilkForDate } from '../hooks/useCollection'
 import { SESSIONS, labelFor } from '../constants'
 import { milkingAnimals } from '../lib/animalState'
 import { repo, todayISO, formatDate } from '../db'
-import { Field, Segmented, Spinner, useToast } from '../components/UI'
+import { Field, MoreDetails, Segmented, Spinner, useToast } from '../components/UI'
 
 export default function Milk() {
   const { t, lang } = useApp()
@@ -76,26 +76,28 @@ export default function Milk() {
       </div>
 
       <div className="card">
-        <Field label={t('session')}>
-          <Segmented
-            value={session}
-            options={SESSIONS.map((s) => ({ value: s.value, label: t(s.labelKey) }))}
-            onChange={setSession}
-            label={t('session')}
-          />
-        </Field>
+        <div className="field-row">
+          <Field label={t('session')}>
+            <Segmented
+              value={session}
+              options={SESSIONS.map((s) => ({ value: s.value, label: t(s.labelKey) }))}
+              onChange={setSession}
+              label={t('session')}
+            />
+          </Field>
 
-        <Field label={t('entryMode')}>
-          <Segmented
-            value={mode}
-            options={[
-              { value: 'bulk', label: t('bulkTank') },
-              { value: 'per_animal', label: t('perAnimal') },
-            ]}
-            onChange={setMode}
-            label={t('entryMode')}
-          />
-        </Field>
+          <Field label={t('entryMode')}>
+            <Segmented
+              value={mode}
+              options={[
+                { value: 'bulk', label: t('bulkTank') },
+                { value: 'per_animal', label: t('perAnimal') },
+              ]}
+              onChange={setMode}
+              label={t('entryMode')}
+            />
+          </Field>
+        </div>
 
         {mode === 'per_animal' && (
           <Field label={t('selectAnimal')}>
@@ -124,14 +126,20 @@ export default function Milk() {
           />
         </Field>
 
-        <div className="field-row">
-          <Field label={t('fat')} hint={t('optional')}>
-            <input type="number" inputMode="decimal" step="0.1" value={fat} onChange={(e) => setFat(e.target.value)} />
+        <MoreDetails title={t('fatRateBuyer')} hint={t('optional')}>
+          <div className="field-row">
+            <Field label={t('fat')} hint={t('optional')}>
+              <input type="number" inputMode="decimal" step="0.1" value={fat} onChange={(e) => setFat(e.target.value)} />
+            </Field>
+            <Field label={t('rate')} hint={t('optional')}>
+              <input type="number" inputMode="decimal" step="0.5" value={rate} onChange={(e) => setRate(e.target.value)} />
+            </Field>
+          </div>
+
+          <Field label={t('soldTo')} hint={t('optional')}>
+            <input value={soldTo} onChange={(e) => setSoldTo(e.target.value)} placeholder={t('optional')} />
           </Field>
-          <Field label={t('rate')} hint={t('optional')}>
-            <input type="number" inputMode="decimal" step="0.5" value={rate} onChange={(e) => setRate(e.target.value)} />
-          </Field>
-        </div>
+        </MoreDetails>
 
         {amount && (
           <div className="card" style={{ background: 'var(--green-50)', borderColor: '#bbf7d0', marginBottom: 14 }}>
@@ -143,10 +151,6 @@ export default function Milk() {
             </div>
           </div>
         )}
-
-        <Field label={t('soldTo')} hint={t('optional')}>
-          <input value={soldTo} onChange={(e) => setSoldTo(e.target.value)} placeholder={t('optional')} />
-        </Field>
 
         <button type="button" className="btn primary" disabled={busy || !canSave} onClick={save}>
           {busy ? t('saving') : t('save')}
