@@ -11,9 +11,20 @@ export default defineConfig({
       // Branding is always English, so the manifest is an explicit file rather
       // than being generated from translated strings.
       manifest: false,
-      includeAssets: ['favicon.svg', 'manifest.json', 'icon-192.png', 'icon-512.png'],
+      includeAssets: [
+        'favicon.svg',
+        'manifest.json',
+        'icon-192.png',
+        'icon-512.png',
+        'icon-maskable-512.png',
+        'logo-mark.png',
+        'brand/navbar-logo.png',
+      ],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
+        globPatterns: [
+          '**/*.{js,css,html,svg,png,json,woff2}',
+          '!**/brand/logo0*.png',
+        ],
         // Never cache Firebase / Google endpoints - Firestore handles its own
         // offline cache and stale API responses would be worse than no cache.
         navigateFallbackDenylist: [/^\/__/],
