@@ -30,6 +30,9 @@ export default function MilkRecords() {
   })
   const [search, setSearch] = useState('')
   const [animalFilter, setAnimalFilter] = useState('all')
+  // Five records per page keeps the list inside one screen.
+  const PAGE_SIZE = 5
+  const [page, setPage] = useState(0)
 
   const bounds = useMemo(() => [span.from, span.to], [span])
 
@@ -63,6 +66,10 @@ export default function MilkRecords() {
 
   const totalLitres = shown.reduce((a, r) => a + (Number(r.litres) || 0), 0)
   const totalAmount = shown.reduce((a, r) => a + (Number(r.amount) || 0), 0)
+
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
+  const safePage = Math.min(page, pageCount - 1)
+  const pageRows = shown.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
 
   return (
     <div className="screen">
@@ -107,13 +114,50 @@ export default function MilkRecords() {
         <span>{t('amount')}: <strong className="num">₹{formatMoney(totalAmount)}</strong></span>
       </div>
 
+      {pageCount > 1 && (
+        <div className="pager">
+          <button
+            type="button"
+            className="pager-btn"
+            disabled={safePage === 0}
+            onClick={() => setPage((v) => Math.max(0, v - 1))}
+            aria-label={t('previous')}
+          >
+            ‹
+          </button>
+          <div className="pager-dots">
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                className="pager-dot"
+                aria-current={i === safePage ? 'true' : undefined}
+                aria-label={`${t('page')} ${i + 1}`}
+                onClick={() => setPage(i)}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="pager-btn"
+            disabled={safePage >= pageCount - 1}
+            onClick={() => setPage((v) => Math.min(pageCount - 1, v + 1))}
+            aria-label={t('next')}
+          >
+            ›
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <Spinner />
       ) : shown.length === 0 ? (
         <Empty emoji="🥛" text={q || animalFilter !== 'all' ? t('noMatch') : t('noData')} />
       ) : (
         <div className="list-card">
-          {shown.map((m) => (
+          {pageRows.map((m) => (
             <div key={m.id} className="row">
               <div className="row-main">
                 <div className="row-title">
