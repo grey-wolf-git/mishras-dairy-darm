@@ -249,7 +249,7 @@ export default function Money() {
                   title={`${t('delete')} ₹${formatMoney(r.amount)}`}
                   onClick={() => askDelete(tab === 'expense' ? 'expenses' : 'income', r)}
                 >
-                  ✕
+                  <span className="row-delete-icon" aria-hidden="true">🗑</span>
                 </button>
               )}
             </div>

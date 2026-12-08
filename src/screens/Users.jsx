@@ -181,7 +181,7 @@ export default function Users() {
                       aria-label={`${t('removePerson')}: ${p.displayName || p.email}`}
                       onClick={() => remove(p)}
                     >
-                      ✕
+                      <span aria-hidden="true">🗑</span>
                     </button>
                   </div>
                 )}

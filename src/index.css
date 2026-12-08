@@ -1105,25 +1105,33 @@ a {
   color: var(--green-700);
 }
 
-/* Small delete control on each money row. Kept visually quiet so it does not
-   compete with the amount, but with a real 36px touch area. */
+/* Delete control on each money row: a red bin button, so its purpose is
+   unmistakable and it can't be confused with a "close" action. */
 .row-delete {
-  border: 0;
-  background: transparent;
-  color: var(--text-faint);
+  border: 1px solid #fecaca;
+  background: var(--red-50);
+  color: var(--red-600);
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 9px;
   display: grid;
   place-items: center;
   font-size: 0.95rem;
+  line-height: 1;
   flex: 0 0 auto;
   margin-left: 2px;
 }
 
+.row-delete .row-delete-icon {
+  font-size: 1rem;
+  line-height: 1;
+  /* Emoji glyphs sit slightly low; nudge them optically centred. */
+  transform: translateY(-0.5px);
+}
+
 .row-delete:active {
-  background: var(--red-50);
-  color: var(--red-600);
+  background: #fecaca;
+  border-color: #fca5a5;
 }
 
 /* Compact icon action on a list row (role toggle, remove person). */
@@ -1144,12 +1152,18 @@ a {
   background: #f5f2ec;
 }
 
+/* Red bin action on a list row (e.g. removing a person). */
 .row-icon.danger {
+  border: 1px solid #fecaca;
+  background: var(--red-50);
   color: var(--red-600);
+  font-size: 0.95rem;
+  line-height: 1;
 }
 
 .row-icon.danger:active {
-  background: var(--red-50);
+  background: #fecaca;
+  border-color: #fca5a5;
 }
 
 .list-card {
