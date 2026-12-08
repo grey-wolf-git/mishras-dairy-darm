@@ -225,6 +225,7 @@ export const strings = {
   allAnimals: { hi: 'सभी पशु', en: 'All animals' },
   whichAnimal: { hi: 'किस पशु का दूध', en: 'Which animal' },
   search: { hi: 'खोजें', en: 'Search' },
+  searchAnimalPlaceholder: { hi: 'नाम, टैग या नस्ल', en: 'Name, tag or breed' },
   searchMilkPlaceholder: {
     hi: 'नाम, टैग, रकम या खरीदार लिखें',
     en: 'Name, tag, amount or buyer',
