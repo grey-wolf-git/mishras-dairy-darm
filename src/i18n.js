@@ -193,6 +193,8 @@ export const strings = {
   amount: { hi: 'रकम', en: 'Amount' },
   fatRateBuyer: { hi: 'फैट, भाव और खरीदार', en: 'Fat, rate & buyer' },
   soldTo: { hi: 'किसे बेचा', en: 'Sold to' },
+  bulkShort: { hi: 'कुल', en: 'Total' },
+  perAnimalShort: { hi: 'अलग', en: 'Separate' },
   bulkTank: { hi: 'पूरा दूध (एक साथ)', en: 'Whole tank (all together)' },
   perAnimal: { hi: 'हर पशु अलग', en: 'Per animal' },
   entryMode: { hi: 'कैसे दर्ज करें', en: 'How to record' },

@@ -76,28 +76,29 @@ export default function Milk() {
       </div>
 
       <div className="card">
-        <div className="field-row">
-          <Field label={t('session')}>
-            <Segmented
-              value={session}
-              options={SESSIONS.map((s) => ({ value: s.value, label: t(s.labelKey) }))}
-              onChange={setSession}
-              label={t('session')}
-            />
-          </Field>
+        {/* Time gets its own full-width row - it is the most-used choice and
+            must be readable at a glance. */}
+        <Field label={t('session')}>
+          <Segmented
+            value={session}
+            options={SESSIONS.map((s) => ({ value: s.value, label: t(s.labelKey) }))}
+            onChange={setSession}
+            label={t('session')}
+          />
+        </Field>
 
-          <Field label={t('entryMode')}>
-            <Segmented
-              value={mode}
-              options={[
-                { value: 'bulk', label: t('bulkTank') },
-                { value: 'per_animal', label: t('perAnimal') },
-              ]}
-              onChange={setMode}
-              label={t('entryMode')}
-            />
-          </Field>
-        </div>
+        {/* Short labels so each fits a half column without wrapping. */}
+        <Field label={t('entryMode')}>
+          <Segmented
+            value={mode}
+            options={[
+              { value: 'bulk', label: t('bulkShort') },
+              { value: 'per_animal', label: t('perAnimalShort') },
+            ]}
+            onChange={setMode}
+            label={t('entryMode')}
+          />
+        </Field>
 
         {mode === 'per_animal' && (
           <Field label={t('selectAnimal')}>
