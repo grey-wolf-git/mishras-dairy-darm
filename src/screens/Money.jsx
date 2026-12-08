@@ -44,8 +44,8 @@ export default function Money() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
-  // Five rows per page keeps the list inside one screen - no vertical scroll.
-  const PAGE_SIZE = 5
+  // Four rows per page keeps the list inside one screen - no vertical scroll.
+  const PAGE_SIZE = 4
   const [page, setPage] = useState(0)
 
   const askDelete = (collection, row) => setConfirming({ collection, row })

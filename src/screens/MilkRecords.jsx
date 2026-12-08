@@ -30,8 +30,8 @@ export default function MilkRecords() {
   })
   const [search, setSearch] = useState('')
   const [animalFilter, setAnimalFilter] = useState('all')
-  // Five records per page keeps the list inside one screen.
-  const PAGE_SIZE = 5
+  // Four records per page keeps the list inside one screen.
+  const PAGE_SIZE = 4
   const [page, setPage] = useState(0)
 
   const bounds = useMemo(() => [span.from, span.to], [span])
