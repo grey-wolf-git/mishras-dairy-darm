@@ -36,8 +36,8 @@ export default function Reports() {
     return { key: 'thisYear', from: first, to: today }
   })
   const [animalFilter, setAnimalFilter] = useState('all') // 'all' | animalId
-  // Three tabs keep each view inside one screen - no long vertical scroll.
-  const [tab, setTab] = useState('summary') // summary | animals | expenses
+  // Four tabs cover every analytical view; each fits one screen.
+  const [tab, setTab] = useState('summary') // summary | animals | milk | expenses
 
   const bounds = useMemo(() => [span.from, span.to], [span])
 
@@ -114,7 +114,6 @@ export default function Reports() {
   ]
     .filter((c) => c.total > 0)
     .sort((a, b) => b.total - a.total)
-  const maxCat = byCategory[0]?.total ?? 1
 
   // ---- per-animal comparison (farm-wide view only) ----
   const perAnimal = active
@@ -138,6 +137,10 @@ export default function Reports() {
     .sort((a, b) => b.profit - a.profit)
 
   const bulkLitresAll = sum(milkAll.filter((m) => !m.animalId), 'litres')
+
+  // ---- session split: two numbers, no chart ----
+  const morningLitres = sum(milkAll.filter((m) => m.session === 'morning'), 'litres')
+  const eveningLitres = sum(milkAll.filter((m) => m.session === 'evening'), 'litres')
 
   // ---- period label ----
   return (
@@ -171,6 +174,9 @@ export default function Reports() {
         </button>
         <button type="button" aria-pressed={tab === 'animals'} onClick={() => setTab('animals')}>
           {t('tabAnimals')}
+        </button>
+        <button type="button" aria-pressed={tab === 'milk'} onClick={() => setTab('milk')}>
+          {t('tabMilk')}
         </button>
         <button type="button" aria-pressed={tab === 'expenses'} onClick={() => setTab('expenses')}>
           {t('tabExpenses')}
@@ -293,6 +299,67 @@ export default function Reports() {
         </>
       )}
 
+      {/* ===== MILK ===== */}
+      {tab === 'milk' && (
+        <>
+          <div className="stat-grid">
+            <div className="stat green">
+              <div className="stat-label">🌅 {t('morning')}</div>
+              <div className="stat-value">
+                {morningLitres} <small>{t('litresShort')}</small>
+              </div>
+            </div>
+            <div className="stat green">
+              <div className="stat-label">🌙 {t('evening')}</div>
+              <div className="stat-value">
+                {eveningLitres} <small>{t('litresShort')}</small>
+              </div>
+            </div>
+          </div>
+
+          <div className="card" style={{ marginTop: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+              <span className="muted">{t('milkPeriod')}</span>
+              <strong className="num">{totalLitres} {t('litresShort')}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+              <span className="muted">{t('avgRate')}</span>
+              <strong className="num">₹{avgRate}/{t('litresShort')}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+              <span className="muted">{t('milkIncome')}</span>
+              <strong className="num" style={{ color: 'var(--green-700)' }}>
+                ₹{formatMoney(milkIncome)}
+              </strong>
+            </div>
+            {bulkLitresAll > 0 && (
+              <>
+                <div className="divider" style={{ margin: '8px 0' }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+                  <span className="muted">{t('bulkTank')}</span>
+                  <strong className="num">{bulkLitresAll} {t('litresShort')}</strong>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="card" style={{ marginTop: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+              <span className="muted">{t('countedAnimals')}</span>
+              <strong className="num">{active.length}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+              <span className="muted">{t('lactating')}</span>
+              <strong className="num">{active.filter((a) => a.lactating).length}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+              <span className="muted">{t('pregnant')}</span>
+              <strong className="num">{active.filter((a) => a.pregnant).length}</strong>
+            </div>
+          </div>
+        </>
+      )}
+
       {/* ===== EXPENSES ===== */}
       {tab === 'expenses' && (
         <>
@@ -301,20 +368,12 @@ export default function Reports() {
           ) : (
             <div className="card">
               {byCategory.map((c) => (
-                <div key={c.value} style={{ marginBottom: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                    <span>{t(c.labelKey)}</span>
-                    <strong className="num">₹{formatMoney(c.total)}</strong>
-                  </div>
-                  <div className="bar-track">
-                    <div
-                      className="bar-fill"
-                      style={{
-                        width: `${Math.max(4, (c.total / maxCat) * 100)}%`,
-                        background: 'var(--amber-600)',
-                      }}
-                    />
-                  </div>
+                <div
+                  key={c.value}
+                  style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0' }}
+                >
+                  <span className="muted">{t(c.labelKey)}</span>
+                  <strong className="num">₹{formatMoney(c.total)}</strong>
                 </div>
               ))}
               <div className="divider" />
