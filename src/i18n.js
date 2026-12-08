@@ -76,6 +76,7 @@ export const strings = {
   thisMonthIncome: { hi: 'इस महीने की आमदनी', en: 'Earned this month' },
   quickAddMilk: { hi: 'दूध दर्ज करें', en: 'Add milk' },
   quickAddExpense: { hi: 'खर्च दर्ज करें', en: 'Add expense' },
+  quickAddAnimal: { hi: 'नया पशु', en: 'New animal' },
   quickAddIncome: { hi: 'आमदनी दर्ज करें', en: 'Add income' },
   litresShort: { hi: 'ली', en: 'L' },
 

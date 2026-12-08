@@ -80,15 +80,19 @@ export default function Dashboard() {
       <div className="quick-actions">
         <Link to="/milk/new" className="action-btn milk">
           <span className="emoji" aria-hidden="true">🥛</span>
-          {t('quickAddMilk')}
+          <span className="action-label">{t('quickAddMilk')}</span>
         </Link>
         <Link to="/money/expense/new" className="action-btn expense">
           <span className="emoji" aria-hidden="true">💸</span>
-          {t('quickAddExpense')}
+          <span className="action-label">{t('quickAddExpense')}</span>
         </Link>
         <Link to="/money/income/new" className="action-btn income">
           <span className="emoji" aria-hidden="true">💰</span>
-          {t('quickAddIncome')}
+          <span className="action-label">{t('quickAddIncome')}</span>
+        </Link>
+        <Link to="/animals/new" className="action-btn animal">
+          <span className="emoji" aria-hidden="true">🐄</span>
+          <span className="action-label">{t('quickAddAnimal')}</span>
         </Link>
       </div>
 

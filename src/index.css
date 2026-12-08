@@ -407,20 +407,25 @@ a {
 
 .quick-actions {
   display: grid;
-  gap: 10px;
+  /* Two columns, two rows - four actions in half the height of a stack. */
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
   margin-top: 12px;
 }
 
 .action-btn {
   border: 0;
   border-radius: var(--radius);
-  padding: 15px 16px;
-  min-height: 58px;
+  padding: 12px;
+  min-height: 62px;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.85rem;
   font-weight: 650;
+  line-height: 1.25;
   text-align: left;
   color: #fff;
   box-shadow: var(--shadow);
@@ -433,8 +438,14 @@ a {
 }
 
 .action-btn .emoji {
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   line-height: 1;
+}
+
+/* Labels wrap to two lines in a narrow column instead of being clipped. */
+.action-label {
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 .action-btn.milk {
@@ -445,6 +456,10 @@ a {
 }
 .action-btn.income {
   background: linear-gradient(135deg, #3b82f6, var(--blue-600));
+}
+
+.action-btn.animal {
+  background: linear-gradient(135deg, var(--green-600), var(--green-900));
 }
 
 /* ---------- buttons ---------- */
