@@ -203,6 +203,7 @@ export const strings = {
   selectAnimal: { hi: 'पशु चुनें', en: 'Select animal' },
   noMilkYet: { hi: 'आज का दूध दर्ज नहीं है', en: 'No milk recorded today' },
   milkRecords: { hi: 'दूध का पूरा रिकॉर्ड', en: 'All milk records' },
+  oldRecords: { hi: 'पुराना रिकॉर्ड', en: 'Old records' },
   allRecords: { hi: 'पुराना रिकॉर्ड', en: 'Past records' },
   // date range control
   presetToday: { hi: 'आज', en: 'Today' },
@@ -344,6 +345,9 @@ export const strings = {
 
   // ---- settings ----
   settings: { hi: 'सेटिंग', en: 'Settings' },
+  previous: { hi: 'पिछला', en: 'Previous' },
+  next: { hi: 'अगला', en: 'Next' },
+  page: { hi: 'पेज', en: 'Page' },
   language: { hi: 'भाषा', en: 'Language' },
   languageHint: {
     hi: 'ऐप की भाषा बदलें। पूरे ऐप में लागू होगी।',

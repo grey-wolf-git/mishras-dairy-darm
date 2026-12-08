@@ -44,6 +44,10 @@ export default function Money() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
+  // Five rows per page keeps the list inside one screen - no vertical scroll.
+  const PAGE_SIZE = 5
+  const [page, setPage] = useState(0)
+
   const askDelete = (collection, row) => setConfirming({ collection, row })
 
   const doDelete = async () => {
@@ -85,8 +89,11 @@ export default function Money() {
     animalId: a.id,
   }))
 
-  const rows =
+  const allRows =
     tab === 'expense' ? [...animalRows, ...expenses] : [...milkRows, ...incomes]
+  const pageCount = Math.max(1, Math.ceil(allRows.length / PAGE_SIZE))
+  const safePage = Math.min(page, pageCount - 1)
+  const rows = allRows.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
   const totalExpense = sum(expenses) + purchaseTotal
   // Same definition as Home and Reports: milk sales + other income.
   const totalIncome = milkIncome + sum(incomes)
@@ -117,14 +124,12 @@ export default function Money() {
         </div>
       </div>
 
-      <div className="quick-actions" style={{ gridTemplateColumns: '1fr 1fr' }}>
-        <Link to="/money/expense/new" className="action-btn expense" style={{ minHeight: 52 }}>
-          <span className="emoji" aria-hidden="true">💸</span>
-          {t('addExpense')}
+      <div className="btn-pair">
+        <Link to="/money/expense/new" className="btn add">
+          <span aria-hidden="true">+</span> {t('addExpense')}
         </Link>
-        <Link to="/money/income/new" className="action-btn income" style={{ minHeight: 52 }}>
-          <span className="emoji" aria-hidden="true">💰</span>
-          {t('addIncome')}
+        <Link to="/money/income/new" className="btn add">
+          <span aria-hidden="true">+</span> {t('addIncome')}
         </Link>
       </div>
 
@@ -137,9 +142,49 @@ export default function Money() {
         </button>
       </div>
 
+      {/* Pager sits above the rows so it is always visible on a phone. */}
+      {pageCount > 1 && (
+        <div className="pager">
+          <button
+            type="button"
+            className="pager-btn"
+            disabled={safePage === 0}
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            aria-label={t('previous')}
+          >
+            ‹
+          </button>
+
+          <div className="pager-dots">
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                className="pager-dot"
+                aria-current={i === safePage ? 'true' : undefined}
+                aria-label={`${t('page')} ${i + 1}`}
+                onClick={() => setPage(i)}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="pager-btn"
+            disabled={safePage >= pageCount - 1}
+            onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+            aria-label={t('next')}
+          >
+            ›
+          </button>
+        </div>
+      )}
+
       {(tab === 'expense' ? l1 : l2 || l3) ? (
         <Spinner />
-      ) : rows.length === 0 ? (
+      ) : allRows.length === 0 ? (
         <Empty
           emoji={tab === 'expense' ? '💸' : '💰'}
           text={tab === 'expense' ? t('noExpensesYet') : t('noIncomeYet')}

@@ -1,21 +1,17 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { useAuth } from '../context/AuthContext'
-import { useCollection, useMilkForDate } from '../hooks/useCollection'
-import { SESSIONS, labelFor } from '../constants'
+import { useCollection } from '../hooks/useCollection'
+import { SESSIONS } from '../constants'
 import { milkingAnimals } from '../lib/animalState'
 import { repo, todayISO, formatDate } from '../db'
-import { Field, Segmented, Spinner, useToast } from '../components/UI'
+import { Field, Segmented, useToast } from '../components/UI'
 
 export default function Milk() {
   const { t, lang } = useApp()
-  const { isOwner } = useAuth()
   const { show, toastNode } = useToast()
-  const nav = useNavigate()
 
   const { rows: animals } = useCollection('animals')
-  const { rows: milkRows, loading } = useMilkForDate(todayISO())
 
   const [mode, setMode] = useState('bulk') // bulk | per_animal
   const [session, setSession] = useState(defaultSession())
@@ -30,11 +26,6 @@ export default function Milk() {
 
   // Only animals marked as milking are offered. See milkingAnimals().
   const milking = useMemo(() => milkingAnimals(animals), [animals])
-
-  const alreadyToday = milkRows.filter((m) => m.session === session)
-  const sessionTotal = milkRows
-    .filter((m) => m.session === session)
-    .reduce((a, r) => a + (Number(r.litres) || 0), 0)
 
   const amount =
     Number(litres) > 0 && Number(rate) > 0 ? (Number(litres) * Number(rate)).toFixed(0) : ''
@@ -68,8 +59,6 @@ export default function Milk() {
     setBusy(false)
     show(t('milkSaved'))
   }
-
-  if (loading) return <Spinner />
 
   return (
     <div className="screen">
@@ -172,61 +161,10 @@ export default function Milk() {
         </button>
       </div>
 
-      <div className="section-title">
-        <h2>
-          {t('today')} · {labelFor(SESSIONS, session, t)}
-        </h2>
-        <Link to="/milk/records" className="btn add">
-          {t('allRecords')} <span aria-hidden="true">›</span>
-        </Link>
-        <span className="hint num">
-          {sessionTotal} {t('litresShort')}
-        </span>
-      </div>
-
-      {alreadyToday.length === 0 ? (
-        <div className="card muted center" style={{ padding: '18px 14px' }}>
-          {t('noMilkYet')}
-        </div>
-      ) : (
-        <div className="list-card">
-          {alreadyToday.map((m) => {
-            const animal = animals.find((a) => a.id === m.animalId)
-            return (
-              <div key={m.id} className="row">
-                <div className="row-main">
-                  <div className="row-title">
-                    {m.animalId ? animal?.name || `#${animal?.tagNo}` : t('bulkTank')}
-                  </div>
-                  <div className="row-sub">
-                    {m.fat ? `${t('fat')} ${m.fat}` : ''}
-                    {m.fat && m.rate ? ' · ' : ''}
-                    {m.rate ? `₹${m.rate}/${t('litresShort')}` : ''}
-                    {m.soldTo ? ` · ${m.soldTo}` : ''}
-                  </div>
-                </div>
-                <span className="row-amount">
-                  {m.litres} {t('litresShort')}
-                </span>
-                {isOwner && (
-                  <Link to={`/milk/${m.id}`} className="row-icon" aria-label={t('editMilk')} title={t('editMilk')}>
-                    ✎
-                  </Link>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      <div style={{ marginTop: 16, display: 'flex', gap: 10 }}>
-        <Link to="/" className="btn" style={{ flex: 1, textDecoration: 'none' }}>
-          {t('back')}
-        </Link>
-        <button type="button" className="btn" style={{ flex: 1 }} onClick={() => nav('/reports')}>
-          {t('reports')}
-        </button>
-      </div>
+      {/* One way out: everything already recorded, with a date filter. */}
+      <Link to="/milk/records" className="btn add-wide" style={{ textDecoration: 'none' }}>
+        📋 {t('oldRecords')}
+      </Link>
     </div>
   )
 }

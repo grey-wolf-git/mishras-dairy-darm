@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkInRange } from '../hooks/useCollection'
-import { boundsFor, todayISO, formatDate, formatMoney } from '../db'
+import { formatDate, formatMoney } from '../db'
 import { Empty, Spinner } from '../components/UI'
+import DateRange from '../components/DateRange'
 
 /**
  * Browse and search recorded milk by date.
@@ -19,17 +20,18 @@ export default function MilkRecords() {
   const { t, lang } = useApp()
   const { isOwner } = useAuth()
 
-  // 'day' | 'month' | 'year'
-  const [range, setRange] = useState('month')
-  const [offset, setOffset] = useState(0)
-  const [date, setDate] = useState(todayISO())
+  // Same date-range control as Hisab and Reports.
+  const [span, setSpan] = useState(() => {
+    const n = new Date()
+    const pad = (v) => String(v).padStart(2, '0')
+    const first = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-01`
+    const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`
+    return { key: 'thisMonth', from: first, to: today }
+  })
   const [search, setSearch] = useState('')
   const [animalFilter, setAnimalFilter] = useState('all')
 
-  const bounds = useMemo(() => {
-    if (range === 'day') return [date, date]
-    return boundsFor({ kind: range, offset })
-  }, [range, offset, date])
+  const bounds = useMemo(() => [span.from, span.to], [span])
 
   const { rows: milk, loading } = useMilkInRange(bounds)
   const { rows: animals } = useCollection('animals')
@@ -62,16 +64,6 @@ export default function MilkRecords() {
   const totalLitres = shown.reduce((a, r) => a + (Number(r.litres) || 0), 0)
   const totalAmount = shown.reduce((a, r) => a + (Number(r.amount) || 0), 0)
 
-  const periodLabel =
-    range === 'day'
-      ? formatDate(date, lang)
-      : range === 'year'
-        ? String(new Date(bounds[0]).getFullYear())
-        : new Date(bounds[0]).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
-            month: 'long',
-            year: 'numeric',
-          })
-
   return (
     <div className="screen">
       <div className="section-title">
@@ -81,38 +73,7 @@ export default function MilkRecords() {
         </Link>
       </div>
 
-      {/* period selector */}
-      <div className="segmented" role="group" style={{ marginBottom: 8 }}>
-        <button type="button" aria-pressed={range === 'day'} onClick={() => setRange('day')}>
-          {t('byDay')}
-        </button>
-        <button type="button" aria-pressed={range === 'month'} onClick={() => setRange('month')}>
-          {t('byMonth')}
-        </button>
-        <button type="button" aria-pressed={range === 'year'} onClick={() => setRange('year')}>
-          {t('byYear')}
-        </button>
-      </div>
-
-      {range === 'day' ? (
-        <div className="field">
-          <label>{t('date')}</label>
-          <input type="date" value={date} max={todayISO()} onChange={(e) => setDate(e.target.value)} />
-        </div>
-      ) : (
-        <div className="segmented" role="group" style={{ marginBottom: 12 }}>
-          <button type="button" aria-pressed={offset === 0} onClick={() => setOffset(0)}>
-            {range === 'year' ? t('thisYear') : t('thisMonth')}
-          </button>
-          <button type="button" aria-pressed={offset === -1} onClick={() => setOffset(-1)}>
-            {range === 'year' ? t('lastYear') : t('lastMonth')}
-          </button>
-        </div>
-      )}
-
-      <p className="muted center" style={{ marginBottom: 12 }}>
-        {periodLabel}
-      </p>
+      <DateRange value={span} onChange={setSpan} />
 
       {/* filters */}
       <div className="field-row">
