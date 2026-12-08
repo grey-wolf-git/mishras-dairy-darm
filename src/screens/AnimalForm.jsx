@@ -358,12 +358,6 @@ function AnimalEditor({ animal, allAnimals }) {
 
       {/* Only for a new animal - when editing, the name is the page title
           above, so repeating it here would be noise. */}
-      {!isEdit && (
-        <div className="section-title">
-          <h2>{t('addAnimal')}</h2>
-        </div>
-      )}
-
       <FormGroup icon="🐄" title={t('groupAnimal')}>
         <Field label={t('animalType')}>
           <Segmented
@@ -385,20 +379,9 @@ function AnimalEditor({ animal, allAnimals }) {
           </Field>
         </div>
 
-        <div className="field-row">
-          <Field label={t('dob')} hint={age ? t('ageYearsMonths', { y: age.years, m: age.months }) : undefined}>
-            <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
-          </Field>
-          <Field label={t('status')}>
-            <select value={form.status} onChange={(e) => set('status', e.target.value)}>
-              {ANIMAL_STATUSES.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {t(s.labelKey)}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
+        <Field label={t('dob')} hint={age ? t('ageYearsMonths', { y: age.years, m: age.months }) : undefined}>
+          <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
+        </Field>
       </FormGroup>
 
       {/* Breed and parent are useful but not needed every time. */}
@@ -423,6 +406,16 @@ function AnimalEditor({ animal, allAnimals }) {
             {(possibleParents || []).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label={t('status')}>
+          <select value={form.status} onChange={(e) => set('status', e.target.value)}>
+            {ANIMAL_STATUSES.map((st) => (
+              <option key={st.value} value={st.value}>
+                {t(st.labelKey)}
               </option>
             ))}
           </select>
@@ -476,37 +469,36 @@ function AnimalEditor({ animal, allAnimals }) {
           </Field>
         </div>
         )}
-        <p className="muted" style={{ fontSize: '0.76rem', lineHeight: 1.5 }}>
-          {form.source === 'bought' ? t('purchaseHint') : t('bornHint')}
-        </p>
       </MoreDetails>
 
       {/* Milking state is the one thing checked daily, so it stays open.
           Calving dates are only needed occasionally - shown once pregnant. */}
       <FormGroup icon="🥛" title={t('groupMilk')}>
-        <Field label={t('lactating')}>
-          <YesNo
-            value={form.lactating}
-            onChange={(v) => {
-              set('lactating', v)
-              // Save straight away when editing, so the badges on the list,
-              // dashboard and milk pickers change together.
-              if (isEdit) repo.update('animals', id, { lactating: v })
-            }}
-            label={t('lactating')}
-          />
-        </Field>
+        <div className="field-row">
+          <Field label={t('lactating')}>
+            <YesNo
+              value={form.lactating}
+              onChange={(v) => {
+                set('lactating', v)
+                // Save straight away when editing, so the badges on the list,
+                // dashboard and milk pickers change together.
+                if (isEdit) repo.update('animals', id, { lactating: v })
+              }}
+              label={t('lactating')}
+            />
+          </Field>
 
-        <Field label={t('pregnant')}>
-          <YesNo
-            value={form.pregnant}
-            onChange={(v) => {
-              set('pregnant', v)
-              if (isEdit) repo.update('animals', id, { pregnant: v })
-            }}
-            label={t('pregnant')}
-          />
-        </Field>
+          <Field label={t('pregnant')}>
+            <YesNo
+              value={form.pregnant}
+              onChange={(v) => {
+                set('pregnant', v)
+                if (isEdit) repo.update('animals', id, { pregnant: v })
+              }}
+              label={t('pregnant')}
+            />
+          </Field>
+        </div>
       </FormGroup>
 
       {form.pregnant && (

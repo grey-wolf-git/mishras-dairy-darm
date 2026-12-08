@@ -125,12 +125,21 @@ a {
   max-width: 620px;
   margin: 0 auto;
   background: var(--cream);
+  /* The bottom nav is fixed; its reserved space lives on .app-main, so the
+     shell itself must not also claim the full viewport or every page would
+     overflow by the nav's height. */
+  min-height: 100svh;
+  height: 100svh;
+  overflow-y: auto;
 }
 
 .app-main {
   flex: 1;
-  /* Leave room for the fixed bottom nav. */
-  padding: 0 16px calc(84px + var(--safe-bottom));
+  min-height: 0;
+  /* Bottom padding clears the fixed nav so the last control is always
+     reachable, and .app scrolls only when the content genuinely exceeds it. */
+  padding: 0 16px calc(76px + var(--safe-bottom));
+  overflow-y: auto;
 }
 
 .screen {
@@ -715,6 +724,42 @@ a {
 
 .form-group-body .field:last-child {
   margin-bottom: 14px;
+}
+
+/* Inside a grouped card, tighten the vertical rhythm: 78px per field was
+   pushing long forms past one screen. */
+.form-group-body .field {
+  margin-bottom: 10px;
+}
+
+.form-group-body .field > label {
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+}
+
+.form-group-body .field input,
+.form-group-body .field select {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  min-height: 42px;
+}
+
+/* The segmented yes/no controls carry their own inner padding; trim it here so
+   a grouped row of them is the same height as a text field. */
+.form-group-body .segmented button {
+  min-height: 38px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* Group cards breathe less on short screens. */
+.form-group-head {
+  padding-top: 9px;
+  padding-bottom: 7px;
+}
+
+.form-group-body {
+  padding-top: 11px;
 }
 
 /* Inside a group the fields sit flush, without their own card chrome. */
