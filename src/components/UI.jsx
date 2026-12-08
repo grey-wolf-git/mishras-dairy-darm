@@ -79,6 +79,40 @@ export function Field({ label, hint, children }) {
 }
 
 /**
+ * Trash-can icon for delete actions.
+ *
+ * Drawn as SVG rather than an emoji glyph: 🗑 renders as a variety of unrelated
+ * symbols across Android/iOS, and some fonts show a wastebasket that does not
+ * read as "delete".
+ */
+export function TrashIcon({ size = 17 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/* lid */}
+      <path d="M3 6h18" />
+      {/* handle */}
+      <path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6" />
+      {/* can body */}
+      <path d="M5.5 6l1 13a2 2 0 0 0 2 1.9h7a2 2 0 0 0 2-1.9l1-13" />
+      {/* ribs */}
+      <path d="M10 10.5v6" />
+      <path d="M14 10.5v6" />
+    </svg>
+  )
+}
+
+/**
  * A labelled group of related fields.
  *
  * Forms read as a list of boxes without this. Grouping by meaning ("Animal",

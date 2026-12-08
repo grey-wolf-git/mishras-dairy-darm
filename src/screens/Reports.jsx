@@ -26,14 +26,14 @@ const sum = (rows, f = 'amount') => rows.reduce((a, r) => a + (Number(r[f]) || 0
 export default function Reports() {
   const { t } = useApp()
 
-  // One date range drives the whole report - the same control as the Money
+  // Defaults to This year. One date range drives the whole report - the same control as the Money
   // page, so presets, months, years and custom ranges all work here too.
   const [span, setSpan] = useState(() => {
     const n = new Date()
     const pad = (v) => String(v).padStart(2, '0')
-    const first = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-01`
+    const first = `${n.getFullYear()}-01-01`
     const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`
-    return { key: 'thisMonth', from: first, to: today }
+    return { key: 'thisYear', from: first, to: today }
   })
   const [animalFilter, setAnimalFilter] = useState('all') // 'all' | animalId
   // Three tabs keep each view inside one screen - no long vertical scroll.

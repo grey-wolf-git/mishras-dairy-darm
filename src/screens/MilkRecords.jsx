@@ -24,9 +24,9 @@ export default function MilkRecords() {
   const [span, setSpan] = useState(() => {
     const n = new Date()
     const pad = (v) => String(v).padStart(2, '0')
-    const first = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-01`
+    const first = `${n.getFullYear()}-01-01`
     const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`
-    return { key: 'thisMonth', from: first, to: today }
+    return { key: 'thisYear', from: first, to: today }
   })
   const [search, setSearch] = useState('')
   const [animalFilter, setAnimalFilter] = useState('all')

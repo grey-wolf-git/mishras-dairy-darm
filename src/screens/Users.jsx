@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection } from '../hooks/useCollection'
-import { Field, Spinner, useToast } from '../components/UI'
+import { Field, Spinner, TrashIcon, useToast } from '../components/UI'
 import { EMPTY, createPerson, deletePerson, isValidLogin } from '../lib/people'
 import { BRAND_NAME } from '../components/Logo'
 
@@ -181,7 +181,7 @@ export default function Users() {
                       aria-label={`${t('removePerson')}: ${p.displayName || p.email}`}
                       onClick={() => remove(p)}
                     >
-                      <span aria-hidden="true">🗑</span>
+                      <TrashIcon size={16} />
                     </button>
                   </div>
                 )}

@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext'
 import { useExpensesInRange, useIncomeInRange, useMilkInRange, useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
 import { todayISO, formatDate, formatMoney, repo } from '../db'
-import { Empty, Spinner, useToast } from '../components/UI'
+import { Empty, Spinner, TrashIcon, useToast } from '../components/UI'
 import DateRange from '../components/DateRange'
 
 const sum = (rows) => rows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
@@ -16,10 +16,8 @@ export default function Money() {
   // One date-range value drives the whole page: presets, months, years and
   // custom ranges all resolve to [from, to].
   const [span, setSpan] = useState(() => {
-    const n = new Date()
-    const pad = (v) => String(v).padStart(2, '0')
-    const first = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-01`
-    return { key: 'thisMonth', from: first, to: todayISO() }
+    const first = `${new Date().getFullYear()}-01-01`
+    return { key: 'thisYear', from: first, to: todayISO() }
   })
   const bounds = useMemo(() => [span.from, span.to], [span])
 
@@ -249,7 +247,7 @@ export default function Money() {
                   title={`${t('delete')} ₹${formatMoney(r.amount)}`}
                   onClick={() => askDelete(tab === 'expense' ? 'expenses' : 'income', r)}
                 >
-                  <span className="row-delete-icon" aria-hidden="true">🗑</span>
+                  <TrashIcon />
                 </button>
               )}
             </div>
