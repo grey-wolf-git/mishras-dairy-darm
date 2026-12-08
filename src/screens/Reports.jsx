@@ -72,26 +72,8 @@ export default function Reports() {
   // milk production, so it is only included in the farm-wide view.
   const otherIncome = isFarmWide ? incomesAll : []
 
-  const milkIncome = sum(milk)
-  const totalIncome = milkIncome + sum(otherIncome)
-  const ownExpenses = sum(expenses)
-  const sharedShare = selectedAnimal ? sharedPerAnimal : 0
-  // Buying the animal is part of what it cost to keep, so an animal's own
-  // profit has to account for its purchase price.
-  const purchaseCost = selectedAnimal ? Number(selectedAnimal.purchasePrice) || 0 : 0
-  const totalExpense = ownExpenses + sharedShare + purchaseCost
-  const profit = totalIncome - totalExpense
-
-  const totalLitres = sum(milk, 'litres')
-  const avgRate = totalLitres > 0 ? (milkIncome / totalLitres).toFixed(2) : '0'
-
-  const bulkLitres = selectedAnimal
-    ? sum(milkAll.filter((m) => !m.animalId), 'litres')
-    : 0
-
-  // ---- expense breakdown ----
-  // Animal purchases bought inside this range form their own category, so the
-  // breakdown accounts for every rupee the expense total includes.
+  // Animals bought inside this range. In the farm-wide view every purchase
+  // counts; for one animal only its own price does.
   const purchasedInRange = animals.filter(
     (a) =>
       Number(a.purchasePrice) > 0 &&
@@ -105,6 +87,27 @@ export default function Reports() {
     0,
   )
 
+  const milkIncome = sum(milk)
+  const totalIncome = milkIncome + sum(otherIncome)
+  const ownExpenses = sum(expenses)
+  const sharedShare = selectedAnimal ? sharedPerAnimal : 0
+  // Buying the animal is part of what it cost to keep, so an animal's own
+  // profit has to account for its purchase price.
+  // Farm-wide: every purchase in the range. One animal: just its own price.
+  const purchaseCost = purchasesInRange
+  const totalExpense = ownExpenses + sharedShare + purchaseCost
+  const profit = totalIncome - totalExpense
+
+  const totalLitres = sum(milk, 'litres')
+  const avgRate = totalLitres > 0 ? (milkIncome / totalLitres).toFixed(2) : '0'
+
+  const bulkLitres = selectedAnimal
+    ? sum(milkAll.filter((m) => !m.animalId), 'litres')
+    : 0
+
+  // ---- expense breakdown ----
+  // Animal purchases bought inside this range form their own category, so the
+  // breakdown accounts for every rupee the expense total includes.
   const byCategory = [
     ...EXPENSE_CATEGORIES.map((c) => ({
       ...c,

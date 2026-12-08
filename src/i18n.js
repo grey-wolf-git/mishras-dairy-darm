@@ -307,7 +307,7 @@ export const strings = {
   thisYear: { hi: 'इस साल', en: 'This year' },
   lastYear: { hi: 'पिछले साल', en: 'Last year' },
   filterByAnimal: { hi: 'किस पशु का हिसाब', en: 'Whose numbers' },
-  tabSummary: { hi: 'सार', en: 'Summary' },
+  tabSummary: { hi: 'कुल मुनाफ़ा', en: 'Profit' },
   tabAnimals: { hi: 'पशु के हिसाब', en: 'By animal' },
   tabMilk: { hi: 'दूध', en: 'Milk' },
   milkIncome: { hi: 'दूध की आमदनी', en: 'Milk income' },
