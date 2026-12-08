@@ -6,7 +6,7 @@ import { useCollection, useMilkForDate } from '../hooks/useCollection'
 import { SESSIONS, labelFor } from '../constants'
 import { milkingAnimals } from '../lib/animalState'
 import { repo, todayISO, formatDate } from '../db'
-import { Field, MoreDetails, Segmented, Spinner, useToast } from '../components/UI'
+import { Field, Segmented, Spinner, useToast } from '../components/UI'
 
 export default function Milk() {
   const { t, lang } = useApp()
@@ -39,8 +39,12 @@ export default function Milk() {
   const amount =
     Number(litres) > 0 && Number(rate) > 0 ? (Number(litres) * Number(rate)).toFixed(0) : ''
 
+  // Litres and rate are both required; an animal is required only in
+  // per-animal mode.
   const canSave =
-    Number(litres) > 0 && (mode === 'bulk' || Boolean(animalId))
+    Number(litres) > 0 &&
+    Number(rate) > 0 &&
+    (mode === 'bulk' || Boolean(animalId))
 
   const save = async () => {
     if (!canSave || savingRef.current) return
@@ -113,34 +117,44 @@ export default function Milk() {
           </Field>
         )}
 
-        <Field label={t('litres')}>
-          <input
-            type="number"
-            inputMode="decimal"
-            step="0.1"
-            min="0"
-            value={litres}
-            onChange={(e) => setLitres(e.target.value)}
-            placeholder="0"
-            style={{ fontSize: '1.6rem', fontWeight: 700, textAlign: 'center' }}
-            autoFocus
-          />
-        </Field>
+        {/* Required, side by side: the two numbers every entry needs. */}
+        <div className="field-row">
+          <Field label={t('litres')}>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              min="0"
+              value={litres}
+              onChange={(e) => setLitres(e.target.value)}
+              placeholder="0"
+              style={{ fontSize: '1.35rem', fontWeight: 700, textAlign: 'center' }}
+              autoFocus
+            />
+          </Field>
+          <Field label={t('rate')}>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.5"
+              min="0"
+              value={rate}
+              onChange={(e) => setRate(e.target.value)}
+              placeholder="0"
+              style={{ fontSize: '1.35rem', fontWeight: 700, textAlign: 'center' }}
+            />
+          </Field>
+        </div>
 
-        <MoreDetails title={t('fatRateBuyer')} hint={t('optional')}>
-          <div className="field-row">
-            <Field label={t('fat')} hint={t('optional')}>
-              <input type="number" inputMode="decimal" step="0.1" value={fat} onChange={(e) => setFat(e.target.value)} />
-            </Field>
-            <Field label={t('rate')} hint={t('optional')}>
-              <input type="number" inputMode="decimal" step="0.5" value={rate} onChange={(e) => setRate(e.target.value)} />
-            </Field>
-          </div>
-
+        {/* Optional, side by side. */}
+        <div className="field-row">
+          <Field label={t('fat')} hint={t('optional')}>
+            <input type="number" inputMode="decimal" step="0.1" value={fat} onChange={(e) => setFat(e.target.value)} />
+          </Field>
           <Field label={t('soldTo')} hint={t('optional')}>
             <input value={soldTo} onChange={(e) => setSoldTo(e.target.value)} placeholder={t('optional')} />
           </Field>
-        </MoreDetails>
+        </div>
 
         {amount && (
           <div className="card" style={{ background: 'var(--green-50)', borderColor: '#bbf7d0', marginBottom: 14 }}>
