@@ -23,6 +23,17 @@ export function typeLabelKey(animal) {
   return 'cow'
 }
 
+/**
+ * Cow / buffalo glyph for a list row or icon slot.
+ *
+ * Deliberately emoji rather than one of the SVG icons in components/icons:
+ * the farm prefers these two, they are instantly readable at a glance, and
+ * everyone already recognises them from WhatsApp.
+ */
+export function typeEmoji(animal) {
+  return animal?.type === 'buffalo' || animal?.calfKind === 'buffalo' ? '🐃' : '🐄'
+}
+
 // Health / lifecycle state. Kept separate from the breeding flags below:
 // "status" answers "how is this animal doing right now", while `lactating`
 // and `pregnant` are its own attributes that can be true in several statuses.

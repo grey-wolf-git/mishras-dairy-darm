@@ -2,13 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { ANIMAL_TYPES, INACTIVE_STATUSES, typeLabelKey } from '../constants'
+import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
 import { todayISO } from '../db'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  CowIcon,
   MotherIcon,
   PlusIcon,
   SearchIcon,
@@ -21,38 +20,6 @@ import {
   StateFlagBadges,
   StatusBadge,
 } from '../components/UI'
-
-/** Buffalo get their own silhouette so the list is scannable without reading. */
-function BuffaloIcon(props) {
-  return (
-    <svg
-      width={props.size ?? 20}
-      height={props.size ?? 20}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      {/* broad swept horns are what distinguishes a buffalo at this size */}
-      <path d="M6.5 7.2C4.6 7.4 2.7 6.4 2 4.4c2 .1 3.9 1 5.2 2.4" />
-      <path d="M17.5 7.2c1.9.2 3.8-.8 4.5-2.8-2 .1-3.9 1-5.2 2.4" />
-      <path d="M12 5.8c3.6 0 6.1 2.4 6.1 6 0 4.4-2.7 7.8-6.1 7.8S5.9 16.2 5.9 11.8c0-3.6 2.5-6 6.1-6Z" />
-      <path d="M8.9 15c.8.6 1.9 1 3.1 1s2.3-.4 3.1-1" />
-      <circle cx="9.6" cy="11.2" r=".9" fill="currentColor" stroke="none" />
-      <circle cx="14.4" cy="11.2" r=".9" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-/** Pick the right silhouette for the animal's type. */
-function animalIcon(a) {
-  return a?.type === 'buffalo' || a?.calfKind === 'buffalo' ? BuffaloIcon : CowIcon
-}
 
 export default function Animals() {
   const { t } = useApp()
@@ -196,7 +163,7 @@ export default function Animals() {
         <Spinner />
       ) : shown.length === 0 ? (
         <>
-          <Empty icon={CowIcon} text={q ? t('noMatch') : t('noData')} />
+          <Empty emoji="🐄" text={q ? t('noMatch') : t('noData')} />
           {!q && (
             <Link to="/animals/new" className="btn add-wide" style={{ textDecoration: 'none' }}>
               <PlusIcon size={16} /> {t('addAnimal')}
@@ -215,7 +182,6 @@ export default function Animals() {
               a.breed || '',
               age ? t('ageYearsMonths', { y: age.years, m: age.months }) : '',
             ].filter(Boolean)
-            const Icon = animalIcon(a)
 
             return (
               <Link
@@ -224,8 +190,8 @@ export default function Animals() {
                 className="row"
                 style={{ color: 'inherit', textDecoration: 'none' }}
               >
-                <span className="row-avatar" aria-hidden="true">
-                  <Icon size={20} />
+                <span className="row-avatar row-avatar-emoji" aria-hidden="true">
+                  {typeEmoji(a)}
                 </span>
                 <div className="row-main">
                   <div className="row-title">

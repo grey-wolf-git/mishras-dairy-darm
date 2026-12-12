@@ -1,16 +1,21 @@
 /**
  * Icon set — one stroke style, drawn as SVG.
  *
- * Every icon here replaces an emoji glyph. Emoji were used as icons throughout
- * this app, and they were the single biggest reason the UI looked different on
- * every phone: 🥛 renders as a flat glass on one Android version and a
- * full-colour 3D glass on another, 🐄 as a cow facing left or right, and ⚙ as
- * either a gear or a sun-like flower. Their size, baseline and weight never
- * matched the labels beside them.
+ * These replace emoji glyphs across the app's chrome: navigation, actions and
+ * animal states. Emoji were the single biggest reason the UI looked different
+ * on every phone: 🥛 renders as a flat glass on one Android version and a
+ * full-colour 3D glass on another, ⚙ as either a gear or a sun-like flower.
+ * Their size, baseline and weight never matched the labels beside them.
  *
- * These are hand-written 24×24 stroke paths, so they inherit `currentColor`,
- * line up with text optical-centre, and can be sized by CSS. Same drawing
- * conventions as TrashIcon, which had already solved this problem for delete.
+ * Deliberate exception: the cow and buffalo glyphs stay as emoji (🐄 / 🐃) via
+ * typeEmoji() in ../constants. The farm prefers those two, they are recognised
+ * at a glance, and everyone already knows them from WhatsApp. There is no
+ * CowIcon here on purpose — do not add one back.
+ *
+ * The icons are hand-written 24×24 stroke paths, so they inherit
+ * `currentColor`, line up with text optical-centre, and can be sized by CSS.
+ * Same drawing conventions as TrashIcon, which had already solved this problem
+ * for delete.
  *
  * Rules for adding one:
  *   - 24×24 viewBox, stroke, no fill (fill comes from `currentColor` where a
@@ -62,23 +67,6 @@ export function MilkIcon(props) {
   )
 }
 
-/** Cow head, front view — horns, ears, muzzle. Matches the brand mark's shape. */
-export function CowIcon(props) {
-  return (
-    <Svg {...props}>
-      <path d="M7 6.2C5.3 5.7 3.6 4.6 3 3.2c1.7.1 3.5.8 4.8 2.1" />
-      <path d="M17 6.2c1.7-.5 3.4-1.6 4-3-1.7.1-3.5.8-4.8 2.1" />
-      <path d="M4.2 9.4C2.8 9.7 2 10.6 2 11.6c0 1.7 1.6 3 3.7 3" />
-      <path d="M19.8 9.4c1.4.3 2.2 1.2 2.2 2.2 0 1.7-1.6 3-3.7 3" />
-      <path d="M12 5.5c3.9 0 6.6 2.5 6.6 6.3 0 4.6-2.9 8.2-6.6 8.2S5.4 16.4 5.4 11.8C5.4 8 8.1 5.5 12 5.5Z" />
-      <path d="M8.6 15.2c.9.7 2 1.05 3.4 1.05s2.5-.35 3.4-1.05" />
-      <circle cx="9.4" cy="11" r=".95" fill="currentColor" stroke="none" />
-      <circle cx="14.6" cy="11" r=".95" fill="currentColor" stroke="none" />
-    </Svg>
-  )
-}
-
-/** Rupee note — used for the Money tab. */
 export function RupeeIcon(props) {
   return (
     <Svg {...props}>

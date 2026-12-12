@@ -1397,6 +1397,31 @@ a {
   flex: 0 0 auto;
 }
 
+/* An emoji glyph sitting where an SVG icon would. Emoji carry their own
+   baseline and internal padding, so they are sized optically rather than
+   inheriting the line height, which otherwise makes rows look uneven. */
+.emoji-glyph {
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Emoji glyphs have a little built-in descender space; nudging up centres
+     them against neighbouring text and icons. */
+  transform: translateY(-0.5px);
+}
+
+.emoji-glyph-sm {
+  font-size: 1rem;
+}
+
+/* A cow/buffalo glyph in a row avatar. Sized to fill the rounded square the
+   same way the SVG icons do, without the avatar's own colour taking over. */
+.row-avatar-emoji {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
 /* Delete control on each money row: a red bin button, so its purpose is
    unmistakable and it can't be confused with a "close" action. */
 .row-delete {
@@ -1641,6 +1666,10 @@ a {
   display: grid;
   place-items: center;
   margin: 0 auto 12px;
+  /* Emoji glyphs in an empty state need to be visibly bigger than the SVG
+     icons used elsewhere, or the tile looks empty. */
+  font-size: 1.6rem;
+  line-height: 1;
 }
 
 .empty p {

@@ -80,15 +80,15 @@ export function useToast() {
 /**
  * Empty state.
  *
- * Takes an `icon` component from ./icons rather than an emoji glyph: the emoji
- * used to change shape and colour between phones, so the same screen looked
- * like a different app on Android 11 and Android 14.
+ * Takes either an `icon` component from ./icons or a plain `emoji` glyph. The
+ * cow/buffalo screens use the emoji on purpose - the farm prefers those two
+ * and they are instantly recognisable.
  */
-export function Empty({ icon: Icon = SproutIcon, text }) {
+export function Empty({ icon: Icon = SproutIcon, emoji, text }) {
   return (
     <div className="empty">
       <span className="emoji" aria-hidden="true">
-        <Icon size={26} />
+        {emoji || <Icon size={26} />}
       </span>
       <p>{text}</p>
     </div>

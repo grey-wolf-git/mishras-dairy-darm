@@ -3,11 +3,10 @@ import { useApp } from '../context/AppContext'
 import { useMilkForDate, useMilkInRange, useCollection, useTotal } from '../hooks/useCollection'
 import { todayISO, formatMoney } from '../db'
 import { animalState, needsAttention } from '../lib/animalState'
-import { ANIMAL_TYPES, labelFor } from '../constants'
+import { ANIMAL_TYPES, labelFor, typeEmoji } from '../constants'
 import {
   ChartIcon,
   ChevronRightIcon,
-  CowIcon,
   ExpenseIcon,
   HealthIcon,
   IncomeIcon,
@@ -241,8 +240,8 @@ export default function Dashboard() {
           <span className="action-label">{t('quickAddIncome')}</span>
         </Link>
         <Link to="/animals/new" className="action-btn animal">
-          <span className="emoji" aria-hidden="true">
-            <CowIcon size={18} />
+          <span className="emoji emoji-glyph" aria-hidden="true">
+            🐄
           </span>
           <span className="action-label">{t('quickAddAnimal')}</span>
         </Link>
@@ -251,7 +250,10 @@ export default function Dashboard() {
       {purchaseAll > 0 && (
         <div className="total-strip" style={{ marginTop: 12, marginBottom: 0 }}>
           <span>
-            <CowIcon size={15} /> {t('purchaseCost')}
+            <span className="emoji-glyph emoji-glyph-sm" aria-hidden="true">
+              🐄
+            </span>{' '}
+            {t('purchaseCost')}
           </span>
           <strong className="num">₹{formatMoney(purchaseAll)}</strong>
         </div>
@@ -284,8 +286,8 @@ export default function Dashboard() {
                   className="row"
                   style={{ color: 'inherit', textDecoration: 'none' }}
                 >
-                  <span className="row-avatar" aria-hidden="true">
-                    <CowIcon size={20} />
+                  <span className="row-avatar row-avatar-emoji" aria-hidden="true">
+                    {typeEmoji(a)}
                   </span>
                   <div className="row-main">
                     {/* This list answers one question: why does this animal
@@ -313,9 +315,12 @@ export default function Dashboard() {
 
       {animals.length === 0 && (
         <div style={{ marginTop: 16 }}>
-          <Empty icon={CowIcon} text={t('noData')} />
+          <Empty emoji="🐄" text={t('noData')} />
           <Link to="/animals/new" className="btn add-wide" style={{ textDecoration: 'none' }}>
-            <CowIcon size={16} /> {t('addAnimal')}
+            <span className="emoji-glyph emoji-glyph-sm" aria-hidden="true">
+              🐄
+            </span>{' '}
+            {t('addAnimal')}
           </Link>
         </div>
       )}

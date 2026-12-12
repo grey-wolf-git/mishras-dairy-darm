@@ -23,7 +23,7 @@ import {
   StatusBadge,
   YesNo,
 } from '../components/UI'
-import { CowIcon, ExpenseIcon, MilkIcon, PlusIcon } from '../components/icons'
+import { ExpenseIcon, MilkIcon, PlusIcon } from '../components/icons'
 
 const EMPTY_CARE = {
   type: 'vaccination',
@@ -363,7 +363,10 @@ function AnimalEditor({ animal, allAnimals }) {
 
       {/* Only for a new animal - when editing, the name is the page title
           above, so repeating it here would be noise. */}
-      <FormGroup icon={<CowIcon size={16} />} title={t('groupAnimal')}>
+      <FormGroup
+        icon={<span className="emoji-glyph emoji-glyph-sm">🐄</span>}
+        title={t('groupAnimal')}
+      >
         <Field label={t('animalType')}>
           <Segmented
             value={form.type}
