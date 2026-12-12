@@ -1,3 +1,20 @@
+/* Devanagari webfont, served from our own origin.
+   Self-hosted rather than linked from Google Fonts: the app is a PWA used on a
+   farm with patchy signal, so the Hindi face has to be cached by the service
+   worker and has to work with no network at all. This is the variable font, so
+   one 117 KB file covers weights 400-700. Without it every label falls back to
+   whatever Devanagari face the device happens to ship, which is what made the
+   Hindi render inconsistently between phones. */
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/noto-sans-devanagari.woff2') format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9,
+    U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+
 /* Mishra's Dairy Farm — design system
    Mobile first. Big tap targets: this is used one-handed, outdoors, often by
    people who are not comfortable with small controls.
@@ -82,7 +99,10 @@
 
   /* System sans for everything. Android ships Noto Sans Devanagari, so Hindi
      is crisp with no webfont download. */
-  font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Devanagari',
+  /* Devanagari face first, so Hindi renders identically on every device.
+     The system stack follows, so Latin text and the no-network case both stay
+     crisp. */
+  font-family: 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI',
     'Noto Sans', Roboto, Arial, sans-serif;
   color: var(--text);
   background: var(--cream);
@@ -407,99 +427,161 @@ a {
   font-weight: 600;
 }
 
-/* ---------- hero number ----------
-   The one figure the farm opens the app for. Deliberately the only place in
-   the UI that is white-on-green, so the eye lands on it before anything else. */
+/* ---------- profit card (today's overview) ----------
+   The one figure the farm opens the app for, and the only green-filled surface
+   on the page, so the eye lands here first. Palette: #078638 -> #00652E. */
 
-.hero {
+.profit-card {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  padding: 18px 18px 16px;
+  padding: 17px 18px 16px;
   color: #fff;
-  background: linear-gradient(145deg, #0a8a3c 0%, #026d23 52%, #015922 100%);
-  box-shadow: var(--shadow-green);
+  background: linear-gradient(150deg, #078638 0%, #067a33 46%, #00652e 100%);
+  box-shadow: 0 6px 18px rgba(0, 101, 46, 0.24);
 }
 
-/* Soft light bloom in the corner, so the flat gradient has some depth. */
-.hero::after {
+/* Soft light bloom, so the gradient has depth without a second colour. */
+.profit-card::after {
   content: '';
   position: absolute;
-  top: -58px;
+  top: -64px;
   right: -46px;
-  width: 170px;
-  height: 170px;
+  width: 180px;
+  height: 180px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 68%);
   pointer-events: none;
 }
 
-.hero.negative {
-  background: linear-gradient(145deg, #b8392f 0%, #a8332c 55%, #8c2b25 100%);
-  box-shadow: 0 4px 14px rgba(140, 43, 37, 0.24);
+.profit-card.is-loss {
+  background: linear-gradient(150deg, #b3352d 0%, #a8332c 55%, #8c2b25 100%);
+  box-shadow: 0 6px 18px rgba(140, 43, 37, 0.24);
 }
 
-.hero-head {
+.profit-top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  position: relative;
-  z-index: 1;
 }
 
-.hero-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.82);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.hero-value {
-  font-size: 2.15rem;
-  font-weight: 750;
-  letter-spacing: var(--tracking-tighter);
-  line-height: 1.1;
-  margin-top: 6px;
-  font-variant-numeric: tabular-nums;
-  position: relative;
-  z-index: 1;
-}
-
-.hero-value small {
+/* Card heading. Sans-serif with generous leading: the tight tracking used on
+   big numbers makes Devanagari matras collide with the line above. */
+.profit-label {
+  margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.78);
-  margin-left: 4px;
+  line-height: 1.65;
   letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.92);
+  min-width: 0;
 }
 
-/* A quiet strip along the bottom of the hero for supporting figures. */
-.hero-foot {
-  display: flex;
+/* Margin chip, shown only on a profit. */
+.profit-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* The headline amount: large, bold, white. Its own block so it can never be
+   run together with a label. */
+.profit-value {
   position: relative;
   z-index: 1;
+  margin: 2px 0 0;
+  font-size: 2.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
 }
 
-.hero-foot-item {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.8);
+/* Hairline rule under the amount. */
+.profit-divider {
+  position: relative;
+  z-index: 1;
+  height: 0;
+  margin: 12px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* Income and expense, side by side and evenly spaced. */
+.profit-meta {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 13px 0 0;
+}
+
+.profit-col {
+  min-width: 0;
+}
+
+.profit-col dt {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+  min-width: 0;
 }
 
-.hero-foot-item strong {
-  color: #fff;
+/* The icon must not shrink or overlap the label when space is tight. */
+.profit-col dt svg {
+  flex: 0 0 auto;
+}
+
+.profit-col dt span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profit-col dd {
+  margin: 3px 0 0;
+  font-size: 1.02rem;
   font-weight: 700;
+  line-height: 1.45;
+  color: #fff;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 359px) {
+  .profit-card {
+    padding: 15px 15px 14px;
+  }
+
+  .profit-value {
+    font-size: 1.95rem;
+  }
+
+  .profit-col dt {
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+
+  .profit-col dd {
+    font-size: 0.94rem;
+  }
 }
 
 /* ---------- stat grid ---------- */
@@ -1879,4 +1961,69 @@ a {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ---------- home backdrop (illustrated farm scene) ----------
+   Fixed, not scrolled: this is a page background, so the meadow should stay
+   framed while the dashboard scrolls over it. Positioned on the viewport and
+   inset to the app's width so it never shows beside the column on desktop. */
+
+.home-backdrop {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 620px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--cream);
+}
+
+.home-backdrop picture,
+.home-backdrop-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* cover keeps the composition centred on any aspect ratio. Anchored to the
+   bottom so the cow, barn and milk cans stay in frame - they are the reason
+   this artwork was chosen. */
+.home-backdrop-img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+/* Knock the artwork back so card text stays readable over it. Kept as a flat
+   wash rather than a gradient scrim: a hard fade across the lower half washed
+   out the cow and barn, which is the part worth seeing. */
+.home-backdrop-wash {
+  position: absolute;
+  inset: 0;
+  background: rgba(250, 249, 240, 0.34);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The artwork is a light illustration; keep the wash a little stronger so it
+     does not glare on a dark-display phone. */
+  .home-backdrop-wash {
+    background: rgba(250, 249, 240, 0.42);
+  }
+}
+
+/* Content sits above the backdrop. */
+.app-main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Section headings on Home sit over artwork rather than a card. The tight
+   line-height used for big numbers makes Devanagari matras collide with the
+   ascender above, so headings on this screen get extra leading and the
+   sans-serif face. */
+.screen > .section-title h2 {
+  line-height: 1.55;
 }

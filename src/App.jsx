@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import Login from './screens/Login'
 import Header from './components/Header'
 import BottomNav from './components/BottomNav'
+import HomeBackdrop from './components/HomeBackdrop'
 import { Spinner } from './components/UI'
 import { WifiOffIcon } from './components/icons'
 import { useOnline } from './hooks/useOnline'
@@ -23,9 +24,14 @@ import Users from './screens/Users'
 function Chrome({ children }) {
   const { t } = useApp()
   const online = useOnline()
+  const loc = useLocation()
+  // Only Home carries the illustrated backdrop; every other screen keeps the
+  // plain page colour so its forms and lists stay easy to read.
+  const onHome = loc.pathname === '/'
 
   return (
     <div className="app">
+      {onHome && <HomeBackdrop />}
       <Header />
       {!online && (
         <div className="offline-banner">

@@ -132,31 +132,46 @@ export default function Dashboard() {
       {/* The profit figure leads. It is the one number the farm opens the app
           for, and it used to sit in a plain row indistinguishable from
           "active animals" three cards down the page. */}
-      <div className={`hero${profit < 0 ? ' negative' : ''}`}>
-        <div className="hero-head">
-          <span className="hero-label">
-            <ChartIcon size={16} />
+      <section
+        className={`profit-card${profit < 0 ? ' is-loss' : ''}`}
+        aria-labelledby="profit-label"
+      >
+        <div className="profit-top">
+          <h3 className="profit-label" id="profit-label">
             {profit >= 0 ? t('allTimeProfit') : t('allTimeLoss')}
-          </span>
+          </h3>
           {margin !== null && (
-            <span className="badge owner" style={{ background: 'rgba(255,255,255,.16)', border: 0, color: '#fff' }}>
-              {t('marginLabel')} {margin}%
-            </span>
+            <span className="profit-chip">{t('marginLabel')} {margin}%</span>
           )}
         </div>
-        <div className="hero-value">₹{formatMoney(Math.abs(profit))}</div>
 
-        <div className="hero-foot">
-          <span className="hero-foot-item">
-            <IncomeIcon size={14} />
-            {t('totalIncome')} <strong>₹{formatMoney(totalIncome)}</strong>
-          </span>
-          <span className="hero-foot-item">
-            <ExpenseIcon size={14} />
-            {t('totalExpense')} <strong>₹{formatMoney(totalExpense)}</strong>
-          </span>
-        </div>
-      </div>
+        {/* The amount gets its own block. It used to be written inline beside
+            the label, which is what squeezed the two bottom figures onto one
+            cramped line. */}
+        <p className="profit-value">₹{formatMoney(Math.abs(profit))}</p>
+
+        <hr className="profit-divider" />
+
+        {/* Two equal columns, label above amount. minmax(0,1fr) lets a long
+            label wrap rather than forcing the row wider than the card on a
+            320px phone. */}
+        <dl className="profit-meta">
+          <div className="profit-col">
+            <dt>
+              <IncomeIcon size={15} />
+              <span>{t('totalIncome')}</span>
+            </dt>
+            <dd>₹{formatMoney(totalIncome)}</dd>
+          </div>
+          <div className="profit-col">
+            <dt>
+              <ExpenseIcon size={15} />
+              <span>{t('totalExpense')}</span>
+            </dt>
+            <dd>₹{formatMoney(totalExpense)}</dd>
+          </div>
+        </dl>
+      </section>
 
       {/* Today's milk and the care list, side by side. */}
       <div className="stat-grid" style={{ marginTop: 10 }}>
