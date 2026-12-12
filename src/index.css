@@ -1963,12 +1963,12 @@ a {
   border: 0;
 }
 
-/* ---------- home backdrop (illustrated farm scene) ----------
+/* ---------- page backdrop (illustrated farm scene) ----------
    Fixed, not scrolled: this is a page background, so the meadow should stay
    framed while the dashboard scrolls over it. Positioned on the viewport and
    inset to the app's width so it never shows beside the column on desktop. */
 
-.home-backdrop {
+.page-backdrop {
   position: fixed;
   top: 0;
   bottom: 0;
@@ -1982,8 +1982,8 @@ a {
   background: var(--cream);
 }
 
-.home-backdrop picture,
-.home-backdrop-img {
+.page-backdrop picture,
+.page-backdrop-img {
   display: block;
   width: 100%;
   height: 100%;
@@ -1992,25 +1992,29 @@ a {
 /* cover keeps the composition centred on any aspect ratio. Anchored to the
    bottom so the cow, barn and milk cans stay in frame - they are the reason
    this artwork was chosen. */
-.home-backdrop-img {
+.page-backdrop-img {
   object-fit: cover;
   object-position: center bottom;
 }
 
-/* Knock the artwork back so card text stays readable over it. Kept as a flat
-   wash rather than a gradient scrim: a hard fade across the lower half washed
-   out the cow and barn, which is the part worth seeing. */
-.home-backdrop-wash {
+/* Knock the artwork back so card text stays readable over it. A flat wash
+   rather than a hard gradient scrim, which washed out the cow and barn.
+   The strength is set for the worst case, not the average: the cow's black
+   patches and the tree sit directly behind page text once a screen scrolls
+   to the bottom, and at 0.34 they took plain text below a 4.5:1 contrast
+   ratio. At 0.62 the meadow still reads clearly as a scene, but everything
+   behind content stays light enough for dark text on top. */
+.page-backdrop-wash {
   position: absolute;
   inset: 0;
-  background: rgba(250, 249, 240, 0.34);
+  background: rgba(250, 249, 240, 0.62);
 }
 
 @media (prefers-color-scheme: dark) {
   /* The artwork is a light illustration; keep the wash a little stronger so it
      does not glare on a dark-display phone. */
-  .home-backdrop-wash {
-    background: rgba(250, 249, 240, 0.42);
+  .page-backdrop-wash {
+    background: rgba(250, 249, 240, 0.7);
   }
 }
 

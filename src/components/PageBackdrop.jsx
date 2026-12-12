@@ -1,9 +1,9 @@
 /**
- * The illustrated farm backdrop for the Home screen.
+ * The illustrated farm backdrop, shared by every screen except Reports.
  *
  * Fixed rather than scrolled: it is a page background, so the meadow should
- * stay framed while the dashboard scrolls over it instead of scrolling away and
- * leaving a blank page for the rest of the screen.
+ * stay framed while the screen scrolls over it instead of scrolling away and
+ * leaving a blank page for the rest.
  *
  * Three layers, cheapest first:
  *   1. a flat wash in the page colour, so there is never a white flash
@@ -12,12 +12,15 @@
  *      lower half (cow, barn, grass, milk cans), and cards scroll across that
  *      area, so it is knocked back rather than distorted by a hard scrim.
  *
+ * Reports is excluded by the shell, not here: it is dense tables and figures
+ * and reads better on the plain page colour.
+ *
  * Decorative, so hidden from assistive tech. The wash is a plain div rather
  * than an inline <svg>, whose gradient ids would collide with the chart's.
  */
-export default function HomeBackdrop() {
+export default function PageBackdrop() {
   return (
-    <div className="home-backdrop" aria-hidden="true">
+    <div className="page-backdrop" aria-hidden="true">
       <picture>
         <source
           type="image/webp"
@@ -25,7 +28,7 @@ export default function HomeBackdrop() {
           sizes="100vw"
         />
         <img
-          className="home-backdrop-img"
+          className="page-backdrop-img"
           src="/homepage-bg.jpg"
           srcSet="/homepage-bg-sm.jpg 540w, /homepage-bg.jpg 1080w"
           sizes="100vw"
@@ -33,7 +36,7 @@ export default function HomeBackdrop() {
           decoding="async"
         />
       </picture>
-      <div className="home-backdrop-wash" />
+      <div className="page-backdrop-wash" />
     </div>
   )
 }
