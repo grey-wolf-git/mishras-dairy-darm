@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { ChartIcon, SettingsIcon } from './icons'
 
 /**
  * Navbar: deep forest green (#00652F), logo blended straight into the bar.
@@ -34,7 +35,9 @@ export default function Header() {
           aria-label={t('reports')}
           title={t('reports')}
         >
-          <span className="nav-icon" aria-hidden="true">📊</span>
+          <span className="nav-icon" aria-hidden="true">
+            <ChartIcon size={19} />
+          </span>
         </Link>
         <Link
           to="/settings"
@@ -43,7 +46,9 @@ export default function Header() {
           aria-label={t('settings')}
           title={t('settings')}
         >
-          <span className="nav-icon" aria-hidden="true">⚙</span>
+          <span className="nav-icon" aria-hidden="true">
+            <SettingsIcon size={19} />
+          </span>
         </Link>
       </nav>
     </header>

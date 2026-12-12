@@ -1,5 +1,14 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext'
+import {
+  CalendarIcon,
+  CheckIcon,
+  CloseIcon,
+  HourglassIcon,
+  MilkIcon,
+  PlusIcon,
+  SproutIcon,
+} from './icons'
 
 export function Segmented({ value, options, onChange, label }) {
   return (
@@ -25,8 +34,22 @@ export function YesNo({ value, onChange, label }) {
     <Segmented
       value={value ? 'yes' : 'no'}
       options={[
-        { value: 'yes', label: `✓ ${t('yes')}` },
-        { value: 'no', label: `✗ ${t('no')}` },
+        {
+          value: 'yes',
+          label: (
+            <>
+              <CheckIcon size={15} /> {t('yes')}
+            </>
+          ),
+        },
+        {
+          value: 'no',
+          label: (
+            <>
+              <CloseIcon size={15} /> {t('no')}
+            </>
+          ),
+        },
       ]}
       onChange={(v) => onChange(v === 'yes')}
       label={label}
@@ -46,18 +69,26 @@ export function useToast() {
 
   const node = msg ? (
     <div className="toast" role="status" aria-live="polite">
-      {msg}
+      <CheckIcon size={16} />
+      <span>{msg}</span>
     </div>
   ) : null
 
   return { show, toastNode: node }
 }
 
-export function Empty({ emoji = '🌾', text }) {
+/**
+ * Empty state.
+ *
+ * Takes an `icon` component from ./icons rather than an emoji glyph: the emoji
+ * used to change shape and colour between phones, so the same screen looked
+ * like a different app on Android 11 and Android 14.
+ */
+export function Empty({ icon: Icon = SproutIcon, text }) {
   return (
     <div className="empty">
       <span className="emoji" aria-hidden="true">
-        {emoji}
+        <Icon size={26} />
       </span>
       <p>{text}</p>
     </div>
@@ -154,8 +185,12 @@ export function MoreDetails({ title, hint, defaultOpen = false, children }) {
       >
         <span className="more-title">{title}</span>
         {hint && !open && <span className="more-hint">{hint}</span>}
-        <span className="more-chevron" aria-hidden="true">
-          {open ? '−' : '+'}
+        <span
+          className="more-chevron"
+          aria-hidden="true"
+          style={{ transform: open ? 'rotate(45deg)' : 'none' }}
+        >
+          <PlusIcon size={15} />
         </span>
       </button>
       {open && <div className="more-body">{children}</div>}
@@ -190,7 +225,8 @@ export function MilkBadge({ lactating }) {
   const { t } = useApp()
   return (
     <span className={`badge ${lactating ? 'lactating' : 'dry'}`}>
-      {lactating ? `🥛 ${t('lactating')}` : t('notLactating')}
+      {lactating && <MilkIcon size={12} />}
+      {lactating ? t('lactating') : t('notLactating')}
     </span>
   )
 }
@@ -210,8 +246,8 @@ export function StateFlagBadges({ flags }) {
   const { t } = useApp()
   if (!flags?.length) return null
   const map = {
-    calving_soon: { labelKey: 'closeToCalving', icon: '📅' },
-    dry_off_due: { labelKey: 'dueForDryOff', icon: '⏳' },
+    calving_soon: { labelKey: 'closeToCalving', Icon: CalendarIcon },
+    dry_off_due: { labelKey: 'dueForDryOff', Icon: HourglassIcon },
   }
   return (
     <>
@@ -220,10 +256,121 @@ export function StateFlagBadges({ flags }) {
         if (!m) return null
         return (
           <span key={f} className="badge flag">
-            {m.icon} {t(m.labelKey)}
+            <m.Icon size={12} />
+            {t(m.labelKey)}
           </span>
         )
       })}
     </>
+  )
+}
+
+/**
+ * A 7-day milk sparkline, drawn as inline SVG.
+ *
+ * Deliberately not a charting library: the app ships to phones on patchy
+ * signal, and a dependency for seven points is not worth the bytes. It is also
+ * not interactive — the exact numbers live in the rows below it, so this only
+ * has to answer "is milk going up or down this week?" at a glance.
+ *
+ * The numbers are repeated in a screen-reader-only sentence, because the shape
+ * of a line means nothing to someone who cannot see it.
+ */
+export function MilkChart({ days, labelSeparator = ', ', emptyText }) {
+  if (!days?.length) return null
+
+  const values = days.map((d) => Number(d.litres) || 0)
+  const peak = Math.max(...values)
+  if (peak <= 0) {
+    return <p className="muted">{emptyText}</p>
+  }
+
+  // Geometry. 300×90 keeps the aspect ratio stable at any card width, since
+  // the svg is stretched by CSS to 100% and `overflow: visible` lets the dots
+  // sit on the edge without being clipped.
+  const W = 300
+  const H = 90
+  const padX = 10
+  const padTop = 12
+  const padBottom = 20
+  const usableW = W - padX * 2
+  const usableH = H - padTop - padBottom
+  const step = days.length > 1 ? usableW / (days.length - 1) : 0
+
+  const points = values.map((v, i) => {
+    const x = padX + step * i
+    const y = padTop + usableH - (v / peak) * usableH
+    return { x, y, v, day: days[i] }
+  })
+
+  // Smooth the line with a Catmull-Rom-ish curve so it does not look jagged.
+  const linePath = points
+    .map((p, i) => {
+      if (i === 0) return `M ${p.x} ${p.y}`
+      const prev = points[i - 1]
+      const cx = (prev.x + p.x) / 2
+      return `C ${cx} ${prev.y}, ${cx} ${p.y}, ${p.x} ${p.y}`
+    })
+    .join(' ')
+
+  // Area under the line, faded out towards the baseline.
+  const areaPath = `${linePath} L ${points[points.length - 1].x} ${padTop + usableH} L ${points[0].x} ${padTop + usableH} Z`
+
+  return (
+    <div className="chart">
+      <svg viewBox={`0 0 ${W} ${H}`} role="presentation" aria-hidden="true">
+        <defs>
+          <linearGradient id="milk-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--green-600)" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="var(--green-600)" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+
+        {/* baseline */}
+        <line
+          x1={padX}
+          y1={padTop + usableH}
+          x2={W - padX}
+          y2={padTop + usableH}
+          stroke="var(--border)"
+          strokeWidth="1"
+        />
+
+        <path d={areaPath} fill="url(#milk-area)" />
+        <path
+          d={linePath}
+          fill="none"
+          stroke="var(--green-600)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {points.map((p) => (
+          <g key={p.day.date}>
+            <circle cx={p.x} cy={p.y} r="3.4" fill="var(--surface)" stroke="var(--green-600)" strokeWidth="2.2" />
+          </g>
+        ))}
+
+        {/* Day initials under each point. */}
+        {points.map((p) => (
+          <text
+            key={`t-${p.day.date}`}
+            x={p.x}
+            y={H - 3}
+            textAnchor="middle"
+            fontSize="9.5"
+            fontWeight="600"
+            fill="var(--text-faint)"
+          >
+            {p.day.weekday}
+          </text>
+        ))}
+      </svg>
+
+      <p className="sr-only">
+        {days.map((d) => `${d.weekday} ${d.litres}`).join(labelSeparator)}
+      </p>
+    </div>
   )
 }

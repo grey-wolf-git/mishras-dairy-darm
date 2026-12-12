@@ -5,6 +5,14 @@ import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkInRange } from '../hooks/useCollection'
 import { formatDate, formatMoney } from '../db'
 import { Empty, Spinner } from '../components/UI'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MilkIcon,
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+} from '../components/icons'
 import DateRange from '../components/DateRange'
 
 /**
@@ -76,7 +84,7 @@ export default function MilkRecords() {
       <div className="section-title">
         <h2>{t('milkRecords')}</h2>
         <Link to="/milk" className="btn add">
-          <span aria-hidden="true">+</span> {t('quickAddMilk')}
+          <PlusIcon size={15} /> {t('quickAddMilk')}
         </Link>
       </div>
 
@@ -99,18 +107,27 @@ export default function MilkRecords() {
 
         <div className="field">
           <label>{t('search')}</label>
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('searchMilkPlaceholder')}
-          />
+          <div className="input-search">
+            <span className="input-search-icon" aria-hidden="true">
+              <SearchIcon size={16} />
+            </span>
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('searchMilkPlaceholder')}
+              aria-label={t('search')}
+            />
+          </div>
         </div>
       </div>
 
       {/* totals for what is currently shown */}
       <div className="total-strip">
-        <span>🥛 {t('totalMilk')}: <strong className="num">{totalLitres} {t('litresShort')}</strong></span>
+        <span>
+          <MilkIcon size={15} /> {t('totalMilk')}:{' '}
+          <strong className="num">{totalLitres} {t('litresShort')}</strong>
+        </span>
         <span>{t('amount')}: <strong className="num">₹{formatMoney(totalAmount)}</strong></span>
       </div>
 
@@ -123,7 +140,7 @@ export default function MilkRecords() {
             onClick={() => setPage((v) => Math.max(0, v - 1))}
             aria-label={t('previous')}
           >
-            ‹
+            <ChevronLeftIcon size={17} />
           </button>
           <div className="pager-dots">
             {Array.from({ length: pageCount }, (_, i) => (
@@ -146,7 +163,7 @@ export default function MilkRecords() {
             onClick={() => setPage((v) => Math.min(pageCount - 1, v + 1))}
             aria-label={t('next')}
           >
-            ›
+            <ChevronRightIcon size={17} />
           </button>
         </div>
       )}
@@ -154,7 +171,7 @@ export default function MilkRecords() {
       {loading ? (
         <Spinner />
       ) : shown.length === 0 ? (
-        <Empty emoji="🥛" text={q || animalFilter !== 'all' ? t('noMatch') : t('noData')} />
+        <Empty icon={MilkIcon} text={q || animalFilter !== 'all' ? t('noMatch') : t('noData')} />
       ) : (
         <div className="list-card">
           {pageRows.map((m) => (
@@ -174,7 +191,7 @@ export default function MilkRecords() {
               <span className="row-amount">{m.litres} {t('litresShort')}</span>
               {isOwner ? (
                 <Link to={`/milk/${m.id}`} className="row-icon" aria-label={t('editMilk')} title={t('editMilk')}>
-                  ✎
+                  <PencilIcon size={17} />
                 </Link>
               ) : null}
             </div>

@@ -5,6 +5,7 @@ import { useCollection } from '../hooks/useCollection'
 import { Field, Spinner, TrashIcon, useToast } from '../components/UI'
 import { EMPTY, createPerson, deletePerson, isValidLogin } from '../lib/people'
 import { BRAND_NAME } from '../components/Logo'
+import { PlusIcon, StarIcon } from '../components/icons'
 
 /**
  * Owner-only "People" screen: create logins, change roles, remove people.
@@ -114,7 +115,7 @@ export default function Users() {
       <div className="section-title">
         <h2>{t('users')}</h2>
         <button type="button" className="btn add" onClick={() => setOpen((v) => !v)}>
-          {open ? t('cancel') : <><span aria-hidden="true">+</span> {t('addPerson')}</>}
+          {open ? t('cancel') : <><PlusIcon size={15} /> {t('addPerson')}</>}
         </button>
       </div>
 
@@ -163,7 +164,9 @@ export default function Users() {
                 <div className="row-main">
                   <div className="row-title">
                     <span className="row-label">{p.displayName || p.email}</span>
-                    <span className="badge owner">⭐ {t('roleSuperOwner')}</span>
+                    <span className="badge owner">
+                      <StarIcon size={11} /> {t('roleSuperOwner')}
+                    </span>
                     {isMe && <span className="badge type">{t('you')}</span>}
                   </div>
                   <div className="row-sub">

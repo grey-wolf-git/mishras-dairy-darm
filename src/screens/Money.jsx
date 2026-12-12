@@ -5,6 +5,14 @@ import { useExpensesInRange, useIncomeInRange, useMilkInRange, useCollection } f
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
 import { todayISO, formatDate, formatMoney, repo } from '../db'
 import { Empty, Spinner, TrashIcon, useToast } from '../components/UI'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ExpenseIcon,
+  IncomeIcon,
+  PencilIcon,
+  PlusIcon,
+} from '../components/icons'
 import DateRange from '../components/DateRange'
 
 const sum = (rows) => rows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
@@ -113,21 +121,25 @@ export default function Money() {
 
       <div className="stat-grid">
         <div className="stat amber">
-          <div className="stat-label">↓ {t('expense')}</div>
+          <div className="stat-label">
+            <ExpenseIcon size={15} /> {t('expense')}
+          </div>
           <div className="stat-value">₹{formatMoney(totalExpense)}</div>
         </div>
         <div className="stat blue">
-          <div className="stat-label">↑ {t('income')}</div>
+          <div className="stat-label">
+            <IncomeIcon size={15} /> {t('income')}
+          </div>
           <div className="stat-value">₹{formatMoney(totalIncome)}</div>
         </div>
       </div>
 
       <div className="btn-pair">
         <Link to="/money/expense/new" className="btn add">
-          <span aria-hidden="true">+</span> {t('addExpense')}
+          <PlusIcon size={15} /> {t('addExpense')}
         </Link>
         <Link to="/money/income/new" className="btn add">
-          <span aria-hidden="true">+</span> {t('addIncome')}
+          <PlusIcon size={15} /> {t('addIncome')}
         </Link>
       </div>
 
@@ -150,7 +162,7 @@ export default function Money() {
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             aria-label={t('previous')}
           >
-            ‹
+            <ChevronLeftIcon size={17} />
           </button>
 
           <div className="pager-dots">
@@ -175,7 +187,7 @@ export default function Money() {
             onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
             aria-label={t('next')}
           >
-            ›
+            <ChevronRightIcon size={17} />
           </button>
         </div>
       )}
@@ -184,7 +196,7 @@ export default function Money() {
         <Spinner />
       ) : allRows.length === 0 ? (
         <Empty
-          emoji={tab === 'expense' ? '💸' : '💰'}
+          icon={tab === 'expense' ? ExpenseIcon : IncomeIcon}
           text={tab === 'expense' ? t('noExpensesYet') : t('noIncomeYet')}
         />
       ) : (
@@ -233,11 +245,11 @@ export default function Money() {
                   title={t('editAnimal')}
                   aria-label={t('editAnimal')}
                 >
-                  ✎
+                  <PencilIcon size={17} />
                 </Link>
               ) : r.__milk ? (
                 <Link to="/milk/records" className="row-icon" title={t('editMilk')} aria-label={t('editMilk')}>
-                  ✎
+                  <PencilIcon size={17} />
                 </Link>
               ) : (
                 <button

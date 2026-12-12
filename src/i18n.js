@@ -80,6 +80,34 @@ export const strings = {
   quickAddIncome: { hi: 'आमदनी दर्ज करें', en: 'Add income' },
   litresShort: { hi: 'ली', en: 'L' },
 
+  // ---- dashboard: 7-day milk trend ----
+  last7Days: { hi: 'पिछले 7 दिन', en: 'Last 7 days' },
+  noMilkThisWeek: {
+    hi: 'इस हफ़्ते कोई दूध दर्ज नहीं हुआ।',
+    en: 'No milk recorded this week.',
+  },
+  trendUp: { hi: 'पिछले हफ़्ते से ज़्यादा', en: 'Up on last week' },
+  trendDown: { hi: 'पिछले हफ़्ते से कम', en: 'Down on last week' },
+  trendFlat: { hi: 'पिछले हफ़्ते जितना', en: 'Same as last week' },
+  trendFirstWeek: { hi: 'पहला हफ़्ता', en: 'First week' },
+  weekTotal: { hi: 'इस हफ़्ते', en: 'This week' },
+  dayShort: { hi: 'दिन', en: 'day' },
+  // Short weekday letters for the chart axis. Devanagari initials are used
+  // rather than transliterations, so they match the language of the screen.
+  wdSun: { hi: 'रवि', en: 'Sun' },
+  wdMon: { hi: 'सोम', en: 'Mon' },
+  wdTue: { hi: 'मंगल', en: 'Tue' },
+  wdWed: { hi: 'बुध', en: 'Wed' },
+  wdThu: { hi: 'गुरु', en: 'Thu' },
+  wdFri: { hi: 'शुक्र', en: 'Fri' },
+  wdSat: { hi: 'शनि', en: 'Sat' },
+  // ---- dashboard: hero + supporting labels ----
+  allTimeProfit: { hi: 'अब तक का मुनाफ़ा', en: 'Profit so far' },
+  allTimeLoss: { hi: 'अब तक का घाटा', en: 'Loss so far' },
+  marginLabel: { hi: 'मुनाफ़े का हिस्सा', en: 'Margin' },
+  perDay: { hi: 'रोज़', en: 'per day' },
+  quickActions: { hi: 'क्या दर्ज करना है?', en: 'What do you want to add?' },
+
   // ---- animals ----
   animals: { hi: 'पशु', en: 'Animals' },
   addAnimal: { hi: 'नया पशु', en: 'New animal' },

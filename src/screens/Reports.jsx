@@ -9,6 +9,14 @@ import {
 import { EXPENSE_CATEGORIES, INACTIVE_STATUSES } from '../constants'
 import { formatMoney } from '../db'
 import { Empty } from '../components/UI'
+import {
+  ChartIcon,
+  ExpenseIcon,
+  MilkIcon,
+  MoonIcon,
+  ScaleIcon,
+  SunIcon,
+} from '../components/icons'
 import DateRange from '../components/DateRange'
 
 const sum = (rows, f = 'amount') => rows.reduce((a, r) => a + (Number(r[f]) || 0), 0)
@@ -191,13 +199,17 @@ export default function Reports() {
         <>
           <div className="stat-grid">
             <div className="stat green">
-              <div className="stat-label">🥛 {t('milkPeriod')}</div>
+              <div className="stat-label">
+                <MilkIcon size={15} /> {t('milkPeriod')}
+              </div>
               <div className="stat-value">
                 {totalLitres} <small>{t('litresShort')}</small>
               </div>
             </div>
             <div className="stat">
-              <div className="stat-label">⚖️ {t('avgRate')}</div>
+              <div className="stat-label">
+                <ScaleIcon size={15} /> {t('avgRate')}
+              </div>
               <div className="stat-value">
                 ₹{avgRate} <small>/{t('litresShort')}</small>
               </div>
@@ -260,7 +272,7 @@ export default function Reports() {
           )}
 
           {perAnimal.length === 0 ? (
-            <Empty emoji="📊" text={t('noReportsYet')} />
+            <Empty icon={ChartIcon} text={t('noReportsYet')} />
           ) : (
             <div className="list-card">
               {perAnimal.map((a) => (
@@ -307,13 +319,17 @@ export default function Reports() {
         <>
           <div className="stat-grid">
             <div className="stat green">
-              <div className="stat-label">🌅 {t('morning')}</div>
+              <div className="stat-label">
+                <SunIcon size={15} /> {t('morning')}
+              </div>
               <div className="stat-value">
                 {morningLitres} <small>{t('litresShort')}</small>
               </div>
             </div>
             <div className="stat green">
-              <div className="stat-label">🌙 {t('evening')}</div>
+              <div className="stat-label">
+                <MoonIcon size={15} /> {t('evening')}
+              </div>
               <div className="stat-value">
                 {eveningLitres} <small>{t('litresShort')}</small>
               </div>
@@ -367,7 +383,7 @@ export default function Reports() {
       {tab === 'expenses' && (
         <>
           {byCategory.length === 0 ? (
-            <Empty emoji="💸" text={t('noExpensesYet')} />
+            <Empty icon={ExpenseIcon} text={t('noExpensesYet')} />
           ) : (
             <div className="card">
               {byCategory.map((c) => (

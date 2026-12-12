@@ -23,6 +23,7 @@ import {
   StatusBadge,
   YesNo,
 } from '../components/UI'
+import { CowIcon, ExpenseIcon, MilkIcon, PlusIcon } from '../components/icons'
 
 const EMPTY_CARE = {
   type: 'vaccination',
@@ -250,7 +251,7 @@ function AnimalEditor({ animal, allAnimals }) {
         <div className="section-title">
           <h2>{form.name || `#${form.tagNo}`}</h2>
           <button type="button" className="btn add" onClick={() => setCareOpen((v) => !v)}>
-            <span aria-hidden="true">+</span> {t('addCare')}
+            <PlusIcon size={15} /> {t('addCare')}
           </button>
         </div>
       )}
@@ -286,12 +287,16 @@ function AnimalEditor({ animal, allAnimals }) {
 
           <div className="stat-grid" style={{ marginTop: 12 }}>
             <div className="stat green">
-              <div className="stat-label">🥛 {t('lifetimeMilk')}</div>
+              <div className="stat-label">
+                <MilkIcon size={15} /> {t('lifetimeMilk')}
+              </div>
               <div className="stat-value">
                 {totalMilk.toFixed(1)} <small>{t('litresShort')}</small>
               </div>
             </div>            <div className="stat amber">
-              <div className="stat-label">💸 {t('costOfKeeping')}</div>
+              <div className="stat-label">
+                <ExpenseIcon size={15} /> {t('costOfKeeping')}
+              </div>
               <div className="stat-value">₹{formatMoney(ownExpense)}</div>
             </div>
           </div>
@@ -358,7 +363,7 @@ function AnimalEditor({ animal, allAnimals }) {
 
       {/* Only for a new animal - when editing, the name is the page title
           above, so repeating it here would be noise. */}
-      <FormGroup icon="🐄" title={t('groupAnimal')}>
+      <FormGroup icon={<CowIcon size={16} />} title={t('groupAnimal')}>
         <Field label={t('animalType')}>
           <Segmented
             value={form.type}
@@ -473,7 +478,7 @@ function AnimalEditor({ animal, allAnimals }) {
 
       {/* Milking state is the one thing checked daily, so it stays open.
           Calving dates are only needed occasionally - shown once pregnant. */}
-      <FormGroup icon="🥛" title={t('groupMilk')}>
+      <FormGroup icon={<MilkIcon size={16} />} title={t('groupMilk')}>
         <div className="field-row">
           <Field label={t('lactating')}>
             <YesNo

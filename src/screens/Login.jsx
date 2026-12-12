@@ -8,6 +8,7 @@ import { useApp } from '../context/AppContext'
 import { LANGUAGES } from '../i18n'
 import { Field } from '../components/UI'
 import { BRAND_NAME } from '../components/Logo'
+import { LockIcon } from '../components/icons'
 
 export default function Login() {
   const { t, lang, setLang } = useApp()
@@ -107,9 +108,13 @@ export default function Login() {
 
         {isDemo && (
           <div className="demo-note">
-            <strong>{t('demoMode')}</strong>
-            <br />
-            {t('demoModeHint')}
+            <span className="nav-icon" aria-hidden="true">
+              <LockIcon size={15} />
+            </span>
+            <span>
+              <strong>{t('demoMode')}</strong>
+              {t('demoModeHint')}
+            </span>
           </div>
         )}
       </div>

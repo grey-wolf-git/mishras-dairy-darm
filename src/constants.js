@@ -23,11 +23,6 @@ export function typeLabelKey(animal) {
   return 'cow'
 }
 
-/** Emoji for a list row. */
-export function typeEmoji(animal) {
-  return animal?.type === 'buffalo' || animal?.calfKind === 'buffalo' ? '🐃' : '🐄'
-}
-
 // Health / lifecycle state. Kept separate from the breeding flags below:
 // "status" answers "how is this animal doing right now", while `lactating`
 // and `pregnant` are its own attributes that can be true in several statuses.

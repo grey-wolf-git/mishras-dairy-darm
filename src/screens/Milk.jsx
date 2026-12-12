@@ -6,6 +6,7 @@ import { SESSIONS } from '../constants'
 import { milkingAnimals } from '../lib/animalState'
 import { repo, todayISO, formatDate } from '../db'
 import { Field, Segmented, useToast } from '../components/UI'
+import { ClipboardIcon } from '../components/icons'
 
 export default function Milk() {
   const { t, lang } = useApp()
@@ -163,7 +164,7 @@ export default function Milk() {
 
       {/* One way out: everything already recorded, with a date filter. */}
       <Link to="/milk/records" className="btn add-wide" style={{ textDecoration: 'none' }}>
-        📋 {t('oldRecords')}
+        <ClipboardIcon size={16} /> {t('oldRecords')}
       </Link>
     </div>
   )

@@ -2,9 +2,17 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
+import { ANIMAL_TYPES, INACTIVE_STATUSES, typeLabelKey } from '../constants'
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
 import { todayISO } from '../db'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CowIcon,
+  MotherIcon,
+  PlusIcon,
+  SearchIcon,
+} from '../components/icons'
 import {
   Empty,
   MilkBadge,
@@ -13,6 +21,38 @@ import {
   StateFlagBadges,
   StatusBadge,
 } from '../components/UI'
+
+/** Buffalo get their own silhouette so the list is scannable without reading. */
+function BuffaloIcon(props) {
+  return (
+    <svg
+      width={props.size ?? 20}
+      height={props.size ?? 20}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {/* broad swept horns are what distinguishes a buffalo at this size */}
+      <path d="M6.5 7.2C4.6 7.4 2.7 6.4 2 4.4c2 .1 3.9 1 5.2 2.4" />
+      <path d="M17.5 7.2c1.9.2 3.8-.8 4.5-2.8-2 .1-3.9 1-5.2 2.4" />
+      <path d="M12 5.8c3.6 0 6.1 2.4 6.1 6 0 4.4-2.7 7.8-6.1 7.8S5.9 16.2 5.9 11.8c0-3.6 2.5-6 6.1-6Z" />
+      <path d="M8.9 15c.8.6 1.9 1 3.1 1s2.3-.4 3.1-1" />
+      <circle cx="9.6" cy="11.2" r=".9" fill="currentColor" stroke="none" />
+      <circle cx="14.4" cy="11.2" r=".9" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+/** Pick the right silhouette for the animal's type. */
+function animalIcon(a) {
+  return a?.type === 'buffalo' || a?.calfKind === 'buffalo' ? BuffaloIcon : CowIcon
+}
 
 export default function Animals() {
   const { t } = useApp()
@@ -82,7 +122,7 @@ export default function Animals() {
           </span>
         </h2>
         <Link to="/animals/new" className="btn add">
-          <span aria-hidden="true">+</span> {t('addAnimal')}
+          <PlusIcon size={15} /> {t('addAnimal')}
         </Link>
       </div>
 
@@ -100,12 +140,18 @@ export default function Animals() {
 
         <div className="field">
           <label>{t('search')}</label>
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => changeSearch(e.target.value)}
-            placeholder={t('searchAnimalPlaceholder')}
-          />
+          <div className="input-search">
+            <span className="input-search-icon" aria-hidden="true">
+              <SearchIcon size={16} />
+            </span>
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => changeSearch(e.target.value)}
+              placeholder={t('searchAnimalPlaceholder')}
+              aria-label={t('search')}
+            />
+          </div>
         </div>
       </div>
 
@@ -118,7 +164,7 @@ export default function Animals() {
             onClick={() => setPage((v) => Math.max(0, v - 1))}
             aria-label={t('previous')}
           >
-            ‹
+            <ChevronLeftIcon size={17} />
           </button>
           <div className="pager-dots">
             {Array.from({ length: pageCount }, (_, i) => (
@@ -141,7 +187,7 @@ export default function Animals() {
             onClick={() => setPage((v) => Math.min(pageCount - 1, v + 1))}
             aria-label={t('next')}
           >
-            ›
+            <ChevronRightIcon size={17} />
           </button>
         </div>
       )}
@@ -150,10 +196,10 @@ export default function Animals() {
         <Spinner />
       ) : shown.length === 0 ? (
         <>
-          <Empty emoji="🐄" text={q ? t('noMatch') : t('noData')} />
+          <Empty icon={CowIcon} text={q ? t('noMatch') : t('noData')} />
           {!q && (
             <Link to="/animals/new" className="btn add-wide" style={{ textDecoration: 'none' }}>
-              <span aria-hidden="true">+</span> {t('addAnimal')}
+              <PlusIcon size={16} /> {t('addAnimal')}
             </Link>
           )}
         </>
@@ -168,8 +214,8 @@ export default function Animals() {
               a.tagNo ? `#${a.tagNo}` : '',
               a.breed || '',
               age ? t('ageYearsMonths', { y: age.years, m: age.months }) : '',
-              mother ? `👩 ${mother.name || `#${mother.tagNo}`}` : '',
             ].filter(Boolean)
+            const Icon = animalIcon(a)
 
             return (
               <Link
@@ -178,21 +224,9 @@ export default function Animals() {
                 className="row"
                 style={{ color: 'inherit', textDecoration: 'none' }}
               >
-                <div
-                  aria-hidden="true"
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: 10,
-                    background: 'var(--green-50)',
-                    display: 'grid',
-                    placeItems: 'center',
-                    fontSize: '1.15rem',
-                    flexShrink: 0,
-                  }}
-                >
-                  {typeEmoji(a)}
-                </div>
+                <span className="row-avatar" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
                 <div className="row-main">
                   <div className="row-title">
                     <span className="row-label">{a.name || `#${a.tagNo || '—'}`}</span>
@@ -201,11 +235,23 @@ export default function Animals() {
                     <PregnancyBadge pregnant={state.pregnant} />
                     <StateFlagBadges flags={state.flags} />
                   </div>
-                  <div className="row-sub">{subtitleParts.join(' · ')}</div>
+                  <div className="row-sub">
+                    {subtitleParts.join(' · ')}
+                    {mother && (
+                      <>
+                        {' · '}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                          <MotherIcon size={12} />
+                          {mother.name || `#${mother.tagNo}`}
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <span aria-hidden="true" style={{ color: 'var(--text-faint)' }}>
-                  ›
-                </span>
+                <ChevronRightIcon
+                  size={16}
+                  style={{ color: 'var(--text-faint)', flex: '0 0 auto' }}
+                />
               </Link>
             )
           })}

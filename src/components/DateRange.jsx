@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { todayISO } from '../db'
+import { CalendarIcon, CloseIcon } from './icons'
 
 /**
  * A single date-range control, in the manner of Metabase's date filter.
@@ -139,11 +140,11 @@ export default function DateRange({ value, onChange }) {
         onClick={() => setOpen((v) => !v)}
       >
         <span className="daterange-icon" aria-hidden="true">
-          📅
+          <CalendarIcon size={17} />
         </span>
         <span className="daterange-label">{label}</span>
         <span className="daterange-chevron" aria-hidden="true">
-          {open ? '−' : '+'}
+          {open ? <CloseIcon size={14} /> : <CalendarIcon size={14} />}
         </span>
       </button>
 

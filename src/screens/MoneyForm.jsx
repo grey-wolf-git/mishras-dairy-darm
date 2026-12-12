@@ -5,6 +5,7 @@ import { useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INACTIVE_STATUSES, INCOME_SOURCES } from '../constants'
 import { repo, todayISO } from '../db'
 import { Field, FormGroup, Segmented } from '../components/UI'
+import { ExpenseIcon, IncomeIcon } from '../components/icons'
 
 export default function MoneyForm({ kind }) {
   const { t } = useApp()
@@ -68,7 +69,10 @@ export default function MoneyForm({ kind }) {
         <h2>{isExpense ? t('addExpense') : t('addIncome')}</h2>
       </div>
 
-      <FormGroup icon={isExpense ? '💸' : '💰'} title={isExpense ? t('addExpense') : t('addIncome')}>
+      <FormGroup
+        icon={isExpense ? <ExpenseIcon size={16} /> : <IncomeIcon size={16} />}
+        title={isExpense ? t('addExpense') : t('addIncome')}
+      >
         <Field label={t('amountRs')}>
           <input
             type="number"

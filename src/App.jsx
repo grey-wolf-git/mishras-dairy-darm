@@ -5,6 +5,7 @@ import Login from './screens/Login'
 import Header from './components/Header'
 import BottomNav from './components/BottomNav'
 import { Spinner } from './components/UI'
+import { WifiOffIcon } from './components/icons'
 import { useOnline } from './hooks/useOnline'
 
 import Dashboard from './screens/Dashboard'
@@ -28,7 +29,9 @@ function Chrome({ children }) {
       <Header />
       {!online && (
         <div className="offline-banner">
-          <span aria-hidden="true">📴</span>
+          <span className="nav-icon" aria-hidden="true">
+            <WifiOffIcon size={15} />
+          </span>
           <span>{t('offlineBanner')}</span>
         </div>
       )}

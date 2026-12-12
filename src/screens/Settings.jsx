@@ -6,6 +6,7 @@ import { Field, Spinner, useToast } from '../components/UI'
 import { LANGUAGES } from '../i18n'
 import { signOutUser } from './Login'
 import { BRAND_NAME } from '../components/Logo'
+import { ChevronRightIcon, StarIcon } from '../components/icons'
 
 export default function Settings() {
   const { t, lang, setLang } = useApp()
@@ -54,7 +55,9 @@ export default function Settings() {
           <div className="row-main">
             <div className="row-title">
               {profile?.displayName || user?.email}
-              <span className="badge owner">⭐ {t('roleSuperOwner')}</span>
+              <span className="badge owner">
+                <StarIcon size={11} /> {t('roleSuperOwner')}
+              </span>
             </div>
             <div className="row-sub">{user?.email}</div>
           </div>
@@ -86,7 +89,7 @@ export default function Settings() {
             <div className="row-title">{t('users')}</div>
           </div>
           <Link to="/users" className="btn add">
-            {t('all')} <span aria-hidden="true">›</span>
+            {t('all')} <ChevronRightIcon size={14} />
           </Link>
         </div>
       </div>

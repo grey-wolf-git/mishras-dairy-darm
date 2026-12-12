@@ -1,12 +1,14 @@
 import { NavLink } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { ChartIcon, CowIcon, HomeIcon, MilkIcon, RupeeIcon } from './icons'
 
+// Icons are SVG components, not emoji: see the note at the top of ./icons.
 const ITEMS = [
-  { to: '/', key: 'navHome', icon: '🏠', end: true },
-  { to: '/milk', key: 'navMilk', icon: '🥛' },
-  { to: '/animals', key: 'navAnimals', icon: '🐄' },
-  { to: '/money', key: 'navMoney', icon: '₹' },
-  { to: '/reports', key: 'navReports', icon: '📊' },
+  { to: '/', key: 'navHome', Icon: HomeIcon, end: true },
+  { to: '/milk', key: 'navMilk', Icon: MilkIcon },
+  { to: '/animals', key: 'navAnimals', Icon: CowIcon },
+  { to: '/money', key: 'navMoney', Icon: RupeeIcon },
+  { to: '/reports', key: 'navReports', Icon: ChartIcon },
 ]
 
 export default function BottomNav() {
@@ -22,7 +24,7 @@ export default function BottomNav() {
           className={({ isActive }) => (isActive ? 'active' : '')}
         >
           <span className="nav-icon" aria-hidden="true">
-            {item.icon}
+            <item.Icon size={21} />
           </span>
           {t(item.key)}
         </NavLink>
