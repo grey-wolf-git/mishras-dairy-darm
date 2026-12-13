@@ -652,10 +652,13 @@ a {
 
 /* ---------- quick action tiles ---------- */
 
+/* Four actions across one row, so the block is 83px instead of 180px and the
+   care list moves up with it. minmax(0,1fr) lets a long Hindi label wrap
+   inside its column rather than stretching the row wider than the screen. */
 .quick-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 12px;
 }
 
@@ -664,16 +667,19 @@ a {
   overflow: hidden;
   border: 0;
   border-radius: var(--radius);
-  padding: 14px 13px;
+  /* Tighter than the old 14px: four columns on a 320px phone leave ~66px
+     each, and 13px of side padding would squeeze the label to two
+     characters a line. */
+  padding: 10px 8px;
   min-height: 74px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 0.85rem;
+  gap: 6px;
+  font-size: 0.76rem;
   font-weight: 650;
-  line-height: 1.25;
+  line-height: 1.2;
   text-align: left;
   color: #fff;
   box-shadow: var(--shadow);
@@ -686,20 +692,32 @@ a {
   box-shadow: var(--shadow-xs);
 }
 
-/* The icon sits in a translucent chip so it reads as a control, not a picture. */
+/* The icon sits in a translucent chip so it reads as a control, not a picture.
+   28px rather than 32: four columns leave about 66px of content on a 320px
+   phone, and a 32px chip plus padding left almost nothing for the label. */
 .action-btn .emoji {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.18);
   display: grid;
   place-items: center;
   flex: 0 0 auto;
 }
 
+/* The cow glyph is an emoji, not an SVG, so it needs its own size rather than
+   inheriting the chip's grid centring. */
+.action-btn .emoji-glyph {
+  font-size: 1rem;
+  line-height: 1;
+}
+
 .action-label {
   display: block;
   overflow-wrap: anywhere;
+  /* Hindi labels are the long case ("आमदनी दर्ज करें" is two words); letting
+     them break keeps every column the same height. */
+  hyphens: auto;
 }
 
 .action-btn.milk {

@@ -106,7 +106,6 @@ export const strings = {
   allTimeLoss: { hi: 'अब तक का घाटा', en: 'Loss so far' },
   marginLabel: { hi: 'मुनाफ़े का हिस्सा', en: 'Margin' },
   perDay: { hi: 'रोज़', en: 'per day' },
-  quickActions: { hi: 'क्या दर्ज करना है?', en: 'What do you want to add?' },
 
   // ---- animals ----
   animals: { hi: 'पशु', en: 'Animals' },

@@ -235,26 +235,26 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* ---- quick actions ---- */}
-      <div className="section-title">
-        <h2>{t('quickActions')}</h2>
-      </div>
-      <div className="quick-actions" style={{ marginTop: 0 }}>
+      {/* ---- quick actions ----
+          All four in one row. They used to be a 2x2 grid under a "what do you
+          want to add?" heading, which cost 207px for four short labels. The
+          buttons announce themselves; the heading only restated them. */}
+      <div className="quick-actions">
         <Link to="/milk/new" className="action-btn milk">
           <span className="emoji" aria-hidden="true">
-            <MilkIcon size={18} />
+            <MilkIcon size={17} />
           </span>
           <span className="action-label">{t('quickAddMilk')}</span>
         </Link>
         <Link to="/money/expense/new" className="action-btn expense">
           <span className="emoji" aria-hidden="true">
-            <ExpenseIcon size={18} />
+            <ExpenseIcon size={17} />
           </span>
           <span className="action-label">{t('quickAddExpense')}</span>
         </Link>
         <Link to="/money/income/new" className="action-btn income">
           <span className="emoji" aria-hidden="true">
-            <IncomeIcon size={18} />
+            <IncomeIcon size={17} />
           </span>
           <span className="action-label">{t('quickAddIncome')}</span>
         </Link>
