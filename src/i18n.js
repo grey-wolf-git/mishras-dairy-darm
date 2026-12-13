@@ -101,23 +101,6 @@ export const strings = {
   wdThu: { hi: 'गुरु', en: 'Thu' },
   wdFri: { hi: 'शुक्र', en: 'Fri' },
   wdSat: { hi: 'शनि', en: 'Sat' },
-  // ---- dashboard: milk summary card + period filter ----
-  milkSummary: { hi: 'दूध का हिसाब', en: 'Milk summary' },
-  noMilkThisPeriod: {
-    hi: 'इस अवधि में कोई दूध दर्ज नहीं हुआ।',
-    en: 'No milk recorded in this period.',
-  },
-  periodLabel: { hi: 'अवधि', en: 'Period' },
-  periodDay: { hi: 'दिन', en: 'Day' },
-  periodMonth: { hi: 'महीना', en: 'Month' },
-  periodYear: { hi: 'साल', en: 'Year' },
-  periodTotal: { hi: 'अवधि का कुल', en: 'Period total' },
-  // Comparison chips change shape with the period, so the wording follows it
-  // rather than saying "week" on a card that is showing a year.
-  trendUpPeriod: { hi: 'पिछली अवधि से ज़्यादा', en: 'Up on previous' },
-  trendDownPeriod: { hi: 'पिछली अवधि से कम', en: 'Down on previous' },
-  trendFlatPeriod: { hi: 'पिछली अवधि जितना', en: 'Same as previous' },
-  trendFirstPeriod: { hi: 'पहली अवधि', en: 'First period' },
   // ---- dashboard: hero + supporting labels ----
   allTimeProfit: { hi: 'अब तक का मुनाफ़ा', en: 'Profit so far' },
   allTimeLoss: { hi: 'अब तक का घाटा', en: 'Loss so far' },

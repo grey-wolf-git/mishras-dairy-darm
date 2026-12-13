@@ -1,12 +1,9 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useMilkForDate, useMilkInRange, useCollection, useTotal } from '../hooks/useCollection'
 import { todayISO, formatMoney } from '../db'
 import { animalState, needsAttention } from '../lib/animalState'
 import { ANIMAL_TYPES, labelFor, typeEmoji } from '../constants'
-import { anchorForToday, boundsFor, bucketsFor, foldMilk, isoOf } from '../lib/period'
-import PeriodFilter from '../components/PeriodFilter'
 import {
   ChevronRightIcon,
   ExpenseIcon,
@@ -34,20 +31,11 @@ function shiftISO(iso, days) {
 export default function Dashboard() {
   const { t, lang } = useApp()
   const today = todayISO()
+  const weekStart = shiftISO(today, -6)
 
   const { rows: todayMilk } = useMilkForDate(today)
+  const { rows: weekMilk } = useMilkInRange([weekStart, today])
   const { rows: animals } = useCollection('animals')
-
-  // ---- summary period ----
-  // The milk card can be read as a day, a month or a year. All three share one
-  // anchor set, so switching Day -> Month -> Year lands on the same date rather
-  // than jumping back to today.
-  const [kind, setKind] = useState('day')
-  const [anchor, setAnchor] = useState(anchorForToday)
-  const [from, to] = boundsFor(kind, anchor[kind], today)
-  const buckets = bucketsFor(kind, anchor[kind], to, lang === 'hi' ? 'hi-IN' : 'en-IN')
-  const { rows: periodMilk } = useMilkInRange([from, to])
-  const chartData = foldMilk(kind, buckets, periodMilk)
 
   // All-time money, not just this month. A new month starts with zero records,
   // so a month-only figure made the farm look like it had lost everything on
@@ -78,63 +66,48 @@ export default function Dashboard() {
   const margin =
     totalIncome > 0 && profit > 0 ? Math.round((profit / totalIncome) * 100) : null
 
-  // ---- the selected period's own figures ----
-  // Summed from the same rows the chart draws, so the totals under a bar chart
-  // always agree with the bars above them.
-  const periodLitres = periodMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
-  const periodAmount = periodMilk.reduce((a, r) => a + (Number(r.amount) || 0), 0)
-
-  // How many buckets the period actually covers, for the per-day average. For
-  // the current period that is days elapsed, not days in the calendar - an
-  // average over days that have not happened yet reads far too low.
-  // How many days the period covers so far, for the per-day average. Counted
-  // from the range rather than from buckets, because a year's buckets are
-  // months (12 of them) and dividing by 12 would give a monthly average under a
-  // label that says "per day".
-  const periodDays = (() => {
-    const [fy, fm, fd] = from.split('-').map(Number)
-    const [ty, tm, td] = to.split('-').map(Number)
-    const ms = Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)
-    return Math.max(1, Math.round(ms / 86400000) + 1)
-  })()
-
-  // ---- comparison with the period before it ----
-  // Same shape, immediately before: yesterday for a day, last month for a
-  // month, last year for a year. That is what makes the chip mean something.
-  const prevBounds = (() => {
-    if (kind === 'day') return [shiftISO(from, -1), shiftISO(from, -1)]
-    if (kind === 'month') {
-      const first = new Date(anchor.month.y, anchor.month.m - 1, 1)
-      const last = new Date(anchor.month.y, anchor.month.m, 0)
-      return [isoOf(first), isoOf(last)]
+  // ---- 7-day milk trend ----
+  // One bar per day for the last seven days. Days with no record are shown as
+  // zero rather than skipped, otherwise a missed evening looks like a shorter
+  // week instead of a gap.
+  const weekdays = ['wdSun', 'wdMon', 'wdTue', 'wdWed', 'wdThu', 'wdFri', 'wdSat']
+  const dayTotals = new Map()
+  for (const m of weekMilk) {
+    dayTotals.set(m.date, (dayTotals.get(m.date) || 0) + (Number(m.litres) || 0))
+  }
+  const trend = Array.from({ length: 7 }, (_, i) => {
+    const iso = shiftISO(weekStart, i)
+    const [y, mo, d] = iso.split('-').map(Number)
+    const weekday = new Date(y, mo - 1, d).getDay()
+    return {
+      key: iso,
+      label: t(weekdays[weekday]),
+      value: Math.round((dayTotals.get(iso) || 0) * 10) / 10,
     }
-    const y = anchor.year.y - 1
-    return [`${y}-01-01`, `${y}-12-31`]
-  })()
-  const { rows: prevMilk } = useMilkInRange(prevBounds)
-  const prevLitres = prevMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
+  })
 
-  // With nothing recorded before, say "first period" rather than claiming the
-  // farm is "same as before" - which would be a false statement on a new farm.
-  const hasBaseline = prevLitres > 0
-  const trendDir = !hasBaseline
-    ? 'none'
-    : periodLitres > prevLitres
-      ? 'up'
-      : periodLitres < prevLitres
-        ? 'down'
-        : 'flat'
-  const trendPct = hasBaseline
-    ? Math.round(Math.abs((periodLitres - prevLitres) / prevLitres) * 100)
-    : null
+  // This week (7d) vs the 7 days before it, for the one-line trend sentence.
+  const thisWeek = weekMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
+  const { rows: prevWeekMilk } = useMilkInRange([
+    shiftISO(today, -13),
+    shiftISO(today, -7),
+  ])
+  const prevWeek = prevWeekMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
+  // With no record at all last week there is nothing to compare against, so say
+  // "first week" rather than claiming the farm is "same as last week" — which
+  // would be a false statement on a brand-new farm.
+  const trendDir =
+    prevWeek === 0 ? 'none' : thisWeek > prevWeek ? 'up' : thisWeek < prevWeek ? 'down' : 'flat'
+  const trendPct =
+    prevWeek > 0 ? Math.round(Math.abs((thisWeek - prevWeek) / prevWeek) * 100) : null
   const trendText =
     trendDir === 'up'
-      ? `↑ ${trendPct}% ${t('trendUpPeriod')}`
+      ? `↑ ${trendPct}% ${t('trendUp')}`
       : trendDir === 'down'
-        ? `↓ ${trendPct}% ${t('trendDownPeriod')}`
+        ? `↓ ${trendPct}% ${t('trendDown')}`
         : trendDir === 'flat'
-          ? t('trendFlatPeriod')
-          : t('trendFirstPeriod')
+          ? t('trendFlat')
+          : t('trendFirstWeek')
   const trendTone =
     trendDir === 'up'
       ? { background: 'var(--green-50)', color: 'var(--green-800)' }
@@ -229,53 +202,36 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {/* ---- milk summary for one period ---- */}
+      {/* ---- 7-day milk trend ---- */}
       <div className="card" style={{ marginTop: 10 }}>
         <div className="hero-head" style={{ marginBottom: 2 }}>
           <span className="stat-label" style={{ fontSize: '0.8rem' }}>
-            <MilkIcon size={15} /> {t('milkSummary')}
+            <MilkIcon size={15} /> {t('last7Days')}
           </span>
           <span className="badge" style={{ ...trendTone, border: 0 }}>
             {trendText}
           </span>
         </div>
 
-        {/* Day / Month / Year and the period it is showing. Small and inline,
-            so it sits in the card rather than opening a panel over it. */}
-        <PeriodFilter
-          kind={kind}
-          date={anchor[kind]}
-          today={today}
-          onKind={setKind}
-          onDate={(next) => setAnchor((a) => ({ ...a, [kind]: next }))}
-        />
-
         <MilkChart
-          data={chartData.map((d, i) => ({ ...d, key: buckets[i].key }))}
-          emptyText={t('noMilkThisPeriod')}
+          data={trend}
+          emptyText={t('noMilkThisWeek')}
           unit={t('litresShort')}
+          labelSeparator=" · "
         />
 
         <div className="chart-legend">
           <span>
-            {t('periodTotal')}:{' '}
+            {t('weekTotal')}:{' '}
             <strong className="num" style={{ color: 'var(--green-800)' }}>
-              {Math.round(periodLitres * 10) / 10} {t('litresShort')}
+              {Math.round(thisWeek * 10) / 10} {t('litresShort')}
             </strong>
           </span>
           <span>
             {t('perDay')}:{' '}
-            <strong className="num">
-              {Math.round((periodLitres / periodDays) * 10) / 10}
-            </strong>{' '}
+            <strong className="num">{Math.round((thisWeek / 7) * 10) / 10}</strong>{' '}
             {t('litresShort')}
           </span>
-          {periodAmount > 0 && (
-            <span>
-              {t('amount')}:{' '}
-              <strong className="num">₹{formatMoney(periodAmount)}</strong>
-            </span>
-          )}
         </div>
       </div>
 

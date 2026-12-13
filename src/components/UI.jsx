@@ -268,22 +268,21 @@ export function StateFlagBadges({ flags }) {
 }
 
 /**
- * A bar chart of milk over a period — one bar per bucket, height against the
- * period's peak.
+ * A 7-day milk bar chart, drawn as inline SVG — one bar per day, height against
+ * that week's peak.
  *
- * Bars rather than a line: each bar is one bucket's own total, so the height
- * can be read directly against the label under it. A line implied a continuous
- * reading between points, which milk is not — nothing is being measured
- * between Tuesday evening and Wednesday morning.
+ * Bars rather than a line: each bar is one day's own total, so the height can
+ * be read directly against the weekday under it. A line implied a continuous
+ * reading between days, which milk is not — nothing is being measured between
+ * Tuesday evening and Wednesday morning.
  *
- * Domains: a day (one bar), a month (up to 31 bars), or a year (12 bars, one
- * per month). The caller folds the rows into `data` — [{ label, value }] — so
- * this stays a drawing component and never touches records.
+ * `data` is already folded to [{ key, label, value }] by the caller, so this
+ * stays a drawing component and never touches records.
  *
  * Deliberately not a charting library: the app ships to phones on patchy
- * signal, and a dependency for a dozen bars is not worth the bytes. It is not
+ * signal, and a dependency for seven bars is not worth the bytes. It is not
  * interactive either — the exact numbers live in the legend under it, so this
- * only has to answer "is milk going up or down?" at a glance.
+ * only has to answer "is milk going up or down this week?" at a glance.
  *
  * The numbers are repeated in a screen-reader-only sentence, because the shape
  * of a bar means nothing to someone who cannot see it.
@@ -297,31 +296,31 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
     return <p className="muted">{emptyText}</p>
   }
 
-  // Geometry. 300×108, stretched to the card width by CSS. Bars are laid out
-  // in equal slots rather than at points, so a bar can never be narrower than
-  // the gap beside it and a zero bucket still gets its own slot on the axis.
+  // Geometry. 300×108, stretched to the card width by CSS. Bars sit in equal
+  // slots rather than at points, so a bar can never be narrower than the gap
+  // beside it and a zero day still gets its own slot on the axis.
   const W = 300
   const H = 108
   const padX = 6
   const padTop = 20 // room for the value written above the tallest bar
-  const padBottom = 19 // room for the label under each bar
+  const padBottom = 19 // room for the weekday under each bar
   const usableW = W - padX * 2
   const usableH = H - padTop - padBottom
   const slot = usableW / data.length
-  // Between 46% and 78% of the slot: few bars should look like blocks, many
-  // bars need the gap to read as separate days rather than a solid band.
-  const barW = Math.max(1.6, Math.min(22, slot * (data.length > 20 ? 0.72 : 0.58)))
+  // 58% of the slot: wide enough to read as a bar, with a gap wide enough that
+  // seven days read as seven separate days.
+  const barW = Math.min(22, slot * 0.58)
 
   const bars = values.map((v, i) => {
     const cx = padX + slot * i + slot / 2
-    const h = peak > 0 ? (v / peak) * usableH : 0
+    const h = (v / peak) * usableH
     return {
       cx,
       x: cx - barW / 2,
       y: padTop + usableH - h,
       h,
       v,
-      dim: data[i],
+      day: data[i],
       // The peak bar is the one worth labelling; labelling every bar at this
       // width collides in Hindi and English alike.
       isPeak: v === peak,
@@ -329,17 +328,6 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
   })
 
   const baseline = padTop + usableH
-
-  // A month is up to 31 bars, which cannot all be labelled: at a phone width
-  // each slot is under 10px, so digits overlap. Print every fifth day plus the
-  // first and last. A year has twelve month names, which fit as they are.
-  //
-  // Thinning is keyed on position, not on the label text: the labels are
-  // numeric for a month and month names for a year, and Number('Jan') is NaN,
-  // which would have hidden every month name but the first and last.
-  const sparse = data.length > 20
-  const showLabelAt = (i) =>
-    !sparse || i === 0 || i === data.length - 1 || i % 5 === 0
 
   return (
     <div className="chart">
@@ -361,52 +349,46 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
           strokeWidth="1"
         />
 
-        {bars.map((b, i) => {
-          const label = b.dim.label
-          const showLabel = showLabelAt(i)
-
-          return (
-            <g key={b.dim.key ?? i}>
-              {/* A zero bucket keeps a faint stub so the axis stays readable
-                  and the gap reads as "no milk", not as a missing day. */}
-              <rect
-                x={b.x}
-                y={b.h > 0 ? b.y : baseline - 1.2}
-                width={barW}
-                height={b.h > 0 ? b.h : 1.2}
-                rx={Math.min(3, barW / 2)}
-                fill={b.h > 0 ? 'url(#milk-bar)' : 'var(--border-strong)'}
-              />
-              {/* The peak value, written above its bar with the unit, so the
-                  axis reads as litres against time without a legend. */}
-              {b.isPeak && (
-                <text
-                  x={b.cx}
-                  y={b.y - 6}
-                  textAnchor="middle"
-                  fontSize="10"
-                  fontWeight="700"
-                  fill="var(--green-800)"
-                >
-                  {b.v}
+        {bars.map((b) => (
+          <g key={b.day.key}>
+            {/* A zero day keeps a faint stub so the axis stays readable and
+                the gap reads as "no milk", not as a missing day. */}
+            <rect
+              x={b.x}
+              y={b.h > 0 ? b.y : baseline - 1.2}
+              width={barW}
+              height={b.h > 0 ? b.h : 1.2}
+              rx={Math.min(3, barW / 2)}
+              fill={b.h > 0 ? 'url(#milk-bar)' : 'var(--border-strong)'}
+            />
+            {/* The peak value, written above its bar with the unit, so the
+                axis reads as litres against days without a legend. */}
+            {b.isPeak && (
+              <text
+                x={b.cx}
+                y={b.y - 6}
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight="700"
+                fill="var(--green-800)"
+              >
+                {b.v}
                 {unit ? ` ${unit}` : ''}
-                </text>
-              )}
-              {showLabel && (
-                <text
-                  x={b.cx}
-                  y={H - 4}
-                  textAnchor="middle"
-                  fontSize={data.length > 20 ? 8 : 9.5}
-                  fontWeight="600"
-                  fill="var(--text-faint)"
-                >
-                  {label}
-                </text>
-              )}
-            </g>
-          )
-        })}
+              </text>
+            )}
+            {/* Weekday under each bar. */}
+            <text
+              x={b.cx}
+              y={H - 4}
+              textAnchor="middle"
+              fontSize="9.5"
+              fontWeight="600"
+              fill="var(--text-faint)"
+            >
+              {b.day.label}
+            </text>
+          </g>
+        ))}
       </svg>
 
       <p className="sr-only">
