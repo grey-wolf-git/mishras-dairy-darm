@@ -91,6 +91,13 @@ export const strings = {
   trendFlat: { hi: 'पिछले हफ़्ते जितना', en: 'Same as last week' },
   trendFirstWeek: { hi: 'पहला हफ़्ता', en: 'First week' },
   weekTotal: { hi: 'इस हफ़्ते', en: 'This week' },
+  // The milk card is a two-slide carousel; these label the second slide.
+  milkTrend: { hi: 'दूध का रुझान', en: 'Milk trend' },
+  noMilkThisYear: {
+    hi: 'इस साल कोई दूध दर्ज नहीं हुआ।',
+    en: 'No milk recorded this year.',
+  },
+  yearTotal: { hi: 'इस साल', en: 'This year' },
   dayShort: { hi: 'दिन', en: 'day' },
   // Short weekday letters for the chart axis. Devanagari initials are used
   // rather than transliterations, so they match the language of the screen.

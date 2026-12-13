@@ -12,6 +12,7 @@ import {
   MilkIcon,
 } from '../components/icons'
 import {
+  Carousel,
   Empty,
   MilkChart,
   StateFlagBadges,
@@ -85,6 +86,49 @@ export default function Dashboard() {
       value: Math.round((dayTotals.get(iso) || 0) * 10) / 10,
     }
   })
+
+  // ---- 12-month trend ----
+  // The same chart, zoomed out: one bar per month of the running year, so the
+  // farm can see a season rather than a week. One range query covers the whole
+  // year; the rows are then folded by their year-month prefix, which is why
+  // the dates are stored as 'YYYY-MM-DD' strings in the first place.
+  const year = today.slice(0, 4)
+  const { rows: yearMilk } = useMilkInRange([`${year}-01-01`, today])
+  const monthTotals = new Map()
+  for (const m of yearMilk) {
+    const key = String(m.date).slice(0, 7)
+    monthTotals.set(key, (monthTotals.get(key) || 0) + (Number(m.litres) || 0))
+  }
+  // Only months that have started. A year half-lived should not draw six empty
+  // bars for the months still to come, which would read as six months of no
+  // milk rather than six months of no data yet.
+  const thisMonth = Number(today.slice(5, 7))
+  const months = Array.from({ length: thisMonth }, (_, i) => {
+    const key = `${year}-${String(i + 1).padStart(2, '0')}`
+    return {
+      key,
+      label: new Date(Number(year), i, 1).toLocaleDateString(
+        lang === 'hi' ? 'hi-IN' : 'en-IN',
+        { month: 'short' },
+      ),
+      value: Math.round((monthTotals.get(key) || 0) * 10) / 10,
+    }
+  })
+
+  // The year slide's two figures. Summed from the same rows the bars are drawn
+  // from, so the legend can never disagree with the chart. The per-day divisor
+  // is days elapsed this year, not 365: an average over days that have not
+  // happened yet would read far too low.
+  const yearTotal = yearMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
+  const yearDays = Math.max(
+    1,
+    Math.round(
+      (Date.UTC(Number(year), Number(today.slice(5, 7)) - 1, Number(today.slice(8, 10))) -
+        Date.UTC(Number(year), 0, 1)) /
+        86400000,
+    ) + 1,
+  )
+  const yearPerDay = yearTotal / yearDays
 
   // This week (7d) vs the 7 days before it, for the one-line trend sentence.
   const thisWeek = weekMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
@@ -202,37 +246,92 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {/* ---- 7-day milk trend ---- */}
+      {/* ---- milk trend: this week, and the year so far ----
+          Two slides so the same chart can answer "this week" and "this year"
+          without a filter control. Swiping is the gesture the phone already
+          uses for horizontal lists, and both slides stay in the DOM, so the
+          month view is laid out before it scrolls into view. */}
       <div className="card" style={{ marginTop: 10 }}>
-        <div className="hero-head" style={{ marginBottom: 2 }}>
-          <span className="stat-label" style={{ fontSize: '0.8rem' }}>
-            <MilkIcon size={15} /> {t('last7Days')}
-          </span>
-          <span className="badge" style={{ ...trendTone, border: 0 }}>
-            {trendText}
-          </span>
-        </div>
+        <Carousel
+          label={t('milkTrend')}
+          slides={[
+            {
+              key: 'week',
+              label: t('last7Days'),
+              node: (
+                <>
+                  <div className="hero-head" style={{ marginBottom: 2 }}>
+                    <span className="stat-label" style={{ fontSize: '0.8rem' }}>
+                      <MilkIcon size={15} /> {t('last7Days')}
+                    </span>
+                    <span className="badge" style={{ ...trendTone, border: 0 }}>
+                      {trendText}
+                    </span>
+                  </div>
 
-        <MilkChart
-          data={trend}
-          emptyText={t('noMilkThisWeek')}
-          unit={t('litresShort')}
-          labelSeparator=" · "
+                  <MilkChart
+                    data={trend}
+                    emptyText={t('noMilkThisWeek')}
+                    unit={t('litresShort')}
+                    labelSeparator=" · "
+                  />
+
+                  <div className="chart-legend">
+                    <span>
+                      {t('weekTotal')}:{' '}
+                      <strong className="num" style={{ color: 'var(--green-800)' }}>
+                        {Math.round(thisWeek * 10) / 10} {t('litresShort')}
+                      </strong>
+                    </span>
+                    <span>
+                      {t('perDay')}:{' '}
+                      <strong className="num">
+                        {Math.round((thisWeek / 7) * 10) / 10}
+                      </strong>{' '}
+                      {t('litresShort')}
+                    </span>
+                  </div>
+                </>
+              ),
+            },
+            {
+              key: 'year',
+              label: t('thisYear'),
+              node: (
+                <>
+                  <div className="hero-head" style={{ marginBottom: 2 }}>
+                    <span className="stat-label" style={{ fontSize: '0.8rem' }}>
+                      <MilkIcon size={15} /> {t('thisYear')}
+                    </span>
+                  </div>
+
+                  <MilkChart
+                    data={months}
+                    emptyText={t('noMilkThisYear')}
+                    unit={t('litresShort')}
+                    labelSeparator=" · "
+                  />
+
+                  <div className="chart-legend">
+                    <span>
+                      {t('yearTotal')}:{' '}
+                      <strong className="num" style={{ color: 'var(--green-800)' }}>
+                        {Math.round(yearTotal * 10) / 10} {t('litresShort')}
+                      </strong>
+                    </span>
+                    <span>
+                      {t('perDay')}:{' '}
+                      <strong className="num">
+                        {Math.round(yearPerDay * 10) / 10}
+                      </strong>{' '}
+                      {t('litresShort')}
+                    </span>
+                  </div>
+                </>
+              ),
+            },
+          ]}
         />
-
-        <div className="chart-legend">
-          <span>
-            {t('weekTotal')}:{' '}
-            <strong className="num" style={{ color: 'var(--green-800)' }}>
-              {Math.round(thisWeek * 10) / 10} {t('litresShort')}
-            </strong>
-          </span>
-          <span>
-            {t('perDay')}:{' '}
-            <strong className="num">{Math.round((thisWeek / 7) * 10) / 10}</strong>{' '}
-            {t('litresShort')}
-          </span>
-        </div>
       </div>
 
       {/* ---- quick actions ----

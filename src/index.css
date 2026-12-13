@@ -2002,7 +2002,9 @@ a {
   appearance: none;
   border: 0;
   background: transparent;
-  padding: 0 2px;
+  /* 1px, not 2: a dense axis of twelve months is already tight, and the extra
+     2px per column is what pushed "अक्टू॰" past its slot at 320px. */
+  padding: 0 1px;
   margin: 0;
   flex: 1 1 0;
   min-width: 0;
@@ -2068,6 +2070,105 @@ a {
   line-height: 1.6;
   color: var(--text-faint);
   white-space: nowrap;
+}
+
+/* Twelve month names in the width seven weekdays had: at 320px each slot is
+   about 20px, and "अक्टू॰" is 21px at any readable size. The label is allowed
+   to overflow *its own column* and sit centred over the gap, which keeps the
+   full name legible - clipping it to the column cut the last glyph off three
+   months. The bars stay inside their slots, so the axis is all that widens. */
+.chart-col.is-dense .chart-col-label {
+  font-size: 0.54rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: visible;
+  max-width: none;
+}
+
+.chart-col.is-dense .chart-col-value {
+  font-size: 0.56rem;
+}
+
+/* ---------- carousel (milk trend: week / year) ----------
+   Native scroll-snap, so the swipe is the one the phone already uses for every
+   other horizontal list, and it still works with JavaScript idle. The card is
+   a single card holding two full-width slides; the dots underneath say there
+   is a second one. */
+
+.carousel {
+  position: relative;
+}
+
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* No visible scrollbar: the dots are the affordance, and a bar under a card
+     on Android looks like a rendering bug. */
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  /* Stops a slide's content bleeding into its neighbour's edge mid-swipe. */
+  scroll-snap-stop: always;
+}
+
+/* A single slide gets no dot row and no snap behaviour, so it lays out exactly
+   as it did before it went inside a carousel. */
+.carousel.is-single .carousel-track {
+  overflow-x: visible;
+  scroll-snap-type: none;
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* 24px tall hit area around a 6px dot: the dot is the decoration, the button
+   is the target. */
+.carousel-dot {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 8px 3px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.carousel-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background-color 0.14s ease, width 0.14s ease;
+}
+
+.carousel-dot[aria-current='true']::before {
+  width: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--green-700);
+}
+
+.carousel-dot:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 1px;
+  border-radius: var(--radius-xs);
 }
 
 /* The selected column gets a tint behind it and a darker weekday, so it is

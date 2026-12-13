@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useApp } from '../context/AppContext'
 import {
   CalendarIcon,
@@ -301,12 +301,17 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
   }
 
   // The selected bar, falling back to the peak so there is always one number
-  // on the chart. Guarded against a stale index if the week rolls over while
-  // the screen is open.
+  // on the chart. Guarded against a stale index if the data length changes
+  // while the screen is open.
   const selected = picked !== null && picked < values.length ? picked : null
   const labelled = selected !== null ? selected : values.indexOf(peak)
 
   const fmt = (v) => `${v}${unit ? ` ${unit}` : ''}`
+
+  // A dense axis (twelve months) cannot wear a weekday-sized label under every
+  // bar without the digits running together on a 320px phone, so the axis text
+  // shrinks with the bar count. Seven days keep the comfortable size.
+  const dense = data.length > 8
 
   return (
     <div className="chart">
@@ -318,7 +323,9 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
             <button
               key={d.key}
               type="button"
-              className={`chart-col${isLabelled ? ' is-labelled' : ''}`}
+              className={`chart-col${isLabelled ? ' is-labelled' : ''}${
+                dense ? ' is-dense' : ''
+              }`}
               aria-label={`${d.label} ${fmt(v)}`}
               aria-pressed={selected === i}
               onClick={() => setPicked((p) => (p === i ? null : i))}
@@ -345,6 +352,84 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
       <p className="sr-only">
         {data.map((d) => `${d.label} ${d.value}`).join(labelSeparator)}
       </p>
+    </div>
+  )
+}
+
+/**
+ * A swipeable strip of slides — one on screen at a time, with dots underneath.
+ *
+ * Native CSS scroll-snap does the swiping, so the gesture is the same one the
+ * phone already uses for every other horizontal list, and it keeps working
+ * without JavaScript (and with a trackpad on desktop). The dots are real
+ * buttons for anyone who would rather tap than swipe.
+ *
+ * This is a carousel, not a tab strip: the slides are peers being browsed, and
+ * keeping both mounted means the second chart is already laid out when it
+ * scrolls into view. Nothing here is focus-trapped or hidden from a screen
+ * reader; both slides stay in the document and both stay reachable.
+ *
+ * `slides` is [{ key, label, node }].
+ */
+export function Carousel({ slides, label }) {
+  const [index, setIndex] = useState(0)
+  const trackRef = useRef(null)
+
+  if (!slides?.length) return null
+
+  // Jump rather than animate. A smooth programmatic scroll is skipped entirely
+  // by some engines (headless ones, and anything that drops compositor
+  // frames), which leaves the dot a dead control. An instant jump is what a
+  // dot is for anyway - the fluid gesture is the swipe, and the dots are the
+  // shortcut for people who would rather tap.
+  const goTo = (i) => {
+    const track = trackRef.current
+    if (!track) return
+    const clamped = Math.max(0, Math.min(slides.length - 1, i))
+    track.scrollLeft = clamped * track.clientWidth
+    setIndex(clamped)
+  }
+
+  // Read the index back from the scroll position rather than trusting a
+  // counter: the user can fling past a slide, and this way the dots always
+  // match what is actually on screen.
+  const onScroll = () => {
+    const track = trackRef.current
+    if (!track || !track.clientWidth) return
+    const next = Math.round(track.scrollLeft / track.clientWidth)
+    if (next !== index) setIndex(next)
+  }
+
+  return (
+    <div className={`carousel${slides.length < 2 ? ' is-single' : ''}`}>
+      <div
+        className="carousel-track"
+        ref={trackRef}
+        onScroll={onScroll}
+        role="group"
+        aria-label={label}
+      >
+        {slides.map((s) => (
+          <div className="carousel-slide" key={s.key}>
+            {s.node}
+          </div>
+        ))}
+      </div>
+
+      {slides.length > 1 && (
+        <div className="carousel-dots">
+          {slides.map((s, i) => (
+            <button
+              key={s.key}
+              type="button"
+              className="carousel-dot"
+              aria-label={s.label}
+              aria-current={i === index ? 'true' : undefined}
+              onClick={() => goTo(i)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
