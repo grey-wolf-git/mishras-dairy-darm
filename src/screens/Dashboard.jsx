@@ -216,9 +216,14 @@ export default function Dashboard() {
         </dl>
       </section>
 
-      {/* Today's milk and the care list, side by side. */}
+      {/* Today's milk and the care list, side by side. Both tiles are links:
+          they show a number and then answer "which records is that?" on tap. */}
       <div className="stat-grid" style={{ marginTop: 10 }}>
-        <div className="stat green">
+        <Link
+          to="/milk/records?range=today"
+          className="stat green"
+          style={{ color: 'inherit', textDecoration: 'none', display: 'block' }}
+        >
           <div className="stat-label">
             <MilkIcon size={15} /> {t('todayMilk')}
           </div>
@@ -229,7 +234,7 @@ export default function Dashboard() {
             {t('morning')}: <strong className="num">{morning}</strong> ·{' '}
             {t('evening')}: <strong className="num">{evening}</strong>
           </div>
-        </div>
+        </Link>
 
         <Link
           to="/animals"

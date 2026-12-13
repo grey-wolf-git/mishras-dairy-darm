@@ -21,19 +21,28 @@ export default function MilkRecords() {
   const { t, lang } = useApp()
   const { isOwner } = useAuth()
 
+  // Read before the date range below, which seeds itself from it.
+  const [params] = useSearchParams()
+
   // Same date-range control as Hisab and Reports.
   const [span, setSpan] = useState(() => {
     const n = new Date()
     const pad = (v) => String(v).padStart(2, '0')
     const first = `${n.getFullYear()}-01-01`
     const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`
+    // Home's "today's milk" tile links here with ?range=today, so the page
+    // opens on today rather than on the whole year: the tile answers a
+    // question about today, and opening a year of records to find it would
+    // mean paging to page 1 of 40. The date control still changes it.
+    if (params.get('range') === 'today') {
+      return { key: 'today', from: today, to: today }
+    }
     return { key: 'thisYear', from: first, to: today }
   })
   const [search, setSearch] = useState('')
   // The animal's page links here with ?animal=<id> to show just that animal's
   // records. Seeded from the URL so the filter is already applied on arrival,
   // and the dropdown still lets it be changed.
-  const [params] = useSearchParams()
   const [animalFilter, setAnimalFilter] = useState(() => params.get('animal') || 'all')
   // Four records per page keeps the list inside one screen.
   const PAGE_SIZE = 4
@@ -80,7 +89,11 @@ export default function MilkRecords() {
     })
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))
 
-  const totalLitres = shown.reduce((a, r) => a + (Number(r.litres) || 0), 0)
+  // Rounded to a tenth of a litre. Litres are recorded to one decimal, but
+  // adding 0.1 + 0.2 in binary floating point gives 0.30000000000000004, and
+  // over 300 records that noise reached the strip as "1234.1000000000001".
+  const totalLitres =
+    Math.round(shown.reduce((a, r) => a + (Number(r.litres) || 0), 0) * 10) / 10
   const totalAmount = shown.reduce((a, r) => a + (Number(r.amount) || 0), 0)
 
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
