@@ -384,7 +384,7 @@ a {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 14px;
   box-shadow: var(--shadow);
 }
 
@@ -392,16 +392,33 @@ a {
   margin-top: 12px;
 }
 
+/* A card's title line: a label on the left, a chip or link on the right.
+   This class was referenced by the milk card but never defined, so the header
+   fell back to display:block and the trend badge stacked *under* the title
+   instead of sitting beside it - 22px of the card's height spent on a second
+   line that had room to be the first. */
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-head > * {
+  min-width: 0;
+}
+
 .section-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 22px 2px 11px;
+  margin: 16px 2px 8px;
 }
 
 .section-title:first-child {
-  margin-top: 6px;
+  margin-top: 2px;
 }
 
 .section-title h2 {
@@ -435,7 +452,7 @@ a {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  padding: 17px 18px 16px;
+  padding: 14px 18px 13px;
   color: #fff;
   background: linear-gradient(150deg, #078638 0%, #067a33 46%, #00652e 100%);
   box-shadow: 0 6px 18px rgba(0, 101, 46, 0.24);
@@ -501,8 +518,8 @@ a {
 .profit-value {
   position: relative;
   z-index: 1;
-  margin: 2px 0 0;
-  font-size: 2.15rem;
+  margin: 0;
+  font-size: 2.05rem;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -515,7 +532,7 @@ a {
   position: relative;
   z-index: 1;
   height: 0;
-  margin: 12px 0 0;
+  margin: 9px 0 0;
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.22);
 }
@@ -527,7 +544,7 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
-  margin: 13px 0 0;
+  margin: 10px 0 0;
 }
 
 .profit-col {
@@ -596,7 +613,7 @@ a {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 13px 14px;
+  padding: 11px 14px;
   box-shadow: var(--shadow);
 }
 
@@ -610,10 +627,10 @@ a {
 }
 
 .stat-value {
-  font-size: 1.5rem;
+  font-size: 1.34rem;
   font-weight: 750;
   letter-spacing: var(--tracking-tight);
-  margin-top: 4px;
+  margin-top: 2px;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -652,34 +669,34 @@ a {
 
 /* ---------- quick action tiles ---------- */
 
-/* Four actions across one row, so the block is 83px instead of 180px and the
-   care list moves up with it. minmax(0,1fr) lets a long Hindi label wrap
-   inside its column rather than stretching the row wider than the screen. */
+/* Two per row. The tiles are short wide buttons here, so the width goes to the
+   label rather than a tall block: full label on one line at every phone width,
+   and rows that read as a pair of choices instead of four narrow columns.
+   minmax(0,1fr) still lets a long Hindi label wrap inside its own tile rather
+   than stretching the row past the screen edge. */
 .quick-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 .action-btn {
   position: relative;
   overflow: hidden;
   border: 0;
-  border-radius: var(--radius);
-  /* Tighter than the old 14px: four columns on a 320px phone leave ~66px
-     each, and 13px of side padding would squeeze the label to two
-     characters a line. */
-  padding: 10px 8px;
-  min-height: 74px;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  /* Icon and label side by side rather than stacked, which is what makes two
+     rows fit in the space four columns used to take. */
+  min-height: 52px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 0.76rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.82rem;
   font-weight: 650;
-  line-height: 1.2;
+  line-height: 1.25;
   text-align: left;
   color: #fff;
   box-shadow: var(--shadow);
@@ -692,12 +709,10 @@ a {
   box-shadow: var(--shadow-xs);
 }
 
-/* The icon sits in a translucent chip so it reads as a control, not a picture.
-   28px rather than 32: four columns leave about 66px of content on a 320px
-   phone, and a 32px chip plus padding left almost nothing for the label. */
+/* Icon chip. Sized to the row layout now that the label sits beside it. */
 .action-btn .emoji {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.18);
   display: grid;
@@ -708,16 +723,13 @@ a {
 /* The cow glyph is an emoji, not an SVG, so it needs its own size rather than
    inheriting the chip's grid centring. */
 .action-btn .emoji-glyph {
-  font-size: 1rem;
+  font-size: 1.05rem;
   line-height: 1;
 }
 
 .action-label {
   display: block;
   overflow-wrap: anywhere;
-  /* Hindi labels are the long case ("आमदनी दर्ज करें" is two words); letting
-     them break keeps every column the same height. */
-  hyphens: auto;
 }
 
 .action-btn.milk {

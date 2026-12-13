@@ -296,14 +296,16 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
     return <p className="muted">{emptyText}</p>
   }
 
-  // Geometry. 300×108, stretched to the card width by CSS. Bars sit in equal
-  // slots rather than at points, so a bar can never be narrower than the gap
-  // beside it and a zero day still gets its own slot on the axis.
+  // Geometry. 300×92, stretched to the card width by CSS. Shorter than the
+  // 108 it used to be: seven bars do not need a tall field to show a trend,
+  // and the height was pushing the rest of Home below the fold. Bars sit in
+  // equal slots rather than at points, so a bar can never be narrower than the
+  // gap beside it and a zero day still gets its own slot on the axis.
   const W = 300
-  const H = 108
+  const H = 92
   const padX = 6
-  const padTop = 20 // room for the value written above the tallest bar
-  const padBottom = 19 // room for the weekday under each bar
+  const padTop = 18 // room for the value written above the tallest bar
+  const padBottom = 17 // room for the weekday under each bar
   const usableW = W - padX * 2
   const usableH = H - padTop - padBottom
   const slot = usableW / data.length
