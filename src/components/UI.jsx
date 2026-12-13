@@ -3,6 +3,8 @@ import { useApp } from '../context/AppContext'
 import {
   CalendarIcon,
   CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   CloseIcon,
   HourglassIcon,
   MilkIcon,
@@ -266,111 +268,243 @@ export function StateFlagBadges({ flags }) {
 }
 
 /**
- * A 7-day milk sparkline, drawn as inline SVG.
+ * A bar chart of milk over a period — one bar per bucket, height against the
+ * period's peak.
+ *
+ * Bars rather than a line: each bar is one bucket's own total, so the height
+ * can be read directly against the label under it. A line implied a continuous
+ * reading between points, which milk is not — nothing is being measured
+ * between Tuesday evening and Wednesday morning.
+ *
+ * Domains: a day (one bar), a month (up to 31 bars), or a year (12 bars, one
+ * per month). The caller folds the rows into `data` — [{ label, value }] — so
+ * this stays a drawing component and never touches records.
  *
  * Deliberately not a charting library: the app ships to phones on patchy
- * signal, and a dependency for seven points is not worth the bytes. It is also
- * not interactive — the exact numbers live in the rows below it, so this only
- * has to answer "is milk going up or down this week?" at a glance.
+ * signal, and a dependency for a dozen bars is not worth the bytes. It is not
+ * interactive either — the exact numbers live in the legend under it, so this
+ * only has to answer "is milk going up or down?" at a glance.
  *
  * The numbers are repeated in a screen-reader-only sentence, because the shape
- * of a line means nothing to someone who cannot see it.
+ * of a bar means nothing to someone who cannot see it.
  */
-export function MilkChart({ days, labelSeparator = ', ', emptyText }) {
-  if (!days?.length) return null
+export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' }) {
+  if (!data?.length) return null
 
-  const values = days.map((d) => Number(d.litres) || 0)
+  const values = data.map((d) => Number(d.value) || 0)
   const peak = Math.max(...values)
   if (peak <= 0) {
     return <p className="muted">{emptyText}</p>
   }
 
-  // Geometry. 300×90 keeps the aspect ratio stable at any card width, since
-  // the svg is stretched by CSS to 100% and `overflow: visible` lets the dots
-  // sit on the edge without being clipped.
+  // Geometry. 300×108, stretched to the card width by CSS. Bars are laid out
+  // in equal slots rather than at points, so a bar can never be narrower than
+  // the gap beside it and a zero bucket still gets its own slot on the axis.
   const W = 300
-  const H = 90
-  const padX = 10
-  const padTop = 12
-  const padBottom = 20
+  const H = 108
+  const padX = 6
+  const padTop = 20 // room for the value written above the tallest bar
+  const padBottom = 19 // room for the label under each bar
   const usableW = W - padX * 2
   const usableH = H - padTop - padBottom
-  const step = days.length > 1 ? usableW / (days.length - 1) : 0
+  const slot = usableW / data.length
+  // Between 46% and 78% of the slot: few bars should look like blocks, many
+  // bars need the gap to read as separate days rather than a solid band.
+  const barW = Math.max(1.6, Math.min(22, slot * (data.length > 20 ? 0.72 : 0.58)))
 
-  const points = values.map((v, i) => {
-    const x = padX + step * i
-    const y = padTop + usableH - (v / peak) * usableH
-    return { x, y, v, day: days[i] }
+  const bars = values.map((v, i) => {
+    const cx = padX + slot * i + slot / 2
+    const h = peak > 0 ? (v / peak) * usableH : 0
+    return {
+      cx,
+      x: cx - barW / 2,
+      y: padTop + usableH - h,
+      h,
+      v,
+      dim: data[i],
+      // The peak bar is the one worth labelling; labelling every bar at this
+      // width collides in Hindi and English alike.
+      isPeak: v === peak,
+    }
   })
 
-  // Smooth the line with a Catmull-Rom-ish curve so it does not look jagged.
-  const linePath = points
-    .map((p, i) => {
-      if (i === 0) return `M ${p.x} ${p.y}`
-      const prev = points[i - 1]
-      const cx = (prev.x + p.x) / 2
-      return `C ${cx} ${prev.y}, ${cx} ${p.y}, ${p.x} ${p.y}`
-    })
-    .join(' ')
+  const baseline = padTop + usableH
 
-  // Area under the line, faded out towards the baseline.
-  const areaPath = `${linePath} L ${points[points.length - 1].x} ${padTop + usableH} L ${points[0].x} ${padTop + usableH} Z`
+  // A month is up to 31 bars, which cannot all be labelled: at a phone width
+  // each slot is under 10px, so digits overlap. Print every fifth day plus the
+  // first and last. A year has twelve month names, which fit as they are.
+  //
+  // Thinning is keyed on position, not on the label text: the labels are
+  // numeric for a month and month names for a year, and Number('Jan') is NaN,
+  // which would have hidden every month name but the first and last.
+  const sparse = data.length > 20
+  const showLabelAt = (i) =>
+    !sparse || i === 0 || i === data.length - 1 || i % 5 === 0
 
   return (
     <div className="chart">
       <svg viewBox={`0 0 ${W} ${H}`} role="presentation" aria-hidden="true">
         <defs>
-          <linearGradient id="milk-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--green-600)" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="var(--green-600)" stopOpacity="0.02" />
+          <linearGradient id="milk-bar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--green-500)" />
+            <stop offset="100%" stopColor="var(--green-700)" />
           </linearGradient>
         </defs>
 
         {/* baseline */}
         <line
           x1={padX}
-          y1={padTop + usableH}
+          y1={baseline}
           x2={W - padX}
-          y2={padTop + usableH}
+          y2={baseline}
           stroke="var(--border)"
           strokeWidth="1"
         />
 
-        <path d={areaPath} fill="url(#milk-area)" />
-        <path
-          d={linePath}
-          fill="none"
-          stroke="var(--green-600)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {bars.map((b, i) => {
+          const label = b.dim.label
+          const showLabel = showLabelAt(i)
 
-        {points.map((p) => (
-          <g key={p.day.date}>
-            <circle cx={p.x} cy={p.y} r="3.4" fill="var(--surface)" stroke="var(--green-600)" strokeWidth="2.2" />
-          </g>
-        ))}
-
-        {/* Day initials under each point. */}
-        {points.map((p) => (
-          <text
-            key={`t-${p.day.date}`}
-            x={p.x}
-            y={H - 3}
-            textAnchor="middle"
-            fontSize="9.5"
-            fontWeight="600"
-            fill="var(--text-faint)"
-          >
-            {p.day.weekday}
-          </text>
-        ))}
+          return (
+            <g key={b.dim.key ?? i}>
+              {/* A zero bucket keeps a faint stub so the axis stays readable
+                  and the gap reads as "no milk", not as a missing day. */}
+              <rect
+                x={b.x}
+                y={b.h > 0 ? b.y : baseline - 1.2}
+                width={barW}
+                height={b.h > 0 ? b.h : 1.2}
+                rx={Math.min(3, barW / 2)}
+                fill={b.h > 0 ? 'url(#milk-bar)' : 'var(--border-strong)'}
+              />
+              {/* The peak value, written above its bar with the unit, so the
+                  axis reads as litres against time without a legend. */}
+              {b.isPeak && (
+                <text
+                  x={b.cx}
+                  y={b.y - 6}
+                  textAnchor="middle"
+                  fontSize="10"
+                  fontWeight="700"
+                  fill="var(--green-800)"
+                >
+                  {b.v}
+                {unit ? ` ${unit}` : ''}
+                </text>
+              )}
+              {showLabel && (
+                <text
+                  x={b.cx}
+                  y={H - 4}
+                  textAnchor="middle"
+                  fontSize={data.length > 20 ? 8 : 9.5}
+                  fontWeight="600"
+                  fill="var(--text-faint)"
+                >
+                  {label}
+                </text>
+              )}
+            </g>
+          )
+        })}
       </svg>
 
       <p className="sr-only">
-        {days.map((d) => `${d.weekday} ${d.litres}`).join(labelSeparator)}
+        {data.map((d) => `${d.label} ${d.value}`).join(labelSeparator)}
       </p>
+    </div>
+  )
+}
+
+/**
+ * Page controls for a long list.
+ *
+ * Shared by every paginated screen so they all page the same way. The page
+ * numbers are *windowed* rather than all printed: one animal with a year of
+ * records is 180+ pages, and rendering every button overflowed the row (18
+ * buttons is 695px against a 288px pager on a 320px phone). A window of five
+ * around the current page, with ellipses for the ends, always fits.
+ *
+ * `page` is 0-based; the buttons show 1-based numbers.
+ */
+export function Pager({ page, pageCount, onChange, label }) {
+  const { t } = useApp()
+  if (pageCount <= 1) return null
+
+  // Up to 5 numbers, sliding to keep the current page centred, always
+  // including the first and last so the user can jump to either end.
+  const WINDOW = 5
+  const start = Math.max(0, Math.min(page - Math.floor(WINDOW / 2), pageCount - WINDOW))
+  const end = Math.min(pageCount, start + WINDOW)
+  const numbers = []
+  for (let i = start; i < end; i++) numbers.push(i)
+  const showStartGap = start > 0
+  const showEndGap = end < pageCount
+
+  return (
+    <div className="pager" role="group" aria-label={label ?? t('page')}>
+      <button
+        type="button"
+        className="pager-btn"
+        disabled={page === 0}
+        onClick={() => onChange(Math.max(0, page - 1))}
+        aria-label={t('previous')}
+      >
+        <ChevronLeftIcon size={17} />
+      </button>
+
+      <div className="pager-dots">
+        {showStartGap && (
+          <>
+            <button
+              type="button"
+              className="pager-dot"
+              onClick={() => onChange(0)}
+              aria-label={`${t('page')} 1`}
+            >
+              1
+            </button>
+            {start > 1 && <span className="pager-gap" aria-hidden="true">…</span>}
+          </>
+        )}
+
+        {numbers.map((i) => (
+          <button
+            key={i}
+            type="button"
+            className="pager-dot"
+            aria-current={i === page ? 'true' : undefined}
+            aria-label={`${t('page')} ${i + 1}`}
+            onClick={() => onChange(i)}
+          >
+            {i + 1}
+          </button>
+        ))}
+
+        {showEndGap && (
+          <>
+            {end < pageCount - 1 && <span className="pager-gap" aria-hidden="true">…</span>}
+            <button
+              type="button"
+              className="pager-dot"
+              onClick={() => onChange(pageCount - 1)}
+              aria-label={`${t('page')} ${pageCount}`}
+            >
+              {pageCount}
+            </button>
+          </>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="pager-btn"
+        disabled={page >= pageCount - 1}
+        onClick={() => onChange(Math.min(pageCount - 1, page + 1))}
+        aria-label={t('next')}
+      >
+        <ChevronRightIcon size={17} />
+      </button>
     </div>
   )
 }

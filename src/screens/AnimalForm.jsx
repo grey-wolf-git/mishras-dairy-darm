@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import {
@@ -20,10 +20,11 @@ import {
   Segmented,
   Spinner,
   StateFlagBadges,
+  Pager,
   StatusBadge,
   YesNo,
 } from '../components/UI'
-import { ExpenseIcon, MilkIcon, PlusIcon } from '../components/icons'
+import { ChevronRightIcon, ExpenseIcon, MilkIcon, PlusIcon } from '../components/icons'
 
 const EMPTY_CARE = {
   type: 'vaccination',
@@ -123,11 +124,25 @@ function AnimalEditor({ animal, allAnimals }) {
   const savingRef = useRef(false)
   const [careOpen, setCareOpen] = useState(false)
   const [care, setCare] = useState(EMPTY_CARE)
+  // Milk history pager. Four per page, matching every other list.
+  const [milkPage, setMilkPage] = useState(0)
+  const MILK_PAGE_SIZE = 4
 
   const scope = [['animalId', '==', id ?? '__new__']]
   const { rows: milkRows } = useCollection('milk', { where: scope })
   const { rows: careRows } = useCollection('careEvents', { where: scope })
   const { rows: expenseRows } = useCollection('expenses', { where: scope })
+
+  // Newest first, then paged. The subscription hands rows back in whatever
+  // order the backend returns, so sort explicitly - otherwise page 1 was not
+  // the latest milk.
+  const sortedMilk = [...milkRows].sort((a, b) => String(b.date).localeCompare(String(a.date)))
+  const milkPageCount = Math.max(1, Math.ceil(sortedMilk.length / MILK_PAGE_SIZE))
+  const safeMilkPage = Math.min(milkPage, milkPageCount - 1)
+  const milkPageRows = sortedMilk.slice(
+    safeMilkPage * MILK_PAGE_SIZE,
+    safeMilkPage * MILK_PAGE_SIZE + MILK_PAGE_SIZE,
+  )
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   const canSave = Boolean(form.tagNo.trim() || form.name.trim())
@@ -589,31 +604,52 @@ function AnimalEditor({ animal, allAnimals }) {
 
           <div className="section-title">
             <h2>{t('milkHistory')}</h2>
+            {milkRows.length > 0 && (
+              <Link
+                to={`/milk/records?animal=${id}`}
+                className="btn add"
+                aria-label={t('allMilkRecords')}
+              >
+                {t('all')} <ChevronRightIcon size={14} />
+              </Link>
+            )}
           </div>
           {milkRows.length === 0 ? (
             <div className="card muted center" style={{ padding: 20 }}>
               {t('noData')}
             </div>
           ) : (
-            <div className="list-card">
-              {milkRows.slice(0, 20).map((m) => (
-                <div key={m.id} className="row">
-                  <div className="row-main">
-                    <div className="row-title">
-                      {formatDate(m.date, lang)} · {t(m.session === 'morning' ? 'morning' : 'evening')}
+            <>
+              {/* Four per page, the same as every other list in the app. This
+                  used to be a silent .slice(0, 20), so an animal with more than
+                  20 records had the rest permanently unreachable. */}
+              <Pager
+                page={safeMilkPage}
+                pageCount={milkPageCount}
+                onChange={setMilkPage}
+                label={t('milkHistory')}
+              />
+
+              <div className="list-card">
+                {milkPageRows.map((m) => (
+                  <div key={m.id} className="row">
+                    <div className="row-main">
+                      <div className="row-title">
+                        {formatDate(m.date, lang)} · {t(m.session === 'morning' ? 'morning' : 'evening')}
+                      </div>
+                      <div className="row-sub">
+                        {m.fat ? `${t('fat')} ${m.fat}` : ''}
+                        {m.fat && m.rate ? ' · ' : ''}
+                        {m.rate ? `₹${m.rate}/${t('litresShort')}` : ''}
+                      </div>
                     </div>
-                    <div className="row-sub">
-                      {m.fat ? `${t('fat')} ${m.fat}` : ''}
-                      {m.fat && m.rate ? ' · ' : ''}
-                      {m.rate ? `₹${m.rate}/${t('litresShort')}` : ''}
-                    </div>
+                    <span className="row-amount">
+                      {m.litres} {t('litresShort')}
+                    </span>
                   </div>
-                  <span className="row-amount">
-                    {m.litres} {t('litresShort')}
-                  </span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </>
           )}
 
           <div style={{ marginTop: 20 }}>

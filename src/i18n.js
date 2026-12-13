@@ -101,6 +101,23 @@ export const strings = {
   wdThu: { hi: 'गुरु', en: 'Thu' },
   wdFri: { hi: 'शुक्र', en: 'Fri' },
   wdSat: { hi: 'शनि', en: 'Sat' },
+  // ---- dashboard: milk summary card + period filter ----
+  milkSummary: { hi: 'दूध का हिसाब', en: 'Milk summary' },
+  noMilkThisPeriod: {
+    hi: 'इस अवधि में कोई दूध दर्ज नहीं हुआ।',
+    en: 'No milk recorded in this period.',
+  },
+  periodLabel: { hi: 'अवधि', en: 'Period' },
+  periodDay: { hi: 'दिन', en: 'Day' },
+  periodMonth: { hi: 'महीना', en: 'Month' },
+  periodYear: { hi: 'साल', en: 'Year' },
+  periodTotal: { hi: 'अवधि का कुल', en: 'Period total' },
+  // Comparison chips change shape with the period, so the wording follows it
+  // rather than saying "week" on a card that is showing a year.
+  trendUpPeriod: { hi: 'पिछली अवधि से ज़्यादा', en: 'Up on previous' },
+  trendDownPeriod: { hi: 'पिछली अवधि से कम', en: 'Down on previous' },
+  trendFlatPeriod: { hi: 'पिछली अवधि जितना', en: 'Same as previous' },
+  trendFirstPeriod: { hi: 'पहली अवधि', en: 'First period' },
   // ---- dashboard: hero + supporting labels ----
   allTimeProfit: { hi: 'अब तक का मुनाफ़ा', en: 'Profit so far' },
   allTimeLoss: { hi: 'अब तक का घाटा', en: 'Loss so far' },
@@ -142,6 +159,7 @@ export const strings = {
   countsInProfit: { hi: 'मुनाफ़े में जुड़ेगा', en: 'counted in profit' },
   editAnimal: { hi: 'पशु बदलें', en: 'Edit animal' },
   purchaseCost: { hi: 'पशु खरीद', en: 'Animal purchases' },
+  totalPurchaseCost: { hi: 'कुल खरीद लागत', en: 'Total purchase cost' },
   investmentNote: {
     hi: 'पशु खरीदने का पैसा लागत में जुड़ा है, इसलिए मुनाफ़ा सही दिखेगा।',
     en: 'Money spent buying animals is counted as cost, so profit is accurate.',
@@ -205,6 +223,7 @@ export const strings = {
   ageYearsMonths: { hi: '{y} साल {m} महीने', en: '{y}y {m}m' },
   careTimeline: { hi: 'देखभाल का रिकॉर्ड', en: 'Care history' },
   milkHistory: { hi: 'दूध का रिकॉर्ड', en: 'Milk history' },
+  allMilkRecords: { hi: 'सारा दूध रिकॉर्ड', en: 'All milk records' },
   costOfKeeping: { hi: 'इस पशु पर खर्च', en: 'Cost of keeping' },
   lifetimeMilk: { hi: 'कुल दूध', en: 'Total milk' },
   activeAnimals: { hi: 'सक्रिय पशु', en: 'Active animals' },

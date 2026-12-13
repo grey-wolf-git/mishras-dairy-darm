@@ -4,15 +4,8 @@ import { useApp } from '../context/AppContext'
 import { useExpensesInRange, useIncomeInRange, useMilkInRange, useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
 import { todayISO, formatDate, formatMoney, repo } from '../db'
-import { Empty, Spinner, TrashIcon, useToast } from '../components/UI'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ExpenseIcon,
-  IncomeIcon,
-  PencilIcon,
-  PlusIcon,
-} from '../components/icons'
+import { Empty, Pager, Spinner, TrashIcon, useToast } from '../components/UI'
+import { ExpenseIcon, IncomeIcon, PencilIcon, PlusIcon } from '../components/icons'
 import DateRange from '../components/DateRange'
 
 const sum = (rows) => rows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
@@ -153,44 +146,7 @@ export default function Money() {
       </div>
 
       {/* Pager sits above the rows so it is always visible on a phone. */}
-      {pageCount > 1 && (
-        <div className="pager">
-          <button
-            type="button"
-            className="pager-btn"
-            disabled={safePage === 0}
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
-            aria-label={t('previous')}
-          >
-            <ChevronLeftIcon size={17} />
-          </button>
-
-          <div className="pager-dots">
-            {Array.from({ length: pageCount }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                className="pager-dot"
-                aria-current={i === safePage ? 'true' : undefined}
-                aria-label={`${t('page')} ${i + 1}`}
-                onClick={() => setPage(i)}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="pager-btn"
-            disabled={safePage >= pageCount - 1}
-            onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-            aria-label={t('next')}
-          >
-            <ChevronRightIcon size={17} />
-          </button>
-        </div>
-      )}
+      <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('money')} />
 
       {(tab === 'expense' ? l1 : l2 || l3) ? (
         <Spinner />

@@ -1,18 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkInRange } from '../hooks/useCollection'
 import { formatDate, formatMoney } from '../db'
-import { Empty, Spinner } from '../components/UI'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MilkIcon,
-  PencilIcon,
-  PlusIcon,
-  SearchIcon,
-} from '../components/icons'
+import { Empty, Pager, Spinner } from '../components/UI'
+import { MilkIcon, PencilIcon, PlusIcon, SearchIcon } from '../components/icons'
 import DateRange from '../components/DateRange'
 
 /**
@@ -37,10 +30,25 @@ export default function MilkRecords() {
     return { key: 'thisYear', from: first, to: today }
   })
   const [search, setSearch] = useState('')
-  const [animalFilter, setAnimalFilter] = useState('all')
+  // The animal's page links here with ?animal=<id> to show just that animal's
+  // records. Seeded from the URL so the filter is already applied on arrival,
+  // and the dropdown still lets it be changed.
+  const [params] = useSearchParams()
+  const [animalFilter, setAnimalFilter] = useState(() => params.get('animal') || 'all')
   // Four records per page keeps the list inside one screen.
   const PAGE_SIZE = 4
   const [page, setPage] = useState(0)
+
+  // Any filter or search change starts again from the first page, otherwise
+  // page 3 of the previous filter could leave the list looking empty.
+  const changeAnimal = (v) => {
+    setAnimalFilter(v)
+    setPage(0)
+  }
+  const changeSearch = (v) => {
+    setSearch(v)
+    setPage(0)
+  }
 
   const bounds = useMemo(() => [span.from, span.to], [span])
 
@@ -94,7 +102,7 @@ export default function MilkRecords() {
       <div className="field-row">
         <div className="field">
           <label>{t('whichAnimal')}</label>
-          <select value={animalFilter} onChange={(e) => setAnimalFilter(e.target.value)}>
+          <select value={animalFilter} onChange={(e) => changeAnimal(e.target.value)}>
             <option value="all">{t('allAnimals')}</option>
             <option value="bulk">{t('bulkTank')}</option>
             {animals.map((a) => (
@@ -114,7 +122,7 @@ export default function MilkRecords() {
             <input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => changeSearch(e.target.value)}
               placeholder={t('searchMilkPlaceholder')}
               aria-label={t('search')}
             />
@@ -131,42 +139,7 @@ export default function MilkRecords() {
         <span>{t('amount')}: <strong className="num">₹{formatMoney(totalAmount)}</strong></span>
       </div>
 
-      {pageCount > 1 && (
-        <div className="pager">
-          <button
-            type="button"
-            className="pager-btn"
-            disabled={safePage === 0}
-            onClick={() => setPage((v) => Math.max(0, v - 1))}
-            aria-label={t('previous')}
-          >
-            <ChevronLeftIcon size={17} />
-          </button>
-          <div className="pager-dots">
-            {Array.from({ length: pageCount }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                className="pager-dot"
-                aria-current={i === safePage ? 'true' : undefined}
-                aria-label={`${t('page')} ${i + 1}`}
-                onClick={() => setPage(i)}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="pager-btn"
-            disabled={safePage >= pageCount - 1}
-            onClick={() => setPage((v) => Math.min(pageCount - 1, v + 1))}
-            aria-label={t('next')}
-          >
-            <ChevronRightIcon size={17} />
-          </button>
-        </div>
-      )}
+      <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('milkRecords')} />
 
       {loading ? (
         <Spinner />

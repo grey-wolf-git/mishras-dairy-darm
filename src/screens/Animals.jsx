@@ -2,19 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
+import { formatMoney, todayISO } from '../db'
 import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
-import { todayISO } from '../db'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MotherIcon,
-  PlusIcon,
-  SearchIcon,
-} from '../components/icons'
+import { ChevronRightIcon, MotherIcon, PlusIcon, SearchIcon } from '../components/icons'
 import {
   Empty,
   MilkBadge,
+  Pager,
   PregnancyBadge,
   Spinner,
   StateFlagBadges,
@@ -69,6 +64,14 @@ export default function Animals() {
   const safePage = Math.min(page, pageCount - 1)
   const pageRows = shown.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
 
+  // What the herd cost to buy, summed from the list already in memory. Animals
+  // born on the farm have no purchasePrice, so they add nothing. Shown against
+  // the whole herd, not the filtered page - it is a total, not a page sum.
+  const totalPurchase = animals.reduce(
+    (t, a) => t + (Number(a.purchasePrice) || 0),
+    0,
+  )
+
   // Any filter or search change starts again from the first page.
   const changeFilter = (v) => {
     setFilter(v)
@@ -122,42 +125,19 @@ export default function Animals() {
         </div>
       </div>
 
-      {pageCount > 1 && (
-        <div className="pager">
-          <button
-            type="button"
-            className="pager-btn"
-            disabled={safePage === 0}
-            onClick={() => setPage((v) => Math.max(0, v - 1))}
-            aria-label={t('previous')}
-          >
-            <ChevronLeftIcon size={17} />
-          </button>
-          <div className="pager-dots">
-            {Array.from({ length: pageCount }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                className="pager-dot"
-                aria-current={i === safePage ? 'true' : undefined}
-                aria-label={`${t('page')} ${i + 1}`}
-                onClick={() => setPage(i)}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="pager-btn"
-            disabled={safePage >= pageCount - 1}
-            onClick={() => setPage((v) => Math.min(pageCount - 1, v + 1))}
-            aria-label={t('next')}
-          >
-            <ChevronRightIcon size={17} />
-          </button>
+      {totalPurchase > 0 && (
+        <div className="total-strip">
+          <span>
+            <span className="emoji-glyph emoji-glyph-sm" aria-hidden="true">
+              🐄
+            </span>
+            {t('totalPurchaseCost')}
+          </span>
+          <strong className="num">₹{formatMoney(totalPurchase)}</strong>
         </div>
       )}
+
+      <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('animals')} />
 
       {loading ? (
         <Spinner />
