@@ -268,26 +268,30 @@ export function StateFlagBadges({ flags }) {
 }
 
 /**
- * A 7-day milk bar chart, drawn as inline SVG — one bar per day, height against
- * that week's peak.
+ * A 7-day milk bar chart — one bar per day, height against that week's peak.
  *
  * Bars rather than a line: each bar is one day's own total, so the height can
  * be read directly against the weekday under it. A line implied a continuous
  * reading between days, which milk is not — nothing is being measured between
  * Tuesday evening and Wednesday morning.
  *
+ * Tapping a bar prints that day's litres above it. The peak is labelled until
+ * something is tapped, so the chart still answers "what was the best day?"
+ * without any interaction. Tapping the selected day again clears back to the
+ * peak label.
+ *
+ * Built from buttons and divs rather than SVG rects. Two reasons: a 22px-wide
+ * rect is a poor touch target, while the whole column — bar, gap and weekday —
+ * can be tappable; and an interactive thing cannot be aria-hidden, so each
+ * column is a real button carrying "Tue 22 L" for a screen reader instead of
+ * being an invisible shape.
+ *
  * `data` is already folded to [{ key, label, value }] by the caller, so this
  * stays a drawing component and never touches records.
- *
- * Deliberately not a charting library: the app ships to phones on patchy
- * signal, and a dependency for seven bars is not worth the bytes. It is not
- * interactive either — the exact numbers live in the legend under it, so this
- * only has to answer "is milk going up or down this week?" at a glance.
- *
- * The numbers are repeated in a screen-reader-only sentence, because the shape
- * of a bar means nothing to someone who cannot see it.
  */
 export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' }) {
+  const [picked, setPicked] = useState(null)
+
   if (!data?.length) return null
 
   const values = data.map((d) => Number(d.value) || 0)
@@ -296,102 +300,47 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
     return <p className="muted">{emptyText}</p>
   }
 
-  // Geometry. 300×92, stretched to the card width by CSS. Shorter than the
-  // 108 it used to be: seven bars do not need a tall field to show a trend,
-  // and the height was pushing the rest of Home below the fold. Bars sit in
-  // equal slots rather than at points, so a bar can never be narrower than the
-  // gap beside it and a zero day still gets its own slot on the axis.
-  const W = 300
-  const H = 92
-  const padX = 6
-  const padTop = 18 // room for the value written above the tallest bar
-  const padBottom = 17 // room for the weekday under each bar
-  const usableW = W - padX * 2
-  const usableH = H - padTop - padBottom
-  const slot = usableW / data.length
-  // 58% of the slot: wide enough to read as a bar, with a gap wide enough that
-  // seven days read as seven separate days.
-  const barW = Math.min(22, slot * 0.58)
+  // The selected bar, falling back to the peak so there is always one number
+  // on the chart. Guarded against a stale index if the week rolls over while
+  // the screen is open.
+  const selected = picked !== null && picked < values.length ? picked : null
+  const labelled = selected !== null ? selected : values.indexOf(peak)
 
-  const bars = values.map((v, i) => {
-    const cx = padX + slot * i + slot / 2
-    const h = (v / peak) * usableH
-    return {
-      cx,
-      x: cx - barW / 2,
-      y: padTop + usableH - h,
-      h,
-      v,
-      day: data[i],
-      // The peak bar is the one worth labelling; labelling every bar at this
-      // width collides in Hindi and English alike.
-      isPeak: v === peak,
-    }
-  })
-
-  const baseline = padTop + usableH
+  const fmt = (v) => `${v}${unit ? ` ${unit}` : ''}`
 
   return (
     <div className="chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="presentation" aria-hidden="true">
-        <defs>
-          <linearGradient id="milk-bar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--green-500)" />
-            <stop offset="100%" stopColor="var(--green-700)" />
-          </linearGradient>
-        </defs>
-
-        {/* baseline */}
-        <line
-          x1={padX}
-          y1={baseline}
-          x2={W - padX}
-          y2={baseline}
-          stroke="var(--border)"
-          strokeWidth="1"
-        />
-
-        {bars.map((b) => (
-          <g key={b.day.key}>
-            {/* A zero day keeps a faint stub so the axis stays readable and
-                the gap reads as "no milk", not as a missing day. */}
-            <rect
-              x={b.x}
-              y={b.h > 0 ? b.y : baseline - 1.2}
-              width={barW}
-              height={b.h > 0 ? b.h : 1.2}
-              rx={Math.min(3, barW / 2)}
-              fill={b.h > 0 ? 'url(#milk-bar)' : 'var(--border-strong)'}
-            />
-            {/* The peak value, written above its bar with the unit, so the
-                axis reads as litres against days without a legend. */}
-            {b.isPeak && (
-              <text
-                x={b.cx}
-                y={b.y - 6}
-                textAnchor="middle"
-                fontSize="10"
-                fontWeight="700"
-                fill="var(--green-800)"
-              >
-                {b.v}
-                {unit ? ` ${unit}` : ''}
-              </text>
-            )}
-            {/* Weekday under each bar. */}
-            <text
-              x={b.cx}
-              y={H - 4}
-              textAnchor="middle"
-              fontSize="9.5"
-              fontWeight="600"
-              fill="var(--text-faint)"
+      <div className="chart-bars">
+        {data.map((d, i) => {
+          const v = values[i]
+          const isLabelled = i === labelled
+          return (
+            <button
+              key={d.key}
+              type="button"
+              className={`chart-col${isLabelled ? ' is-labelled' : ''}`}
+              aria-label={`${d.label} ${fmt(v)}`}
+              aria-pressed={selected === i}
+              onClick={() => setPicked((p) => (p === i ? null : i))}
             >
-              {b.day.label}
-            </text>
-          </g>
-        ))}
-      </svg>
+              {/* Reserved space whether or not this bar is labelled, so the
+                  bars never shift as the number moves between them. */}
+              <span className="chart-col-value">{isLabelled ? fmt(v) : ''}</span>
+
+              {/* A zero day keeps a faint stub so the axis stays readable and
+                  the gap reads as "no milk", not as a missing day. */}
+              <span className="chart-col-track">
+                <span
+                  className={`chart-col-fill${v > 0 ? '' : ' is-empty'}`}
+                  style={{ height: `${Math.max((v / peak) * 100, 2)}%` }}
+                />
+              </span>
+
+              <span className="chart-col-label">{d.label}</span>
+            </button>
+          )
+        })}
+      </div>
 
       <p className="sr-only">
         {data.map((d) => `${d.label} ${d.value}`).join(labelSeparator)}

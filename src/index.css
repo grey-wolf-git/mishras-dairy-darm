@@ -1985,11 +1985,104 @@ a {
   margin-top: 4px;
 }
 
-.chart svg {
-  display: block;
+/* One column per day. The whole column is the button, so the tap target is
+   the full width of the slot rather than the 22px-wide bar inside it. */
+.chart-bars {
+  display: flex;
+  align-items: stretch;
+  /* Fixed, not content-driven: the value line above each bar keeps its own
+     height even on unlabelled days, so the bars never jump when the number
+     moves from one day to another. 84px of bar + 18 for the value + 16 for
+     the weekday, which is about the height the old SVG took. */
+  height: 118px;
+  gap: 0;
+}
+
+.chart-col {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  transition: background-color 0.12s ease;
+}
+
+.chart-col:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 1px;
+}
+
+/* The number above a bar. Always present, empty when not selected, so
+   selecting a different day does not change any bar's height. */
+.chart-col-value {
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--green-800);
+  white-space: nowrap;
+  height: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The track is the full height of the plotting area; the fill sits at its
+   bottom and grows upward. flex takes whatever the value line and weekday
+   leave over, so the two never squeeze the bars to nothing on a short card. */
+.chart-col-track {
+  flex: 1 1 auto;
   width: 100%;
-  height: auto;
-  overflow: visible;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+}
+
+.chart-col-fill {
+  width: 64%;
+  max-width: 20px;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, var(--green-500), var(--green-700));
+  transition: height 0.18s ease, background 0.12s ease;
+}
+
+/* A day with no record: a flat grey stub, so the gap reads as "no milk"
+   rather than as a missing day. */
+.chart-col-fill.is-empty {
+  background: var(--border-strong);
+  border-radius: 2px;
+}
+
+.chart-col-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* The selected column gets a tint behind it and a darker weekday, so it is
+   obvious which bar the number above belongs to. */
+.chart-col.is-labelled {
+  background: var(--green-50);
+}
+
+.chart-col.is-labelled .chart-col-label {
+  color: var(--green-800);
+  font-weight: 700;
+}
+
+.chart-col.is-labelled .chart-col-fill {
+  background: linear-gradient(180deg, var(--green-500), var(--green-800));
 }
 
 .chart-legend {
