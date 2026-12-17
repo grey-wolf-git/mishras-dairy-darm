@@ -167,8 +167,8 @@ export const strings = {
   // ---- destructive actions, stated plainly ----
   deleteAnimal: { hi: 'यह पशु हमेशा के लिए हटाएँ', en: 'Delete this animal permanently' },
   deleteAnimalNote: {
-    hi: 'हटाने पर इस पशु का पूरा रिकॉर्ड (दूध, खर्च, देखभाल) भी हट जाएगा। इसकी जगह “बेच दिया” या “मर गया” चुनना बेहतर है — तब हिसाब सुरक्षित रहता है।',
-    en: 'This also deletes its milk, expense and care records. Choosing "Sold" or "Died" instead keeps the history intact.',
+    hi: 'हटाने पर इस पशु का पूरा रिकॉर्ड (दूध, खर्च) भी हट जाएगा। इसकी जगह “बेच दिया” या “मर गया” चुनना बेहतर है — तब हिसाब सुरक्षित रहता है।',
+    en: 'This also deletes its milk and expense records. Choosing "Sold" or "Died" instead keeps the history intact.',
   },
   confirmDeleteAnimal: {
     hi: '{name} और उसका पूरा रिकॉर्ड हमेशा के लिए हट जाएगा। पक्का करना है?',
@@ -192,6 +192,8 @@ export const strings = {
   statusDied: { hi: 'मर गया', en: 'Died' },
 
   // ---- reproduction / lactation flags ----
+  milkState: { hi: 'दूध', en: 'Milk' },
+  breedingState: { hi: 'गर्भ', en: 'Breeding' },
   lactating: { hi: 'दूध दे रही है', en: 'Lactating' },
   notLactating: { hi: 'दूध नहीं दे रही', en: 'Not lactating' },
   pregnant: { hi: 'गर्भवती', en: 'Pregnant' },
@@ -210,9 +212,6 @@ export const strings = {
     en: 'e.g. HF, Jersey, Murrah, Sahiwal, Gir',
   },
   ageYearsMonths: { hi: '{y} साल {m} महीने', en: '{y}y {m}m' },
-  careTimeline: { hi: 'देखभाल का रिकॉर्ड', en: 'Care history' },
-  milkHistory: { hi: 'दूध का रिकॉर्ड', en: 'Milk history' },
-  allMilkRecords: { hi: 'सारा दूध रिकॉर्ड', en: 'All milk records' },
   costOfKeeping: { hi: 'इस पशु पर खर्च', en: 'Cost of keeping' },
   lifetimeMilk: { hi: 'कुल दूध', en: 'Total milk' },
   activeAnimals: { hi: 'सक्रिय पशु', en: 'Active animals' },
@@ -315,20 +314,6 @@ export const strings = {
   srcMilk: { hi: 'दूध की बिक्री', en: 'Milk sale' },
   srcAnimalSale: { hi: 'पशु बेचा', en: 'Animal sale' },
   srcOther: { hi: 'अन्य', en: 'Other' },
-
-  // ---- care events ----
-  addCare: { hi: 'देखभाल दर्ज करें', en: 'Add care event' },
-  careType: { hi: 'क्या हुआ', en: 'What happened' },
-  careVaccination: { hi: 'टीका', en: 'Vaccination' },
-  careIllness: { hi: 'बीमारी', en: 'Illness' },
-  careTreatment: { hi: 'इलाज', en: 'Treatment' },
-  careAI: { hi: 'कृत्रिम गर्भाधान (AI)', en: 'Insemination (AI)' },
-  carePregnancyCheck: { hi: 'गर्भ जाँच', en: 'Pregnancy check' },
-  careCalving: { hi: 'बच्चा हुआ', en: 'Calving' },
-  careDryOff: { hi: 'दूध बंद किया', en: 'Dry off' },
-  details: { hi: 'ब्यौरा', en: 'Details' },
-  cost: { hi: 'खर्च (₹)', en: 'Cost (₹)' },
-  nextDue: { hi: 'अगली तारीख', en: 'Next due date' },
 
   // ---- reports ----
   reports: { hi: 'रिपोर्ट', en: 'Reports' },
@@ -474,8 +459,8 @@ export const strings = {
   },
   removePerson: { hi: 'इस व्यक्ति को हटाएँ', en: 'Remove this person' },
   ownerCanDoAll: {
-    hi: 'मालिक हर चीज़ जोड़, बदल और हटा सकता है — पशु, दूध, खर्च, देखभाल और लोग। मज़दूर दर्ज कर सकते हैं, मिटा नहीं सकते।',
-    en: 'The owner can add, edit and delete everything — animals, milk, expenses, care and people. Workers can record but not delete.',
+    hi: 'मालिक हर चीज़ जोड़, बदल और हटा सकता है — पशु, दूध, खर्च और लोग। मज़दूर दर्ज कर सकते हैं, मिटा नहीं सकते।',
+    en: 'The owner can add, edit and delete everything — animals, milk, expenses and people. Workers can record but not delete.',
   },
   claimOwner: { hi: 'मुझे मालिक बनाएँ', en: 'Make me the owner' },
   claimOwnerHint: {

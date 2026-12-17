@@ -1,6 +1,6 @@
 # Mishra's Dairy Farm
 
-Milk, animal, care and money records for a dairy farm (cows, buffaloes, calves).
+Milk, animal and money records for a dairy farm (cows, buffaloes, calves).
 Built for ~5 users on phones, with a Hindi / English interface.
 **The brand name is always English, in every language** (`src/components/Logo.jsx`
 → `BRAND_NAME`).
@@ -36,7 +36,7 @@ localStorage. You can click through the whole app and try it out right away.
 |---|---|
 | **Home** | Today's milk (morning/evening), animals needing attention, month income/expense/profit |
 | **Milk** | Record milk — whole tank in one number, or per animal |
-| **Animals** | Profiles, status, lactation + pregnancy, breed, care timeline, milk history, cost per animal |
+| **Animals** | Profiles, status, lactation + pregnancy, breed, cost per animal |
 | **Money** | Expenses and income, marked **shared (whole farm)** or **for one animal** |
 | **Reports** | Monthly litres, income, expenses by category, profit, and profit per animal |
 | **Settings** | Language toggle, sign out |
@@ -91,7 +91,6 @@ milk/{id}        date 'YYYY-MM-DD', session(morning|evening), animalId|null,
                  litres, fat, rate, amount, sold, soldTo
 expenses/{id}    date, amount, category, scope(shared|animal), animalId|null, note
 income/{id}      date, amount, source, animalId|null, note
-careEvents/{id}  animalId, date, type, details, cost, nextDueDate
 ```
 
 Two deliberate decisions:

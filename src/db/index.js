@@ -14,7 +14,6 @@ export const COLLECTIONS = {
   milk: 'milk',
   expenses: 'expenses',
   income: 'income',
-  careEvents: 'careEvents',
   settings: 'settings',
 }
 

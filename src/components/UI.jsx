@@ -370,10 +370,16 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
  * reader; both slides stay in the document and both stay reachable.
  *
  * `slides` is [{ key, label, node }].
+ *
+ * `fit` makes the carousel take the height its parent has spare and scroll a
+ * long slide inside itself instead of growing past the bottom of the screen -
+ * see `.carousel.is-fit` in index.css. Off by default, because a chart slide
+ * should be as tall as the chart needs, not as tall as the viewport allows.
  */
-export function Carousel({ slides, label }) {
+export function Carousel({ slides, label, fit = false }) {
   const [index, setIndex] = useState(0)
   const trackRef = useRef(null)
+  const lastIndexRef = useRef(0)
 
   if (!slides?.length) return null
 
@@ -387,6 +393,8 @@ export function Carousel({ slides, label }) {
     if (!track) return
     const clamped = Math.max(0, Math.min(slides.length - 1, i))
     track.scrollLeft = clamped * track.clientWidth
+    if (fit) track.scrollTop = 0
+    lastIndexRef.current = clamped
     setIndex(clamped)
   }
 
@@ -397,11 +405,17 @@ export function Carousel({ slides, label }) {
     const track = trackRef.current
     if (!track || !track.clientWidth) return
     const next = Math.round(track.scrollLeft / track.clientWidth)
-    if (next !== index) setIndex(next)
+    if (next === index) return
+    setIndex(next)
+    // In fit mode one element - the track - scrolls in both directions, so
+    // arriving at a slide has to start that slide at its top. Only a real
+    // change of slide resets it, so scrolling within a slide is kept.
+    if (fit && next !== lastIndexRef.current) track.scrollTop = 0
+    lastIndexRef.current = next
   }
 
   return (
-    <div className={`carousel${slides.length < 2 ? ' is-single' : ''}`}>
+    <div className={`carousel${slides.length < 2 ? ' is-single' : ''}${fit ? ' is-fit' : ''}`}>
       <div
         className="carousel-track"
         ref={trackRef}

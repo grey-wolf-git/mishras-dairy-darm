@@ -100,13 +100,6 @@ export function useIncomeForMonth(bounds) {
   })
 }
 
-/** Care events due on or before a date - the reminder list. */
-export function useCareDue(onOrBefore) {
-  return useCollection('careEvents', {
-    where: [['nextDueDate', '<=', onOrBefore]],
-  })
-}
-
 /**
  * All-time total of a numeric field in a collection.
  *

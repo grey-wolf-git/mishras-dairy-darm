@@ -204,6 +204,114 @@ a {
   animation: fade 0.2s ease-out;
 }
 
+/* ---------- viewport-fit screens ----------
+   A screen that has to fit without a vertical scroll: the animal record is one
+   of them, because Save has to stay reachable under the carousel instead of
+   living 250px below the fold.
+
+   The screen claims the height .app-main has to give and becomes a column, so
+   the one flexible element in it (the carousel) can take up the slack and
+   scroll its own content. Nothing here sets a pixel height: the app shell is
+   already exactly one viewport (100svh, with the fixed bottom nav's space
+   reserved on .app-main), so "fill what is left" is the same as "fit the
+   screen" at every phone size, with no measuring and no reflow on rotate.
+
+   `.screen.is-fitted > *` stays fixed-size and `min-height: 0` stops a tall
+   child from pushing the column past the viewport - that flexbox default
+   (min-height: auto) is the whole reason this needs to be stated. */
+.screen.is-fitted {
+  display: flex;
+  flex-direction: column;
+  /* A definite height, not just a minimum: min-height alone lets the column
+     grow to fit its content, which is exactly the overflow this is meant to
+     prevent. .app-main is one viewport tall with the nav's space already
+     reserved as padding, so 100% here is "everything above the nav". */
+  height: 100%;
+  min-height: 0;
+  /* The page-transition fade makes the screen a containing block and a
+     composited layer for 200ms. Everywhere else that is a pleasant entrance;
+     here it can repaint the scroll pane at a stale offset as it settles. */
+  animation: none;
+}
+
+.screen.is-fitted > * {
+  flex: 0 0 auto;
+}
+
+.screen.is-fitted > .carousel.is-fit {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The track is the one element that scrolls, in both directions: sideways it
+   pages between slides, vertically it carries a slide whose form is taller
+   than the space left for it. One scroller rather than a per-slide scroll pane
+   inside a scrolling track - nested scrollers on opposite axes are where
+   mobile browsers start painting slides at stale offsets. */
+.carousel.is-fit .carousel-track {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  /* A phone held sideways leaves very little column to share - about 330px
+     once the header and nav have taken theirs - and a pane that short turns
+     every field into a scroll hunt. Below this floor the screen stops being a
+     fixed column and scrolls like any other: height: auto on .is-fitted (see
+     the max-height query at the end of this block) lets the carousel size to
+     its content again. */
+  min-block-size: 230px;
+}
+
+/* Every slide keeps the height of the tallest one. That is what makes the
+   track's vertical scroll meaningful: without it each slide would be its own
+   height and the pane would jump as you paged across. */
+.carousel.is-fit .carousel-slide {
+  align-self: stretch;
+}
+
+.carousel.is-fit .carousel-dots {
+  flex: 0 0 auto;
+}
+
+/* The save row sits under the dots, so it is the last thing in the column and
+   the first thing to keep its space. */
+.screen.is-fitted > .screen-actions {
+  padding-top: 14px;
+  flex: 0 0 auto;
+}
+
+/* A very short viewport - a phone held sideways, or a landscape window on a
+   laptop - cannot give the carousel its floor and the save row both. There,
+   fitting the screen is the wrong goal and the honest answer is the ordinary
+   one: the page scrolls, and every slide lays out at its natural height so
+   nothing is trapped in a pane a few lines tall.
+
+   The condition is the floor plus the column's fixed parts: 230px of track,
+   the title's ~37px, the dots' 30px and the save row's 63px. */
+@media (max-height: 400px) {
+  .screen.is-fitted {
+    height: auto;
+  }
+
+  .screen.is-fitted > .carousel.is-fit {
+    flex: 0 0 auto;
+  }
+
+  .carousel.is-fit .carousel-track {
+    min-block-size: 0;
+    overflow-y: visible;
+  }
+
+  /* At natural height the slides differ, so they must not be stretched to a
+     common one - the tallest would otherwise decide the height of every page. */
+  .carousel.is-fit .carousel-slide {
+    align-self: flex-start;
+  }
+}
+
 @keyframes fade {
   from {
     opacity: 0;
@@ -1082,6 +1190,138 @@ a {
 .form-group-body .field select:focus,
 .form-group-body .field textarea:focus {
   background: var(--surface);
+}
+
+/* Name and tag sit as a thin strip at the top of the animal record, above the
+   grouped card: compact padding and a slightly bolder value so the row reads
+   as the animal's heading rather than two ordinary form fields. */
+.animal-head-fields .field {
+  margin-bottom: 10px;
+}
+
+.animal-head-fields .field > label {
+  font-size: 0.76rem;
+  margin-bottom: 3px;
+}
+
+.animal-head-fields .field input {
+  padding: 8px 10px;
+  min-height: 38px;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+/* The animal at a glance: four tinted tiles for health status, milk state,
+   pregnancy and breed. A 2x2 grid keeps each value on one line at phone width
+   (four columns squeezed "Not lactating" into two lines on a 320px screen).
+   Tints follow the badge palette so a tile and its badge agree on colour. */
+.animal-status-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.status-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 11px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.status-tile-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  line-height: 1.3;
+}
+
+.status-tile-value {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.status-tile.is-healthy {
+  background: var(--green-50);
+  border-color: var(--green-100);
+}
+.status-tile.is-healthy .status-tile-label,
+.status-tile.is-healthy .status-tile-value {
+  color: var(--green-800);
+}
+
+.status-tile.is-ill {
+  background: var(--red-50);
+  border-color: var(--red-100);
+}
+.status-tile.is-ill .status-tile-label,
+.status-tile.is-ill .status-tile-value {
+  color: var(--red-600);
+}
+
+.status-tile.is-needs_care {
+  background: var(--amber-50);
+  border-color: var(--amber-100);
+}
+.status-tile.is-needs_care .status-tile-label,
+.status-tile.is-needs_care .status-tile-value {
+  color: var(--amber-700);
+}
+
+.status-tile.is-sold,
+.status-tile.is-died {
+  background: #f5f4f0;
+  border-color: #e7e5e0;
+}
+.status-tile.is-sold .status-tile-label,
+.status-tile.is-sold .status-tile-value,
+.status-tile.is-died .status-tile-label,
+.status-tile.is-died .status-tile-value {
+  color: #57534e;
+}
+
+.status-tile.is-milk {
+  background: var(--green-50);
+  border-color: var(--green-100);
+}
+.status-tile.is-milk .status-tile-label,
+.status-tile.is-milk .status-tile-value {
+  color: var(--green-800);
+}
+
+.status-tile.is-dry,
+.status-tile.is-open {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+.status-tile.is-dry .status-tile-label,
+.status-tile.is-dry .status-tile-value,
+.status-tile.is-open .status-tile-label,
+.status-tile.is-open .status-tile-value {
+  color: #64748b;
+}
+
+.status-tile.is-pregnant {
+  background: #faf5ff;
+  border-color: #e9d5ff;
+}
+.status-tile.is-pregnant .status-tile-label,
+.status-tile.is-pregnant .status-tile-value {
+  color: #7e22ce;
+}
+
+.status-tile.is-breed .status-tile-value {
+  color: var(--green-900);
 }
 
 /* ---------- collapsible "more details" block ---------- */

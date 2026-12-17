@@ -6,8 +6,8 @@ rules_version = '2';
 //
 //   super_owner - everything: manage people (including other owners) and
 //                 delete animals outright
-//   owner       - full records access: add, EDIT and delete milk, money,
-//                 care entries
+//   owner       - full records access: add, EDIT and delete milk and money
+//                 entries
 //   worker      - records daily work; cannot edit or delete existing records
 //
 // Nobody without a login can do anything. Logins are created by a super owner
@@ -71,12 +71,6 @@ service cloud.firestore {
     }
 
     match /income/{doc} {
-      allow read: if signedIn();
-      allow create: if signedIn();
-      allow update, delete: if canEdit();
-    }
-
-    match /careEvents/{doc} {
       allow read: if signedIn();
       allow create: if signedIn();
       allow update, delete: if canEdit();

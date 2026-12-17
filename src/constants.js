@@ -78,16 +78,6 @@ export const INCOME_SOURCES = [
   { value: 'other', labelKey: 'srcOther' },
 ]
 
-export const CARE_TYPES = [
-  { value: 'vaccination', labelKey: 'careVaccination' },
-  { value: 'illness', labelKey: 'careIllness' },
-  { value: 'treatment', labelKey: 'careTreatment' },
-  { value: 'ai', labelKey: 'careAI' },
-  { value: 'pregnancy_check', labelKey: 'carePregnancyCheck' },
-  { value: 'calving', labelKey: 'careCalving' },
-  { value: 'dry_off', labelKey: 'careDryOff' },
-]
-
 export const SESSIONS = [
   { value: 'morning', labelKey: 'morning' },
   { value: 'evening', labelKey: 'evening' },
