@@ -94,19 +94,6 @@ export default function Milk() {
           />
         </Field>
 
-        {mode === 'per_animal' && (
-          <Field label={t('selectAnimal')}>
-            <select value={animalId} onChange={(e) => setAnimalId(e.target.value)}>
-              <option value="">— {t('selectAnimal')} —</option>
-              {milking.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-
         {/* Required, side by side: the two numbers every entry needs. */}
         <div className="field-row">
           <Field label={t('litres')}>
@@ -119,7 +106,6 @@ export default function Milk() {
               onChange={(e) => setLitres(e.target.value)}
               placeholder="0"
               style={{ fontSize: '1.35rem', fontWeight: 700, textAlign: 'center' }}
-              autoFocus
             />
           </Field>
           <Field label={t('rate')}>
@@ -136,14 +122,29 @@ export default function Milk() {
           </Field>
         </div>
 
-        {/* Optional, side by side. */}
+        {/* Fat gets its own full-width row. */}
+        <Field label={t('fat')} hint={t('optional')}>
+          <input type="number" inputMode="decimal" step="0.1" value={fat} onChange={(e) => setFat(e.target.value)} />
+        </Field>
+
+        {/* Sold-to and animal share the last row: both are optional, and the
+            animal select only appears in per-animal mode. */}
         <div className="field-row">
-          <Field label={t('fat')} hint={t('optional')}>
-            <input type="number" inputMode="decimal" step="0.1" value={fat} onChange={(e) => setFat(e.target.value)} />
-          </Field>
           <Field label={t('soldTo')} hint={t('optional')}>
             <input value={soldTo} onChange={(e) => setSoldTo(e.target.value)} placeholder={t('optional')} />
           </Field>
+          {mode === 'per_animal' && (
+            <Field label={t('selectAnimal')}>
+              <select value={animalId} onChange={(e) => setAnimalId(e.target.value)}>
+                <option value="">— {t('selectAnimal')} —</option>
+                {milking.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
         </div>
 
         {amount && (

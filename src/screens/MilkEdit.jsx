@@ -150,20 +150,22 @@ export default function MilkEdit() {
           </Field>
         </div>
 
-        <Field label={t('selectAnimal')} hint={t('optional')}>
-          <select value={value.animalId} onChange={(e) => set('animalId', e.target.value)}>
-            <option value="">{t('bulkTank')}</option>
-            {milking.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <div className="field-row">
+          <Field label={t('selectAnimal')} hint={t('optional')}>
+            <select value={value.animalId} onChange={(e) => set('animalId', e.target.value)}>
+              <option value="">{t('bulkTank')}</option>
+              {milking.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
+                </option>
+              ))}
+            </select>
+          </Field>
 
-        <Field label={t('soldTo')} hint={t('optional')}>
-          <input value={value.soldTo} onChange={(e) => set('soldTo', e.target.value)} />
-        </Field>
+          <Field label={t('soldTo')} hint={t('optional')}>
+            <input value={value.soldTo} onChange={(e) => set('soldTo', e.target.value)} />
+          </Field>
+        </div>
 
         {amount > 0 && (
           <div className="card" style={{ background: 'var(--green-50)', borderColor: '#bbf7d0', marginBottom: 14 }}>
