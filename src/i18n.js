@@ -200,6 +200,8 @@ export const strings = {
   notPregnant: { hi: 'गर्भवती नहीं', en: 'Not pregnant' },
   yes: { hi: 'हाँ', en: 'Yes' },
   no: { hi: 'नहीं', en: 'No' },
+  pregnantSince: { hi: 'गर्भ ठहरने की तारीख', en: 'Pregnancy date' },
+  predictedCalving: { hi: 'अनुमानित बच्चा तारीख', en: 'Predicted delivery' },
   expectedCalving: { hi: 'बच्चा होने की संभावित तारीख', en: 'Expected calving' },
   daysToCalving: { hi: 'दिन बाकी', en: 'days to go' },
   lastCalving: { hi: 'पिछला बच्चा', en: 'Last calving' },

@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import { ANIMAL_STATUSES, ANIMAL_TYPES, BREED_SUGGESTIONS } from '../constants'
 import { repo, todayISO, formatDate, formatMoney } from '../db'
-import { ageFromDob, animalState, minusDays } from '../lib/animalState'
+import { ageFromDob, animalState, minusDays, predictCalvingDate } from '../lib/animalState'
 import {
   Carousel,
   Field,
@@ -15,6 +15,85 @@ import {
   YesNo,
 } from '../components/UI'
 import { ExpenseIcon, MilkIcon } from '../components/icons'
+
+/**
+ * Breed field: a text input with its own suggestion menu, so a breed can be
+ * picked from the list or typed when it is not there. The text is the value
+ * either way - typing keeps whatever was typed; picking fills it in.
+ *
+ * A <datalist> does both but looks like a plain text box and on mobile is
+ * an unpredictable native popup. This is the same idea with an explicit
+ * arrow: the list opens only on the arrow (or when the field is focused and
+ * the list hasn't been dismissed), and filtering keeps it short.
+ */
+function BreedField({
+  value,
+  options,
+  placeholder,
+  open,
+  onOpen,
+  onChange,
+  onPick,
+}) {
+  const { t } = useApp()
+  const boxRef = useRef(null)
+
+  // Close the menu on any tap outside the field. Pointerdown rather than
+  // click, so tapping a suggestion does not first blur the input and close
+  // the list before the pick lands.
+  useEffect(() => {
+    if (!open) return undefined
+    const onDoc = (e) => {
+      if (boxRef.current && !boxRef.current.contains(e.target)) onOpen(false)
+    }
+    document.addEventListener('pointerdown', onDoc)
+    return () => document.removeEventListener('pointerdown', onDoc)
+  }, [open, onOpen])
+
+  const q = String(value || '').trim().toLowerCase()
+  const shown = q
+    ? options.filter((b) => b.toLowerCase().includes(q) && b.toLowerCase() !== q)
+    : options
+
+  return (
+    <div className="breed-field" ref={boxRef}>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={t('breed')}
+        autoComplete="off"
+        onFocus={() => onOpen(true)}
+      />
+      <button
+        type="button"
+        className="breed-field-toggle"
+        aria-label={t('breed')}
+        aria-expanded={open}
+        onClick={() => onOpen(!open)}
+      >
+        <span aria-hidden="true" className="breed-field-caret" />
+      </button>
+      {open && shown.length > 0 && (
+        <ul className="breed-field-menu" role="listbox" aria-label={t('breed')}>
+          {shown.map((b) => (
+            <li key={b}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={b === value}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onPick(b)}
+              >
+                {b}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 /** Label key for a stored status value, tolerating old 'pregnant'/'dry' rows. */
 function statusLabelKey(status) {
@@ -48,6 +127,10 @@ const blankAnimal = () => ({
   lactating: true,
   pregnant: false,
   lastCalvingDate: '',
+  // The date the animal was bred / confirmed pregnant. The expected calving
+  // date is predicted from it and the animal's type (cow 283 days, buffalo
+  // 310), so only this one date is asked for.
+  pregnantSince: '',
   expectedCalvingDate: '',
   lactationNo: '',
 })
@@ -111,12 +194,14 @@ function AnimalEditor({ animal, allAnimals }) {
           lactating: animal.lactating === true,
           pregnant: animal.pregnant === true,
           lastCalvingDate: animal.lastCalvingDate ?? '',
+          pregnantSince: animal.pregnantSince ?? '',
           expectedCalvingDate: animal.expectedCalvingDate ?? '',
           lactationNo: animal.lactationNo ?? '',
         }
       : {}),
   }))
   const [busy, setBusy] = useState(false)
+  const [breedOpen, setBreedOpen] = useState(false)
   const savingRef = useRef(false)
 
   const scope = [['animalId', '==', id ?? '__new__']]
@@ -186,9 +271,28 @@ function AnimalEditor({ animal, allAnimals }) {
   const ownExpense = expenseRows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
   const state = animalState(form, today)
   const age = ageFromDob(form.dob, today)
-  const dryOffDate = form.expectedCalvingDate
-    ? minusDays(form.expectedCalvingDate, 60)
+  // Predict the delivery date from the pregnancy date + animal type. Falls
+  // back to a manually stored expectedCalvingDate for older records that
+  // have no pregnancy date.
+  const predictedCalvingDate = form.pregnantSince
+    ? predictCalvingDate(form.pregnantSince, form.type)
     : ''
+  const effectiveCalvingDate = predictedCalvingDate || form.expectedCalvingDate || ''
+  const dryOffDate = effectiveCalvingDate
+    ? minusDays(effectiveCalvingDate, 60)
+    : ''
+  // Keep the stored expected date in step with the prediction so the list,
+  // dashboard and milk pickers all agree without a separate Save tap.
+  const setPregnantSince = (date) => {
+    const predicted = date ? predictCalvingDate(date, form.type) : ''
+    setForm((f) => ({ ...f, pregnantSince: date, expectedCalvingDate: predicted }))
+    if (isEdit) repo.update('animals', id, { pregnantSince: date, expectedCalvingDate: predicted })
+  }
+  const setType = (type) => {
+    const predicted = form.pregnantSince ? predictCalvingDate(form.pregnantSince, type) : ''
+    setForm((f) => ({ ...f, type, expectedCalvingDate: predicted || f.expectedCalvingDate }))
+    if (isEdit && predicted) repo.update('animals', id, { type, expectedCalvingDate: predicted })
+  }
   const breeds = BREED_SUGGESTIONS[form.type] ?? []
 
   const breedOptions = Array.from(
@@ -234,7 +338,7 @@ function AnimalEditor({ animal, allAnimals }) {
         <Segmented
           value={form.type}
           options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
-          onChange={(v) => setForm((f) => ({ ...f, type: v }))}
+          onChange={setType}
           label={t('animalType')}
         />
       </Field>
@@ -386,6 +490,15 @@ function AnimalEditor({ animal, allAnimals }) {
   // One block for both states. Expected calving only exists once the animal is
   // marked pregnant; keying it means flipping "pregnant" to yes re-opens the
   // block on the field that just appeared, instead of leaving it shut.
+  const predictedCalvingReadout = (
+    <div className="calving-prediction" aria-live="polite">
+      <span className="calving-prediction-label">{t('predictedCalving')}</span>
+      <strong className="calving-prediction-value">
+        {effectiveCalvingDate ? formatDate(effectiveCalvingDate, lang) : t('optional')}
+      </strong>
+    </div>
+  )
+
   const calvingGroup = (
     <MoreDetails
       key={form.pregnant ? 'pregnant' : 'open'}
@@ -394,16 +507,24 @@ function AnimalEditor({ animal, allAnimals }) {
       hint={form.pregnant ? undefined : t('optional')}
     >
       {form.pregnant && (
-        <Field
-          label={t('expectedCalving')}
-          hint={dryOffDate ? `${t('dueForDryOff')}: ${formatDate(dryOffDate, lang)}` : t('optional')}
-        >
-          <input
-            type="date"
-            value={form.expectedCalvingDate}
-            onChange={(e) => set('expectedCalvingDate', e.target.value)}
-          />
-        </Field>
+        <>
+          <Field
+            label={t('pregnantSince')}
+            hint={
+              dryOffDate
+                ? `${t('dueForDryOff')}: ${formatDate(dryOffDate, lang)}`
+                : t('optional')
+            }
+          >
+            <input
+              type="date"
+              value={form.pregnantSince}
+              onChange={(e) => setPregnantSince(e.target.value)}
+              max={today}
+            />
+          </Field>
+          {predictedCalvingReadout}
+        </>
       )}
       <div className="field-row">
         <Field label={t('lastCalving')} hint={t('optional')}>
@@ -532,17 +653,30 @@ function AnimalEditor({ animal, allAnimals }) {
                   </div>
                 </div>
 
-                <FormGroup title={t('groupAnimal')}>
+                <FormGroup className="animal-quick-form" title={t('groupAnimal')}>
+                  <Field label={t('animalType')}>
+                    <Segmented
+                      value={form.type}
+                      options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
+                      onChange={setType}
+                      label={t('animalType')}
+                    />
+                  </Field>
+
                   <div className="field-row">
                     <Field label={t('breed')}>
-                      <select value={form.breed} onChange={(e) => set('breed', e.target.value)}>
-                        <option value="">{t('optional')}</option>
-                        {breedOptions.map((b) => (
-                          <option key={b} value={b}>
-                            {b}
-                          </option>
-                        ))}
-                      </select>
+                      <BreedField
+                        value={form.breed}
+                        options={breedOptions}
+                        placeholder={breeds[0] ?? ''}
+                        open={breedOpen}
+                        onOpen={setBreedOpen}
+                        onChange={(v) => set('breed', v)}
+                        onPick={(b) => {
+                          set('breed', b)
+                          setBreedOpen(false)
+                        }}
+                      />
                     </Field>
                     {statusQuickSelect}
                   </div>
@@ -575,16 +709,19 @@ function AnimalEditor({ animal, allAnimals }) {
                       <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
                     </Field>
                     <Field
-                      label={t('expectedCalving')}
+                      label={t('pregnantSince')}
                       hint={dryOffDate ? `${t('dueForDryOff')}: ${formatDate(dryOffDate, lang)}` : t('optional')}
                     >
                       <input
                         type="date"
-                        value={form.expectedCalvingDate}
-                        onChange={(e) => set('expectedCalvingDate', e.target.value)}
+                        value={form.pregnantSince}
+                        onChange={(e) => setPregnantSince(e.target.value)}
+                        max={today}
                       />
                     </Field>
                   </div>
+
+                  {form.pregnant && predictedCalvingReadout}
                 </FormGroup>
               </>
             ),
@@ -594,11 +731,11 @@ function AnimalEditor({ animal, allAnimals }) {
             label: t('groupMilk'),
             node: (
               <>
-                {state.pregnant && state.daysToCalving != null && state.daysToCalving >= 0 && (
+                {state.pregnant && effectiveCalvingDate && state.daysToCalving != null && state.daysToCalving >= 0 && (
                   <div className="card" style={{ background: 'var(--green-50)', borderColor: '#bbf7d0' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span className="muted">{t('expectedCalving')}</span>
-                      <strong className="num">{formatDate(form.expectedCalvingDate, lang)}</strong>
+                      <span className="muted">{t('predictedCalving')}</span>
+                      <strong className="num">{formatDate(effectiveCalvingDate, lang)}</strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
                       <span className="muted" />
@@ -651,14 +788,6 @@ function AnimalEditor({ animal, allAnimals }) {
             node: (
               <>
                 <FormGroup title={t('moreInfo')}>
-                  <Field label={t('animalType')}>
-                    <Segmented
-                      value={form.type}
-                      options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
-                      onChange={(v) => setForm((f) => ({ ...f, type: v }))}
-                      label={t('animalType')}
-                    />
-                  </Field>
                   <Field label={t('parent')} hint={t('parentHint')}>
                     <select value={form.parentId} onChange={(e) => set('parentId', e.target.value)}>
                       <option value="">{t('noParent')}</option>

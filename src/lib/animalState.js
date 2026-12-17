@@ -26,6 +26,25 @@ export function minusDays(iso, days) {
   return dt.toISOString().slice(0, 10)
 }
 
+/** Add days to a 'YYYY-MM-DD' string. */
+export function plusDays(iso, days) {
+  if (!iso) return ''
+  const [y, m, d] = iso.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d) + days * DAY_MS)
+  return dt.toISOString().slice(0, 10)
+}
+
+// A cow carries for about 283 days and a buffalo for about 310. The farm
+// keeps only these two, so the expected calving date is predicted from the
+// pregnancy (service) date with the right one of the two.
+export const GESTATION_DAYS = { cow: 283, buffalo: 310 }
+
+/** Predicted calving date from the date the animal was bred and its type. */
+export function predictCalvingDate(serviceDate, type) {
+  if (!serviceDate) return ''
+  return plusDays(serviceDate, GESTATION_DAYS[type === 'buffalo' ? 'buffalo' : 'cow'])
+}
+
 /** Age from date of birth, as { years, months, totalMonths }. */
 export function ageFromDob(dob, today) {
   if (!dob) return null

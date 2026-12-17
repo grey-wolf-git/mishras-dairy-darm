@@ -1196,7 +1196,7 @@ a {
    grouped card: compact padding and a slightly bolder value so the row reads
    as the animal's heading rather than two ordinary form fields. */
 .animal-head-fields .field {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .animal-head-fields .field > label {
@@ -1205,8 +1205,8 @@ a {
 }
 
 .animal-head-fields .field input {
-  padding: 8px 10px;
-  min-height: 38px;
+  padding: 6px 10px;
+  min-height: 36px;
   font-size: 0.95rem;
   font-weight: 650;
 }
@@ -1225,9 +1225,9 @@ a {
 .status-tile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
-  padding: 8px 11px 9px;
+  padding: 6px 10px 7px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -1235,7 +1235,7 @@ a {
 }
 
 .status-tile-label {
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1244,7 +1244,7 @@ a {
 }
 
 .status-tile-value {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   line-height: 1.3;
   color: var(--text);
@@ -1322,6 +1322,175 @@ a {
 
 .status-tile.is-breed .status-tile-value {
   color: var(--green-900);
+}
+
+/* The animal record's first slide has to fit without a vertical scroll on a
+   phone. Its grouped card gets a tighter rhythm than a normal form: shorter
+   fields, tighter gaps, and the segmented controls trimmed to the same height
+   as a text input. */
+.carousel-slide .form-group {
+  margin-bottom: 10px;
+}
+
+.carousel-slide .form-group-head {
+  padding: 8px 12px 7px;
+}
+
+.carousel-slide .form-group-body {
+  padding: 9px 12px 1px;
+}
+
+.carousel-slide .form-group-body .field {
+  margin-bottom: 7px;
+}
+
+.carousel-slide .form-group-body .field > label {
+  margin-bottom: 3px;
+  font-size: 0.76rem;
+}
+
+.carousel-slide .form-group-body .field input,
+.carousel-slide .form-group-body .field select {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  min-height: 36px;
+  font-size: 0.92rem;
+}
+
+.carousel-slide .form-group-body .segmented button {
+  min-height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 0.84rem;
+}
+
+.carousel-slide .form-group-body .segmented {
+  padding: 3px;
+}
+
+.carousel-slide .field-hint {
+  margin-top: 3px;
+  font-size: 0.72rem;
+}
+
+.carousel-slide .field-row {
+  gap: 8px;
+}
+
+/* The predicted delivery date under the pregnancy date: a soft green strip so
+   the computed date reads as an answer, not another field to fill in. */
+.calving-prediction {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--green-50);
+  border: 1px solid var(--green-100);
+}
+
+.calving-prediction-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--green-700);
+}
+
+.calving-prediction-value {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--green-800);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- breed field (type or pick) ----------
+   A text input with a caret that opens its own list of breeds. It has to look
+   like the other inputs beside it - same border, radius and height - and the
+   caret sits in a fixed strip on the right, the way a select's arrow does. */
+.breed-field {
+  position: relative;
+}
+
+.breed-field input {
+  padding-right: 40px;
+}
+
+.breed-field-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 36px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--text-soft);
+}
+
+.breed-field-toggle:active {
+  background: var(--cream-deep);
+}
+
+.breed-field-caret {
+  width: 0;
+  height: 0;
+  border-left: 4.5px solid transparent;
+  border-right: 4.5px solid transparent;
+  border-top: 5.5px solid currentColor;
+  transition: transform 0.14s ease;
+}
+
+.breed-field-toggle[aria-expanded='true'] .breed-field-caret {
+  transform: rotate(180deg);
+}
+
+.breed-field-menu {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 3px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 190px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+
+.breed-field-menu li {
+  margin: 0;
+}
+
+.breed-field-menu button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  padding: 8px 10px;
+  min-height: 38px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+.breed-field-menu button:hover,
+.breed-field-menu button[aria-selected='true'] {
+  background: var(--green-50);
+  color: var(--green-800);
+  font-weight: 650;
 }
 
 /* ---------- collapsible "more details" block ---------- */
