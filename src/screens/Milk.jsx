@@ -19,6 +19,7 @@ export default function Milk() {
   const [litres, setLitres] = useState('')
   const [animalId, setAnimalId] = useState('')
   const [fat, setFat] = useState('')
+  const [snf, setSnf] = useState('')
   const [rate, setRate] = useState('')
   const [soldTo, setSoldTo] = useState('')
   const [busy, setBusy] = useState(false)
@@ -48,6 +49,7 @@ export default function Milk() {
       animalId: mode === 'bulk' ? null : animalId,
       litres: Number(litres),
       fat: Number(fat) || 0,
+      snf: Number(snf) || 0,
       rate: Number(rate) || 0,
       amount: Number(amount) || 0,
       sold: true,
@@ -55,6 +57,7 @@ export default function Milk() {
     })
     setLitres('')
     setFat('')
+    setSnf('')
     setAnimalId('')
     savingRef.current = false
     setBusy(false)
@@ -122,10 +125,15 @@ export default function Milk() {
           </Field>
         </div>
 
-        {/* Fat gets its own full-width row. */}
-        <Field label={t('fat')} hint={t('optional')}>
-          <input type="number" inputMode="decimal" step="0.1" value={fat} onChange={(e) => setFat(e.target.value)} />
-        </Field>
+        {/* Fat and SNF side by side: the two quality readings, both optional. */}
+        <div className="field-row">
+          <Field label={t('fat')} hint={t('optional')}>
+            <input type="number" inputMode="decimal" step="0.1" value={fat} onChange={(e) => setFat(e.target.value)} />
+          </Field>
+          <Field label={t('snf')} hint={t('optional')}>
+            <input type="number" inputMode="decimal" step="0.1" value={snf} onChange={(e) => setSnf(e.target.value)} />
+          </Field>
+        </div>
 
         {/* Sold-to and animal share the last row: both are optional, and the
             animal select only appears in per-animal mode. */}

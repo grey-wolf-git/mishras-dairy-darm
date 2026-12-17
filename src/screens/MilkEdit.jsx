@@ -44,6 +44,7 @@ export default function MilkEdit() {
         session: entry.session ?? 'morning',
         litres: String(entry.litres ?? ''),
         fat: String(entry.fat ?? ''),
+        snf: String(entry.snf ?? ''),
         rate: String(entry.rate ?? ''),
         animalId: entry.animalId ?? '',
         soldTo: entry.soldTo ?? '',
@@ -88,6 +89,7 @@ export default function MilkEdit() {
         session: value.session,
         litres: Number(value.litres),
         fat: Number(value.fat) || 0,
+        snf: Number(value.snf) || 0,
         rate: Number(value.rate) || 0,
         amount,
         animalId: value.animalId || null,
@@ -145,10 +147,14 @@ export default function MilkEdit() {
           <Field label={t('fat')} hint={t('optional')}>
             <input type="number" inputMode="decimal" step="0.1" value={value.fat} onChange={(e) => set('fat', e.target.value)} />
           </Field>
-          <Field label={t('rate')} hint={t('optional')}>
-            <input type="number" inputMode="decimal" step="0.5" value={value.rate} onChange={(e) => set('rate', e.target.value)} />
+          <Field label={t('snf')} hint={t('optional')}>
+            <input type="number" inputMode="decimal" step="0.1" value={value.snf} onChange={(e) => set('snf', e.target.value)} />
           </Field>
         </div>
+
+        <Field label={t('rate')} hint={t('optional')}>
+          <input type="number" inputMode="decimal" step="0.5" value={value.rate} onChange={(e) => set('rate', e.target.value)} />
+        </Field>
 
         <div className="field-row">
           <Field label={t('selectAnimal')} hint={t('optional')}>

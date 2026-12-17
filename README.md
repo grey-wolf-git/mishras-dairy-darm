@@ -88,7 +88,7 @@ animals/{id}     tagNo, name, type(cow|buffalo|calf|bull), breed, dob,
                  status(healthy|ill|needs_care|pregnant|dry|sold|died),
                  statusNote, statusUpdatedAt
 milk/{id}        date 'YYYY-MM-DD', session(morning|evening), animalId|null,
-                 litres, fat, rate, amount, sold, soldTo
+                 litres, fat, snf, rate, amount, sold, soldTo
 expenses/{id}    date, amount, category, scope(shared|animal), animalId|null, note
 income/{id}      date, amount, source, animalId|null, note
 ```

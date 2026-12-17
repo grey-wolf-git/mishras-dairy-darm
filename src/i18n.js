@@ -226,6 +226,7 @@ export const strings = {
   session: { hi: 'समय', en: 'Session' },
   litres: { hi: 'लीटर', en: 'Litres' },
   fat: { hi: 'फैट', en: 'Fat' },
+  snf: { hi: 'एसएनएफ', en: 'SNF' },
   rate: { hi: 'भाव (₹/ली)', en: 'Rate (₹/L)' },
   amount: { hi: 'रकम', en: 'Amount' },
   fatRateBuyer: { hi: 'फैट, भाव और खरीदार', en: 'Fat, rate & buyer' },

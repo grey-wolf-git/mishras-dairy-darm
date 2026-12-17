@@ -170,6 +170,7 @@ export default function MilkRecords() {
                 <div className="row-sub">
                   {formatDate(m.date, lang)}
                   {m.fat ? ` · ${t('fat')} ${m.fat}` : ''}
+                  {m.snf ? ` · ${t('snf')} ${m.snf}` : ''}
                   {m.rate ? ` · ₹${m.rate}/${t('litresShort')}` : ''}
                   {m.soldTo ? ` · ${m.soldTo}` : ''}
                 </div>
