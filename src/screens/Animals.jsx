@@ -1,16 +1,14 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import { formatMoney, todayISO } from '../db'
 import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
-import { ChevronRightIcon, MotherIcon, PlusIcon, SearchIcon } from '../components/icons'
+import { MilkIcon, MotherIcon, PlusIcon, SearchIcon } from '../components/icons'
 import {
   Empty,
-  MilkBadge,
   Pager,
-  PregnancyBadge,
   Spinner,
   StateFlagBadges,
   StatusBadge,
@@ -24,8 +22,10 @@ export default function Animals() {
   const [page, setPage] = useState(0)
   const today = todayISO()
 
-  // Four rows per page, so the list never needs a vertical scroll.
-  const PAGE_SIZE = 4
+  // Nine cards per page: three rows of three at every phone width, so the
+  // grid never reflows into a ragged half-row and the pager always moves by
+  // whole screens of cards.
+  const PAGE_SIZE = 9
 
   // One dropdown replaces the scrollable chip row - it holds every option and
   // stays readable however many animals there are.
@@ -80,6 +80,25 @@ export default function Animals() {
   const changeSearch = (v) => {
     setSearch(v)
     setPage(0)
+  }
+
+  // Swipe the grid left/right to move between pages, the way the phone pages
+  // a carousel. Horizontal-only, so a vertical drag still scrolls the page.
+  const touch = useRef(null)
+  const onTouchStart = (e) => {
+    const p = e.touches[0]
+    touch.current = { x: p.clientX, y: p.clientY }
+  }
+  const onTouchEnd = (e) => {
+    const start = touch.current
+    touch.current = null
+    if (!start) return
+    const p = e.changedTouches[0]
+    const dx = p.clientX - start.x
+    const dy = p.clientY - start.y
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return
+    if (dx < 0) setPage((n) => Math.min(pageCount - 1, n + 1))
+    else setPage((n) => Math.max(0, n - 1))
   }
 
   return (
@@ -151,53 +170,55 @@ export default function Animals() {
           )}
         </>
       ) : (
-        <div className="list-card">
+        <div
+          className="animal-grid"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
           {pageRows.map((a) => {
             const state = animalState(a, today)
             const age = ageFromDob(a.dob, today)
             const mother = a.parentId ? animals.find((x) => x.id === a.parentId) : null
-            const subtitleParts = [
-              t(typeLabelKey(a)),
-              a.tagNo ? `#${a.tagNo}` : '',
-              a.breed || '',
-              age ? t('ageYearsMonths', { y: age.years, m: age.months }) : '',
-            ].filter(Boolean)
+            const ageText = age ? t('ageYearsMonths', { y: age.years, m: age.months }) : ''
 
             return (
               <Link
                 key={a.id}
                 to={`/animals/${a.id}`}
-                className="row"
-                style={{ color: 'inherit', textDecoration: 'none' }}
+                className="animal-card"
+                title={a.name || `#${a.tagNo || '—'}`}
               >
-                <span className="row-avatar row-avatar-emoji" aria-hidden="true">
-                  {typeEmoji(a)}
-                </span>
-                <div className="row-main">
-                  <div className="row-title">
-                    <span className="row-label">{a.name || `#${a.tagNo || '—'}`}</span>
-                    <StatusBadge status={a.status} />
-                    <MilkBadge lactating={state.lactating} />
-                    <PregnancyBadge pregnant={state.pregnant} />
-                    <StateFlagBadges flags={state.flags} />
-                  </div>
-                  <div className="row-sub">
-                    {subtitleParts.join(' · ')}
-                    {mother && (
-                      <>
-                        {' · '}
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                          <MotherIcon size={12} />
-                          {mother.name || `#${mother.tagNo}`}
-                        </span>
-                      </>
-                    )}
-                  </div>
+                {/* First row: who the animal is — name, age and type. */}
+                <div className="animal-card-identity">
+                  <span className="animal-card-emoji" aria-hidden="true">
+                    {typeEmoji(a)}
+                  </span>
+                  <span className="animal-card-name">{a.name || `#${a.tagNo || '—'}`}</span>
                 </div>
-                <ChevronRightIcon
-                  size={16}
-                  style={{ color: 'var(--text-faint)', flex: '0 0 auto' }}
-                />
+                <div className="animal-card-facts">
+                  {ageText && <span>{ageText}</span>}
+                  <span>{t(typeLabelKey(a))}</span>
+                </div>
+
+                {/* Second row onward: where it stands right now. */}
+                <div className="animal-card-badges">
+                  <StatusBadge status={a.status} />
+                  {state.lactating && (
+                    <span className="badge lactating">
+                      <MilkIcon size={12} />
+                      {t('lactating')}
+                    </span>
+                  )}
+                  {state.pregnant && <span className="badge pregnant">{t('pregnant')}</span>}
+                  <StateFlagBadges flags={state.flags} />
+                </div>
+
+                {mother && (
+                  <div className="animal-card-mother">
+                    <MotherIcon size={12} />
+                    {mother.name || `#${mother.tagNo}`}
+                  </div>
+                )}
               </Link>
             )
           })}

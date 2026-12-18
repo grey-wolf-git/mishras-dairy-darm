@@ -2,19 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { ANIMAL_STATUSES, ANIMAL_TYPES, BREED_SUGGESTIONS } from '../constants'
+import { ANIMAL_STATUSES, ANIMAL_TYPES, BREED_SUGGESTIONS, typeEmoji } from '../constants'
 import { repo, todayISO, formatDate, formatMoney } from '../db'
 import { ageFromDob, animalState, minusDays, predictCalvingDate } from '../lib/animalState'
 import {
   Carousel,
   Field,
   FormGroup,
+  MilkBadge,
   MoreDetails,
+  PregnancyBadge,
   Segmented,
   Spinner,
+  StateFlagBadges,
+  StatusBadge,
   YesNo,
 } from '../components/UI'
-import { ExpenseIcon, MilkIcon } from '../components/icons'
+import { ChevronRightIcon, ExpenseIcon, HealthIcon, MilkIcon } from '../components/icons'
 
 /**
  * Breed field: a text input with its own suggestion menu, so a breed can be
@@ -92,6 +96,20 @@ function BreedField({
         </ul>
       )}
     </div>
+  )
+}
+
+/** A read-only list of label/value facts on the overview slide. */
+function FactList({ facts }) {
+  return (
+    <dl className="fact-list">
+      {facts.map((f) => (
+        <div className="fact-row" key={f.label}>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -202,6 +220,10 @@ function AnimalEditor({ animal, allAnimals }) {
   }))
   const [busy, setBusy] = useState(false)
   const [breedOpen, setBreedOpen] = useState(false)
+  // Which slide of the record is showing. Slide 0 is the read-only overview;
+  // slides 1 and 2 are the editable form. Save only makes sense on the edit
+  // slides, so its row is tied to this.
+  const [slide, setSlide] = useState(0)
   const savingRef = useRef(false)
 
   const scope = [['animalId', '==', id ?? '__new__']]
@@ -574,6 +596,340 @@ function AnimalEditor({ animal, allAnimals }) {
     )
   }
 
+  // ---------- slide 1: the record at a glance ----------
+  //
+  // Read-only on purpose. Everything the farm wants to see about one animal
+  // lives on one page: who it is, how it stands today, when the calf is due,
+  // and what it has given and cost so far. Editing lives on the next slide,
+  // so this page never competes for a tap and can never be changed by
+  // accident while scrolling it.
+
+  const parentAnimal = form.parentId
+    ? (allAnimals || []).find((x) => x.id === form.parentId)
+    : null
+  const parentLabel = parentAnimal
+    ? parentAnimal.name
+      ? `${parentAnimal.name} (#${parentAnimal.tagNo || '—'})`
+      : `#${parentAnimal.tagNo || '—'}`
+    : ''
+  const statusChanged = animal?.statusUpdatedAt || ''
+  const daysToCalving = state.daysToCalving
+  const showCalvingCountdown =
+    state.pregnant && effectiveCalvingDate && daysToCalving != null && daysToCalving >= 0
+
+  const overviewFacts = [
+    { label: t('tagNo'), value: form.tagNo || '—' },
+    { label: t('breed'), value: form.breed || '—' },
+    {
+      label: t('dob'),
+      value: form.dob ? formatDate(form.dob, lang) : '—',
+    },
+    {
+      label: t('age'),
+      value: age ? t('ageYearsMonths', { y: age.years, m: age.months }) : '—',
+    },
+    { label: t('parent'), value: parentLabel || t('noParent') },
+    {
+      label: t('acquiredHow'),
+      value: form.source === 'born' ? t('acquiredBorn') : t('acquiredBought'),
+    },
+  ]
+
+  const purchaseFacts =
+    form.source === 'bought'
+      ? [
+          {
+            label: t('purchasePrice'),
+            value: form.purchasePrice === '' ? '—' : `₹${formatMoney(form.purchasePrice)}`,
+          },
+          {
+            label: t('purchaseDate'),
+            value: form.purchaseDate ? formatDate(form.purchaseDate, lang) : '—',
+          },
+        ]
+      : []
+
+  const calvingFacts = [
+    ...(state.pregnant
+      ? [
+          {
+            label: t('pregnantSince'),
+            value: form.pregnantSince ? formatDate(form.pregnantSince, lang) : '—',
+          },
+          {
+            label: t('predictedCalving'),
+            value: effectiveCalvingDate ? formatDate(effectiveCalvingDate, lang) : '—',
+          },
+          {
+            label: t('dueForDryOff'),
+            value: dryOffDate ? formatDate(dryOffDate, lang) : '—',
+          },
+        ]
+      : []),
+    {
+      label: t('lastCalving'),
+      value: form.lastCalvingDate ? formatDate(form.lastCalvingDate, lang) : '—',
+    },
+    { label: t('lactationNo'), value: form.lactationNo || '—' },
+  ]
+
+  const overviewSlide = (
+    <>
+      {/* The animal's own banner: who it is, in one glance. */}
+      <div className="animal-hero">
+        <span className="animal-hero-emoji" aria-hidden="true">
+          {typeEmoji(form)}
+        </span>
+        <div className="animal-hero-main">
+          <div className="animal-hero-name">{form.name || `#${form.tagNo || '—'}`}</div>
+          <div className="animal-hero-sub">
+            {[
+              t(form.type === 'buffalo' ? 'buffalo' : 'cow'),
+              form.tagNo ? `#${form.tagNo}` : '',
+              age ? t('ageYearsMonths', { y: age.years, m: age.months }) : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </div>
+          <div className="animal-hero-badges">
+            <StatusBadge status={form.status} />
+            <MilkBadge lactating={state.lactating} />
+            <PregnancyBadge pregnant={state.pregnant} />
+            <StateFlagBadges flags={state.flags} />
+          </div>
+        </div>
+      </div>
+
+      {form.statusNote && (
+        <div className="animal-note">
+          <HealthIcon size={15} />
+          <span>{form.statusNote}</span>
+        </div>
+      )}
+
+      {/* Today's state: four tinted tiles, the same read-out the editor used. */}
+      <div className="animal-status-strip">
+        <div className={`status-tile is-${form.status || 'healthy'}`}>
+          <span className="status-tile-label">{t('status')}</span>
+          <strong className="status-tile-value">{t(statusLabelKey(form.status))}</strong>
+        </div>
+
+        <div className={`status-tile ${state.lactating ? 'is-milk' : 'is-dry'}`}>
+          <span className="status-tile-label">{t('milkState')}</span>
+          <strong className="status-tile-value">
+            {state.lactating ? t('lactating') : t('notLactating')}
+          </strong>
+        </div>
+
+        <div className={`status-tile ${state.pregnant ? 'is-pregnant' : 'is-open'}`}>
+          <span className="status-tile-label">{t('breedingState')}</span>
+          <strong className="status-tile-value">
+            {state.pregnant ? t('pregnant') : t('notPregnant')}
+          </strong>
+        </div>
+
+        <div className="status-tile is-breed">
+          <span className="status-tile-label">{t('breed')}</span>
+          <strong className="status-tile-value">{form.breed || '—'}</strong>
+        </div>
+      </div>
+
+      {showCalvingCountdown && (
+        <div className="calving-prediction">
+          <span className="calving-prediction-label">{t('predictedCalving')}</span>
+          <strong className="calving-prediction-value">
+            {formatDate(effectiveCalvingDate, lang)} · {daysToCalving} {t('daysToCalving')}
+          </strong>
+        </div>
+      )}
+
+      <div className="stat-grid" style={{ marginTop: 10 }}>
+        <div className="stat green">
+          <div className="stat-label">
+            <MilkIcon size={15} /> {t('lifetimeMilk')}
+          </div>
+          <div className="stat-value">
+            {totalMilk.toFixed(1)} <small>{t('litresShort')}</small>
+          </div>
+        </div>
+        <div className="stat amber">
+          <div className="stat-label">
+            <ExpenseIcon size={15} /> {t('costOfKeeping')}
+          </div>
+          <div className="stat-value">₹{formatMoney(ownExpense)}</div>
+        </div>
+      </div>
+
+      <section className="card overview-card">
+        <h3 className="overview-card-title">{t('groupAnimal')}</h3>
+        <FactList facts={overviewFacts} />
+      </section>
+
+      <section className="card overview-card">
+        <h3 className="overview-card-title">
+          <MilkIcon size={15} /> {t('groupMilk')}
+        </h3>
+        <FactList facts={calvingFacts} />
+      </section>
+
+      {purchaseFacts.length > 0 && (
+        <section className="card overview-card">
+          <h3 className="overview-card-title">{t('purchaseInfo')}</h3>
+          <FactList facts={purchaseFacts} />
+        </section>
+      )}
+
+      {statusChanged && (
+        <p className="overview-updated">
+          {t('status')}: {formatDate(statusChanged, lang)}
+        </p>
+      )}
+
+      <p className="overview-swipe-hint">
+        {t('swipeToEdit')} <ChevronRightIcon size={14} />
+      </p>
+    </>
+  )
+
+  // ---------- slide 2: edit the animal's details ----------
+
+  const editSlide = (
+    <>
+      <FormGroup icon={<span className="emoji-glyph emoji-glyph-sm">🐄</span>} title={t('groupAnimal')}>
+        <div className="field-row">
+          <Field label={t('animalName')}>
+            <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('optional')} />
+          </Field>
+          <Field label={t('tagNo')}>
+            <input value={form.tagNo} onChange={(e) => set('tagNo', e.target.value)} inputMode="numeric" placeholder="12" />
+          </Field>
+        </div>
+
+        <Field label={t('animalType')}>
+          <Segmented
+            value={form.type}
+            options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
+            onChange={setType}
+            label={t('animalType')}
+          />
+        </Field>
+
+        <div className="field-row">
+          <Field label={t('breed')}>
+            <BreedField
+              value={form.breed}
+              options={breedOptions}
+              placeholder={breeds[0] ?? ''}
+              open={breedOpen}
+              onOpen={setBreedOpen}
+              onChange={(v) => set('breed', v)}
+              onPick={(b) => {
+                set('breed', b)
+                setBreedOpen(false)
+              }}
+            />
+          </Field>
+          {statusQuickSelect}
+        </div>
+
+        <div className="field-row">
+          <Field label={t('lactating')}>
+            <YesNo
+              value={form.lactating}
+              onChange={(v) => {
+                set('lactating', v)
+                if (isEdit) repo.update('animals', id, { lactating: v })
+              }}
+              label={t('lactating')}
+            />
+          </Field>
+          <Field label={t('pregnant')}>
+            <YesNo
+              value={form.pregnant}
+              onChange={(v) => {
+                set('pregnant', v)
+                if (isEdit) repo.update('animals', id, { pregnant: v })
+              }}
+              label={t('pregnant')}
+            />
+          </Field>
+        </div>
+
+        <div className="field-row">
+          <Field label={t('dob')} hint={age ? t('ageYearsMonths', { y: age.years, m: age.months }) : undefined}>
+            <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
+          </Field>
+          <Field
+            label={t('pregnantSince')}
+            hint={dryOffDate ? `${t('dueForDryOff')}: ${formatDate(dryOffDate, lang)}` : t('optional')}
+          >
+            <input
+              type="date"
+              value={form.pregnantSince}
+              onChange={(e) => setPregnantSince(e.target.value)}
+              max={today}
+            />
+          </Field>
+        </div>
+
+        {form.pregnant && predictedCalvingReadout}
+      </FormGroup>
+
+      <FormGroup icon={<MilkIcon size={16} />} title={t('groupMilk')}>
+        <div className="field-row">
+          <Field label={t('lastCalving')} hint={t('optional')}>
+            <input type="date" value={form.lastCalvingDate} onChange={(e) => set('lastCalvingDate', e.target.value)} max={today} />
+          </Field>
+          <Field label={t('lactationNo')} hint={t('optional')}>
+            <input
+              type="number"
+              inputMode="numeric"
+              min="1"
+              value={form.lactationNo}
+              onChange={(e) => set('lactationNo', e.target.value)}
+            />
+          </Field>
+        </div>
+      </FormGroup>
+    </>
+  )
+
+  // ---------- slide 3: more details, purchase info and delete ----------
+
+  const moreSlide = (
+    <>
+      <FormGroup title={t('moreInfo')}>
+        <Field label={t('parent')} hint={t('parentHint')}>
+          <select value={form.parentId} onChange={(e) => set('parentId', e.target.value)}>
+            <option value="">{t('noParent')}</option>
+            {(possibleParents || []).map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {statusNoteField}
+      </FormGroup>
+
+      <MoreDetails title={t('purchaseInfo')} hint={t('countsInProfit')}>
+        {purchaseFields}
+      </MoreDetails>
+
+      {/* The destructive action closes the record rather than sitting next to
+          Save: it is the last thing on the last slide, so neither a mis-tap nor
+          a habit reaches it, and it costs the slides above no height. */}
+      <div className="danger-zone" style={{ marginTop: 20 }}>
+        <button type="button" className="btn danger" style={{ width: '100%' }} onClick={remove}>
+          {t('deleteAnimal')}
+        </button>
+        <p className="muted" style={{ marginTop: 8, fontSize: '0.76rem', lineHeight: 1.5 }}>
+          {t('deleteAnimalNote')}
+        </p>
+      </div>
+    </>
+  )
+
   return (
     <div className="screen is-fitted">
       {/* The title lives here once. For a new animal the form heading is the
@@ -587,14 +943,13 @@ function AnimalEditor({ animal, allAnimals }) {
       {saveError && <div className="form-error">{saveError}</div>}
 
       {/*
-        The whole record, split into slides rather than stacked into one long
-        scroll: identity and status first, then milk and breeding, then the
-        optional details. Swiping is the gesture the phone already uses, and the
-        fields stay the same editable controls - each slide is a page of the
-        same form, not a read-only card with an edit mode behind it.
+        Three slides: the record as it stands, then the editable details, then
+        the optional extras and delete. Slide one is a read-out, not a form, so
+        the animal can be checked at a glance without a single field in the way;
+        editing starts one swipe further in.
 
-        Both slides stay mounted (see Carousel), so nothing typed on one slide
-        is lost by swiping to another, and Save below applies to all of them.
+        All slides stay mounted (see Carousel), so nothing typed on one slide
+        is lost by swiping to another, and Save applies to all of them.
 
         `fit` is what keeps Save on screen. The carousel takes the height the
         page has left over and each slide scrolls inside it, so a long form
@@ -603,227 +958,17 @@ function AnimalEditor({ animal, allAnimals }) {
       <Carousel
         fit
         label={t('editAnimal')}
+        onIndexChange={setSlide}
         slides={[
-          {
-            key: 'basic',
-            label: t('groupAnimal'),
-            node: (
-              <>
-                {/* Name and tag first and thin: they are the two the farmer
-                    reads at a glance, and everything below is one scroll
-                    lower. */}
-                <div className="animal-head-fields">
-                  <div className="field-row">
-                    <Field label={t('animalName')}>
-                      <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('optional')} />
-                    </Field>
-                    <Field label={t('tagNo')}>
-                      <input value={form.tagNo} onChange={(e) => set('tagNo', e.target.value)} inputMode="numeric" placeholder="12" />
-                    </Field>
-                  </div>
-                </div>
-
-                {/* The animal at a glance: health, milk state, pregnancy and
-                    breed as tinted tiles. They are a read-out, not controls -
-                    each one is changed in the fields below, so nothing here
-                    competes with the editable form for a tap. */}
-                <div className="animal-status-strip">
-                  <div className={`status-tile is-${form.status || 'healthy'}`}>
-                    <span className="status-tile-label">{t('status')}</span>
-                    <strong className="status-tile-value">{t(statusLabelKey(form.status))}</strong>
-                  </div>
-
-                  <div className={`status-tile ${form.lactating ? 'is-milk' : 'is-dry'}`}>
-                    <span className="status-tile-label">{t('milkState')}</span>
-                    <strong className="status-tile-value">
-                      {form.lactating ? t('lactating') : t('notLactating')}
-                    </strong>
-                  </div>
-
-                  <div className={`status-tile ${form.pregnant ? 'is-pregnant' : 'is-open'}`}>
-                    <span className="status-tile-label">{t('breedingState')}</span>
-                    <strong className="status-tile-value">
-                      {form.pregnant ? t('pregnant') : t('notPregnant')}
-                    </strong>
-                  </div>
-
-                  <div className="status-tile is-breed">
-                    <span className="status-tile-label">{t('breed')}</span>
-                    <strong className="status-tile-value">{form.breed || '—'}</strong>
-                  </div>
-                </div>
-
-                <FormGroup className="animal-quick-form" title={t('groupAnimal')}>
-                  <Field label={t('animalType')}>
-                    <Segmented
-                      value={form.type}
-                      options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
-                      onChange={setType}
-                      label={t('animalType')}
-                    />
-                  </Field>
-
-                  <div className="field-row">
-                    <Field label={t('breed')}>
-                      <BreedField
-                        value={form.breed}
-                        options={breedOptions}
-                        placeholder={breeds[0] ?? ''}
-                        open={breedOpen}
-                        onOpen={setBreedOpen}
-                        onChange={(v) => set('breed', v)}
-                        onPick={(b) => {
-                          set('breed', b)
-                          setBreedOpen(false)
-                        }}
-                      />
-                    </Field>
-                    {statusQuickSelect}
-                  </div>
-
-                  <div className="field-row">
-                    <Field label={t('lactating')}>
-                      <YesNo
-                        value={form.lactating}
-                        onChange={(v) => {
-                          set('lactating', v)
-                          if (isEdit) repo.update('animals', id, { lactating: v })
-                        }}
-                        label={t('lactating')}
-                      />
-                    </Field>
-                    <Field label={t('pregnant')}>
-                      <YesNo
-                        value={form.pregnant}
-                        onChange={(v) => {
-                          set('pregnant', v)
-                          if (isEdit) repo.update('animals', id, { pregnant: v })
-                        }}
-                        label={t('pregnant')}
-                      />
-                    </Field>
-                  </div>
-
-                  <div className="field-row">
-                    <Field label={t('dob')} hint={age ? t('ageYearsMonths', { y: age.years, m: age.months }) : undefined}>
-                      <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
-                    </Field>
-                    <Field
-                      label={t('pregnantSince')}
-                      hint={dryOffDate ? `${t('dueForDryOff')}: ${formatDate(dryOffDate, lang)}` : t('optional')}
-                    >
-                      <input
-                        type="date"
-                        value={form.pregnantSince}
-                        onChange={(e) => setPregnantSince(e.target.value)}
-                        max={today}
-                      />
-                    </Field>
-                  </div>
-
-                  {form.pregnant && predictedCalvingReadout}
-                </FormGroup>
-              </>
-            ),
-          },
-          {
-            key: 'milk',
-            label: t('groupMilk'),
-            node: (
-              <>
-                {state.pregnant && effectiveCalvingDate && state.daysToCalving != null && state.daysToCalving >= 0 && (
-                  <div className="card" style={{ background: 'var(--green-50)', borderColor: '#bbf7d0' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span className="muted">{t('predictedCalving')}</span>
-                      <strong className="num">{formatDate(effectiveCalvingDate, lang)}</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <span className="muted" />
-                      <strong className="num" style={{ color: 'var(--green-700)', fontSize: '0.85rem' }}>
-                        {state.daysToCalving} {t('daysToCalving')}
-                      </strong>
-                    </div>
-                  </div>
-                )}
-
-                <FormGroup icon={<MilkIcon size={16} />} title={t('groupMilk')}>
-                  <div className="field-row">
-                    <Field label={t('lastCalving')} hint={t('optional')}>
-                      <input type="date" value={form.lastCalvingDate} onChange={(e) => set('lastCalvingDate', e.target.value)} max={today} />
-                    </Field>
-                    <Field label={t('lactationNo')} hint={t('optional')}>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        min="1"
-                        value={form.lactationNo}
-                        onChange={(e) => set('lactationNo', e.target.value)}
-                      />
-                    </Field>
-                  </div>
-                </FormGroup>
-
-                <div className="stat-grid" style={{ marginTop: 12 }}>
-                  <div className="stat green">
-                    <div className="stat-label">
-                      <MilkIcon size={15} /> {t('lifetimeMilk')}
-                    </div>
-                    <div className="stat-value">
-                      {totalMilk.toFixed(1)} <small>{t('litresShort')}</small>
-                    </div>
-                  </div>
-                  <div className="stat amber">
-                    <div className="stat-label">
-                      <ExpenseIcon size={15} /> {t('costOfKeeping')}
-                    </div>
-                    <div className="stat-value">₹{formatMoney(ownExpense)}</div>
-                  </div>
-                </div>
-              </>
-            ),
-          },
-          {
-            key: 'more',
-            label: t('moreInfo'),
-            node: (
-              <>
-                <FormGroup title={t('moreInfo')}>
-                  <Field label={t('parent')} hint={t('parentHint')}>
-                    <select value={form.parentId} onChange={(e) => set('parentId', e.target.value)}>
-                      <option value="">{t('noParent')}</option>
-                      {(possibleParents || []).map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  {statusNoteField}
-                </FormGroup>
-
-                <MoreDetails title={t('purchaseInfo')} hint={t('countsInProfit')}>
-                  {purchaseFields}
-                </MoreDetails>
-
-                {/* The destructive action closes the record rather than
-                    sitting next to Save: it is the last thing on the last
-                    slide, so neither a mis-tap nor a habit reaches it, and it
-                    costs the slides above no height. */}
-                <div className="danger-zone" style={{ marginTop: 20 }}>
-                  <button type="button" className="btn danger" style={{ width: '100%' }} onClick={remove}>
-                    {t('deleteAnimal')}
-                  </button>
-                  <p className="muted" style={{ marginTop: 8, fontSize: '0.76rem', lineHeight: 1.5 }}>
-                    {t('deleteAnimalNote')}
-                  </p>
-                </div>
-              </>
-            ),
-          },
+          { key: 'overview', label: t('animalOverview'), node: overviewSlide },
+          { key: 'edit', label: t('editDetails'), node: editSlide },
+          { key: 'more', label: t('moreInfo'), node: moreSlide },
         ]}
       />
 
-      <div className="screen-actions">{saveButton}</div>
+      {/* Save belongs to the editable slides. Slide one is read-only, so a Save
+          button there would look like it had nothing to do. */}
+      {slide > 0 && <div className="screen-actions">{saveButton}</div>}
     </div>
   )
 }

@@ -122,6 +122,7 @@ export const strings = {
   animalType: { hi: 'प्रकार', en: 'Type' },
   breed: { hi: 'नस्ल', en: 'Breed' },
   dob: { hi: 'जन्म तारीख', en: 'Date of birth' },
+  age: { hi: 'उम्र', en: 'Age' },
   cow: { hi: 'गाय', en: 'Cow' },
   buffalo: { hi: 'भैंस', en: 'Buffalo' },
   calf: { hi: 'बछड़ा/बछड़ी', en: 'Calf' },
@@ -147,6 +148,12 @@ export const strings = {
   },
   countsInProfit: { hi: 'मुनाफ़े में जुड़ेगा', en: 'counted in profit' },
   editAnimal: { hi: 'पशु बदलें', en: 'Edit animal' },
+  animalOverview: { hi: 'जानकारी', en: 'Overview' },
+  editDetails: { hi: 'जानकारी बदलें', en: 'Edit details' },
+  swipeToEdit: {
+    hi: 'जानकारी बदलने के लिए अगले पेज पर स्वाइप करें।',
+    en: 'Swipe to the next page to edit details.',
+  },
   purchaseCost: { hi: 'पशु खरीद', en: 'Animal purchases' },
   totalPurchaseCost: { hi: 'कुल खरीद लागत', en: 'Total purchase cost' },
   investmentNote: {

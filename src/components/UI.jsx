@@ -371,12 +371,15 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
  *
  * `slides` is [{ key, label, node }].
  *
+ * `onIndexChange` is called with the new slide index whenever the visible
+ * slide changes, whether by swipe or by tapping a dot.
+ *
  * `fit` makes the carousel take the height its parent has spare and scroll a
  * long slide inside itself instead of growing past the bottom of the screen -
  * see `.carousel.is-fit` in index.css. Off by default, because a chart slide
  * should be as tall as the chart needs, not as tall as the viewport allows.
  */
-export function Carousel({ slides, label, fit = false }) {
+export function Carousel({ slides, label, fit = false, onIndexChange }) {
   const [index, setIndex] = useState(0)
   const trackRef = useRef(null)
   const lastIndexRef = useRef(0)
@@ -396,6 +399,7 @@ export function Carousel({ slides, label, fit = false }) {
     if (fit) track.scrollTop = 0
     lastIndexRef.current = clamped
     setIndex(clamped)
+    onIndexChange?.(clamped)
   }
 
   // Read the index back from the scroll position rather than trusting a
@@ -407,6 +411,7 @@ export function Carousel({ slides, label, fit = false }) {
     const next = Math.round(track.scrollLeft / track.clientWidth)
     if (next === index) return
     setIndex(next)
+    onIndexChange?.(next)
     // In fit mode one element - the track - scrolls in both directions, so
     // arriving at a slide has to start that slide at its top. Only a real
     // change of slide resets it, so scrolling within a slide is kept.
