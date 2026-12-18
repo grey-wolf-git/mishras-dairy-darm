@@ -325,6 +325,38 @@ export function LockIcon(props) {
   )
 }
 
+/** Globe — language / region settings. */
+export function GlobeIcon(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17" />
+      <path d="M12 3.5c2.4 2.3 3.7 5.2 3.7 8.5S14.4 18.2 12 20.5C9.6 18.2 8.3 15.3 8.3 12S9.6 5.8 12 3.5Z" />
+    </Svg>
+  )
+}
+
+/** Log out — the door with an arrow out of it. */
+export function LogOutIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M14.5 3.5h3.2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-3.2" />
+      <path d="M9.5 16.5 5 12l4.5-4.5" />
+      <path d="M5 12h10.5" />
+    </Svg>
+  )
+}
+
+/** Person — account settings. */
+export function UserIcon(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="8" r="3.8" />
+      <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+    </Svg>
+  )
+}
+
 /** A small dot, for chart legends. Solid by design. */
 export function Dot({ size = 8, color = 'currentColor' }) {
   return (

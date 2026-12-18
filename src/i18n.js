@@ -388,6 +388,19 @@ export const strings = {
 
   // ---- settings ----
   settings: { hi: 'सेटिंग', en: 'Settings' },
+  settingsAccount: { hi: 'खाता', en: 'Account' },
+  settingsProfile: { hi: 'मेरी प्रोफ़ाइल', en: 'My profile' },
+  settingsPreferences: { hi: 'पसंद', en: 'Preferences' },
+  settingsFarm: { hi: 'फ़ार्म', en: 'Farm' },
+  settingsPeopleHint: {
+    hi: 'लॉग इन और भूमिकाएँ',
+    en: 'Logins and roles',
+  },
+  settingsSignOutHint: {
+    hi: 'इस फ़ोन से लॉग आउट करें',
+    en: 'Sign out on this phone',
+  },
+  settingsAbout: { hi: 'संस्करण', en: 'Version' },
   previous: { hi: 'पिछला', en: 'Previous' },
   next: { hi: 'अगला', en: 'Next' },
   page: { hi: 'पेज', en: 'Page' },

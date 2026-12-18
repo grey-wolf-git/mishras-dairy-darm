@@ -6,8 +6,20 @@ import { Field, Spinner, useToast } from '../components/UI'
 import { LANGUAGES } from '../i18n'
 import { signOutUser } from './Login'
 import { BRAND_NAME } from '../components/Logo'
-import { ChevronRightIcon, StarIcon } from '../components/icons'
+import {
+  ChevronRightIcon,
+  GlobeIcon,
+  LogOutIcon,
+  StarIcon,
+  UserIcon,
+  UsersIcon,
+} from '../components/icons'
 
+/**
+ * Mobile-app style settings: a profile hero at the top, then grouped rows -
+ * Account, Preferences, Farm, and Sign out - each group a soft card with a
+ * small heading above it, so every control has one obvious place.
+ */
 export default function Settings() {
   const { t, lang, setLang } = useApp()
   const { profile, profileLoading, saveProfile, user } = useAuth()
@@ -42,25 +54,38 @@ export default function Settings() {
 
   if (profileLoading) return <Spinner />
 
+  const displayName = profile?.displayName || user?.email || ''
+  const initial = String(displayName).trim().charAt(0).toUpperCase() || '?'
+
   return (
-    <div className="screen">
+    <div className="screen settings-screen">
       {toastNode}
       <div className="section-title">
         <h2>{t('settings')}</h2>
       </div>
 
-      {/* ---- my profile ---- */}
-      <div className="card">
-        <div className="row" style={{ paddingTop: 0 }}>
-          <div className="row-main">
-            <div className="row-title">
-              {profile?.displayName || user?.email}
-              <span className="badge owner">
-                <StarIcon size={11} /> {t('roleSuperOwner')}
-              </span>
-            </div>
-            <div className="row-sub">{user?.email}</div>
-          </div>
+      {/* ---- profile hero ---- */}
+      <section className="settings-hero" aria-label={t('settingsAccount')}>
+        <span className="settings-avatar" aria-hidden="true">
+          {initial}
+        </span>
+        <div className="settings-hero-main">
+          <div className="settings-hero-name">{displayName}</div>
+          <div className="settings-hero-mail">{user?.email}</div>
+          <span className="settings-role">
+            <StarIcon size={11} /> {t('roleSuperOwner')}
+          </span>
+        </div>
+      </section>
+
+      {/* ---- account: editable profile fields ---- */}
+      <h3 className="settings-heading">{t('settingsAccount')}</h3>
+      <section className="card settings-card">
+        <div className="settings-field-head">
+          <span className="settings-tile" aria-hidden="true">
+            <UserIcon size={17} />
+          </span>
+          <span className="settings-field-title">{t('settingsProfile')}</span>
         </div>
 
         <Field label={t('displayName')} hint={t('displayNameHint')}>
@@ -80,47 +105,69 @@ export default function Settings() {
         <button type="button" className="btn primary" disabled={busy || !dirty} onClick={save}>
           {busy ? t('saving') : t('save')}
         </button>
-      </div>
+      </section>
 
-      {/* ---- manage people (every account has full access) ---- */}
-      <div className="card">
-        <div className="row" style={{ padding: '2px 0' }}>
-          <div className="row-main">
-            <div className="row-title">{t('users')}</div>
-          </div>
-          <Link to="/users" className="btn add">
-            {t('all')} <ChevronRightIcon size={14} />
-          </Link>
-        </div>
-      </div>
-
-      {/* ---- language ---- */}
-      <div className="card">
-        <div className="field" style={{ marginBottom: 0 }}>
-          <label>{t('language')}</label>
-          <div className="segmented">
-            {LANGUAGES.map((l) => (
-              <button
-                key={l.code}
-                type="button"
-                aria-pressed={lang === l.code}
-                onClick={() => setLang(l.code)}
-              >
-                {l.label}
-              </button>
-            ))}
+      {/* ---- preferences: language ---- */}
+      <h3 className="settings-heading">{t('settingsPreferences')}</h3>
+      <section className="card settings-card">
+        <div className="settings-field-head">
+          <span className="settings-tile" aria-hidden="true">
+            <GlobeIcon size={17} />
+          </span>
+          <div className="settings-field-text">
+            <span className="settings-field-title">{t('language')}</span>
+            <span className="settings-field-hint">{t('languageHint')}</span>
           </div>
         </div>
-      </div>
 
-      <div className="card">
-        <button type="button" className="btn danger" style={{ width: '100%' }} onClick={() => signOutUser()}>
-          {t('logout')}
+        <div className="segmented" role="group" aria-label={t('language')}>
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              aria-pressed={lang === l.code}
+              onClick={() => setLang(l.code)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ---- farm: people ---- */}
+      <h3 className="settings-heading">{t('settingsFarm')}</h3>
+      <section className="card settings-card settings-list">
+        <Link to="/users" className="settings-row">
+          <span className="settings-tile" aria-hidden="true">
+            <UsersIcon size={17} />
+          </span>
+          <span className="settings-row-main">
+            <span className="settings-row-title">{t('users')}</span>
+            <span className="settings-row-hint">{t('settingsPeopleHint')}</span>
+          </span>
+          <ChevronRightIcon size={17} className="settings-chev" />
+        </Link>
+      </section>
+
+      {/* ---- sign out ---- */}
+      <section className="card settings-card settings-list">
+        <button
+          type="button"
+          className="settings-row settings-row-danger"
+          onClick={() => signOutUser()}
+        >
+          <span className="settings-tile settings-tile-danger" aria-hidden="true">
+            <LogOutIcon size={17} />
+          </span>
+          <span className="settings-row-main">
+            <span className="settings-row-title">{t('logout')}</span>
+            <span className="settings-row-hint">{t('settingsSignOutHint')}</span>
+          </span>
         </button>
-      </div>
+      </section>
 
-      <p className="muted center" style={{ marginTop: 20, fontSize: '0.75rem' }}>
-        {BRAND_NAME} · v1
+      <p className="settings-version">
+        {BRAND_NAME} · {t('settingsAbout')} 1.0
       </p>
     </div>
   )

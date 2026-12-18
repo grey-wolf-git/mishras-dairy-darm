@@ -284,7 +284,7 @@ export default function Dashboard() {
   })
 
   return (
-    <div className="screen">
+    <div className="screen dashboard-screen">
       <div className="section-title">
         <h2>{t('today')}</h2>
         <span className="hint">{dateLabel}</span>
