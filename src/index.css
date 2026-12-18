@@ -1222,20 +1222,19 @@ a {
 
 .animal-hero {
   display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  padding: 11px 12px;
-  margin-bottom: 10px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  margin-bottom: 8px;
   background: var(--green-50);
   border: 1px solid var(--green-100);
   border-radius: var(--radius);
 }
 
 .animal-hero-emoji {
-  font-size: 2.1rem;
+  font-size: 1.8rem;
   line-height: 1;
   flex: 0 0 auto;
-  margin-top: 1px;
 }
 
 .animal-hero-main {
@@ -1243,8 +1242,8 @@ a {
   flex: 1;
 }
 
-.animal-hero-name {
-  font-size: 1.1rem;
+.animal-hero-title {
+  font-size: 1rem;
   font-weight: 750;
   letter-spacing: var(--tracking-tight);
   line-height: 1.25;
@@ -1260,11 +1259,31 @@ a {
   overflow-wrap: anywhere;
 }
 
-.animal-hero-badges {
+.danger-zone {
+  margin-top: 20px;
+}
+
+.danger-note {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.overview-flags {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 6px;
+  margin: 0 0 8px;
+}
+
+.status-tile-sub {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.85;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
 }
 
 .animal-note {
@@ -1286,65 +1305,58 @@ a {
   margin-top: 2px;
 }
 
-/* A read-only facts card: label on the left, value on the right, one row per
-   fact. The same shape as the tiles above, so the page reads top to bottom as
-   "state, numbers, facts". */
+/* A read-only facts card: a two-column grid of small label-over-value items.
+   Two columns rather than one row per fact: nine stacked rows made the page
+   taller than the space left for it and forced a scroll. */
 .overview-card {
-  padding: 11px 13px;
-  margin-top: 10px;
+  padding: 7px 10px;
+  margin-top: 6px;
 }
 
 .overview-card-title {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-soft);
-  margin: 0 0 6px;
+  margin: 0 0 4px;
 }
 
 .fact-list {
   margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 8px;
 }
 
 .fact-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.fact-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunk);
+  border: 1px solid var(--border);
 }
 
 .fact-row dt {
-  font-size: 0.8rem;
-  color: var(--text-soft);
-  flex: 0 0 auto;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  line-height: 1.25;
 }
 
 .fact-row dd {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.76rem;
   font-weight: 650;
   color: var(--text);
-  text-align: right;
+  line-height: 1.25;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
-}
-
-.overview-updated {
-  margin: 12px 2px 0;
-  font-size: 0.72rem;
-  color: var(--text-faint);
-  text-align: center;
 }
 
 .overview-swipe-hint {
@@ -1352,8 +1364,8 @@ a {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  margin: 16px 0 4px;
-  font-size: 0.76rem;
+  margin: 8px 0 0;
+  font-size: 0.72rem;
   color: var(--text-faint);
   text-align: center;
 }
@@ -1472,39 +1484,39 @@ a {
    fields, tighter gaps, and the segmented controls trimmed to the same height
    as a text input. */
 .carousel-slide .form-group {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .carousel-slide .form-group-head {
-  padding: 8px 12px 7px;
+  padding: 6px 12px 5px;
 }
 
 .carousel-slide .form-group-body {
-  padding: 9px 12px 1px;
+  padding: 7px 12px 0;
 }
 
 .carousel-slide .form-group-body .field {
-  margin-bottom: 7px;
+  margin-bottom: 5px;
 }
 
 .carousel-slide .form-group-body .field > label {
-  margin-bottom: 3px;
-  font-size: 0.76rem;
+  margin-bottom: 2px;
+  font-size: 0.72rem;
 }
 
 .carousel-slide .form-group-body .field input,
 .carousel-slide .form-group-body .field select {
-  padding-top: 7px;
-  padding-bottom: 7px;
-  min-height: 36px;
-  font-size: 0.92rem;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  min-height: 34px;
+  font-size: 0.9rem;
 }
 
 .carousel-slide .form-group-body .segmented button {
-  min-height: 34px;
-  padding-top: 4px;
-  padding-bottom: 4px;
-  font-size: 0.84rem;
+  min-height: 32px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  font-size: 0.82rem;
 }
 
 .carousel-slide .form-group-body .segmented {
@@ -1512,12 +1524,13 @@ a {
 }
 
 .carousel-slide .field-hint {
-  margin-top: 3px;
-  font-size: 0.72rem;
+  margin-top: 2px;
+  font-size: 0.68rem;
+  line-height: 1.3;
 }
 
 .carousel-slide .field-row {
-  gap: 8px;
+  gap: 6px;
 }
 
 /* The predicted delivery date under the pregnancy date: a soft green strip so
@@ -2956,4 +2969,261 @@ a {
    sans-serif face. */
 .screen > .section-title h2 {
   line-height: 1.55;
+}
+
+/* Short phones (an iPhone SE is 667px tall): the slides still must not scroll
+   vertically, so trim the record's own chrome - the page title, the save row,
+   the tile and card padding, the delete block - rather than letting the last
+   line disappear below the fold. Only the animal record's carousel is affected,
+   because it is the only `.is-fitted` screen. */
+@media (max-height: 700px) {
+  .screen.is-fitted > .section-title {
+    margin-top: 6px;
+    margin-bottom: 4px;
+  }
+
+  .screen.is-fitted > .screen-actions {
+    padding-top: 8px;
+  }
+
+  .carousel-slide .animal-hero {
+    padding: 6px 10px;
+    margin-bottom: 6px;
+  }
+
+  .carousel-slide .animal-status-strip {
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .carousel-slide .status-tile {
+    padding: 4px 8px 5px;
+  }
+
+  .carousel-slide .stat {
+    padding: 8px 11px;
+  }
+
+  .carousel-slide .stat-value {
+    font-size: 1.15rem;
+  }
+
+  .carousel-slide .overview-card {
+    margin-top: 5px;
+    padding: 6px 9px;
+  }
+
+  .carousel-slide .fact-row {
+    padding: 2px 5px;
+  }
+
+  .carousel-slide .overview-swipe-hint {
+    margin-top: 4px;
+  }
+
+  .carousel-slide .danger-zone {
+    margin-top: 12px;
+  }
+
+  .carousel-slide .card.more .more-head {
+    padding: 9px 12px;
+    min-height: 40px;
+  }
+
+  /* The edit slides: shave a few pixels off every field's label, input and
+     gap. There are eight to ten of them per slide, so 3px each adds up to
+     the ~40px the smallest phone was missing. */
+  .carousel-slide .form-group {
+    margin-bottom: 6px;
+  }
+
+  .carousel-slide .form-group-head {
+    padding: 5px 12px 4px;
+  }
+
+  .carousel-slide .form-group-body {
+    padding: 5px 12px 0;
+  }
+
+  .carousel-slide .form-group-body .field {
+    margin-bottom: 4px;
+  }
+
+  .carousel-slide .form-group-body .field > label {
+    margin-bottom: 1px;
+    font-size: 0.7rem;
+  }
+
+  .carousel-slide .form-group-body .field input,
+  .carousel-slide .form-group-body .field select {
+    min-height: 32px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .carousel-slide .form-group-body .segmented button {
+    min-height: 30px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .carousel-slide .danger-zone .btn {
+    min-height: 40px;
+  }
+}
+
+/* Very short phones (360×640-class Androids): the same slides have to give up
+   a little more. Trim the smallest type, tighten the tiles and cards, and drop
+   the swipe hint - the dots under the carousel already say there is another
+   page - so no slide grows a vertical scrollbar. */
+@media (max-height: 680px) {
+  .carousel-slide .overview-swipe-hint {
+    display: none;
+  }
+
+  .carousel-slide .animal-hero {
+    padding: 4px 9px;
+    margin-bottom: 4px;
+  }
+
+  .carousel-slide .animal-hero-emoji {
+    font-size: 1.45rem;
+  }
+
+  .carousel-slide .animal-hero-title {
+    font-size: 0.9rem;
+  }
+
+  .carousel-slide .animal-hero-sub {
+    font-size: 0.72rem;
+  }
+
+  .carousel-slide .animal-status-strip {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .carousel-slide .status-tile {
+    padding: 3px 7px 4px;
+  }
+
+  .carousel-slide .status-tile-label {
+    font-size: 0.54rem;
+  }
+
+  .carousel-slide .status-tile-value {
+    font-size: 0.76rem;
+  }
+
+  .carousel-slide .stat-grid {
+    gap: 6px;
+  }
+
+  .carousel-slide .stat {
+    padding: 6px 9px;
+  }
+
+  .carousel-slide .stat-label {
+    font-size: 0.7rem;
+  }
+
+  .carousel-slide .stat-value {
+    font-size: 1.04rem;
+  }
+
+  .carousel-slide .overview-card {
+    margin-top: 4px;
+    padding: 5px 8px;
+  }
+
+  .carousel-slide .overview-card-title {
+    font-size: 0.6rem;
+    margin-bottom: 3px;
+  }
+
+  .carousel-slide .fact-list {
+    gap: 4px 6px;
+  }
+
+  .carousel-slide .fact-row {
+    padding: 2px 4px;
+  }
+
+  .carousel-slide .fact-row dt {
+    font-size: 0.52rem;
+  }
+
+  .carousel-slide .fact-row dd {
+    font-size: 0.72rem;
+  }
+
+  .carousel-slide .form-group {
+    margin-bottom: 5px;
+  }
+
+  .carousel-slide .form-group-head {
+    padding: 4px 10px 3px;
+  }
+
+  .carousel-slide .form-group-title {
+    font-size: 0.84rem;
+  }
+
+  .carousel-slide .form-group-body {
+    padding: 4px 10px 0;
+  }
+
+  .carousel-slide .form-group-body .field {
+    margin-bottom: 3px;
+  }
+
+  .carousel-slide .form-group-body .field > label {
+    margin-bottom: 1px;
+    font-size: 0.66rem;
+  }
+
+  .carousel-slide .form-group-body .field input,
+  .carousel-slide .form-group-body .field select {
+    min-height: 30px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    font-size: 0.86rem;
+  }
+
+  .carousel-slide .form-group-body .segmented button {
+    min-height: 28px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    font-size: 0.78rem;
+  }
+
+  .carousel-slide .field-hint {
+    font-size: 0.64rem;
+  }
+
+  .carousel-slide .calving-prediction {
+    padding: 4px 8px;
+    margin-bottom: 4px;
+  }
+
+  .carousel-slide .card.more .more-head {
+    padding: 7px 10px;
+    min-height: 34px;
+    font-size: 0.84rem;
+  }
+
+  .carousel-slide .danger-zone {
+    margin-top: 8px;
+  }
+
+  .carousel-slide .danger-zone .btn {
+    min-height: 36px;
+    font-size: 0.84rem;
+  }
+
+  .carousel-slide .danger-note {
+    margin-top: 4px;
+    font-size: 0.66rem;
+    line-height: 1.3;
+  }
 }
