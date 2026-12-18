@@ -774,7 +774,7 @@ function AnimalEditor({ animal, allAnimals }) {
     </>
   )
 
-  // ---------- slide 2: edit the animal's details ----------
+  // ---------- slide 2 (part 1): identity, milk and breeding ----------
 
   const editSlide = (
     <>
@@ -787,15 +787,6 @@ function AnimalEditor({ animal, allAnimals }) {
             <input value={form.tagNo} onChange={(e) => set('tagNo', e.target.value)} inputMode="numeric" placeholder="12" />
           </Field>
         </div>
-
-        <Field label={t('animalType')}>
-          <Segmented
-            value={form.type}
-            options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
-            onChange={setType}
-            label={t('animalType')}
-          />
-        </Field>
 
         <div className="field-row">
           <Field label={t('breed')}>
@@ -812,8 +803,17 @@ function AnimalEditor({ animal, allAnimals }) {
               }}
             />
           </Field>
-          {statusQuickSelect}
+          <Field label={t('animalType')}>
+            <Segmented
+              value={form.type}
+              options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
+              onChange={setType}
+              label={t('animalType')}
+            />
+          </Field>
         </div>
+
+        {statusQuickSelect}
 
         <div className="field-row">
           <Field label={t('lactating')}>
@@ -838,6 +838,15 @@ function AnimalEditor({ animal, allAnimals }) {
           </Field>
         </div>
 
+      </FormGroup>
+    </>
+  )
+
+  // ---------- slide 2 (part 2): dates, parent, purchase and delete ----------
+
+  const moreSlide = (
+    <>
+      <FormGroup title={t('moreInfo')}>
         <div className="field-row">
           <Field label={t('dob')}>
             <input type="date" value={form.dob} onChange={(e) => set('dob', e.target.value)} max={today} />
@@ -856,15 +865,7 @@ function AnimalEditor({ animal, allAnimals }) {
         </div>
 
         {form.pregnant && predictedCalvingReadout}
-      </FormGroup>
-    </>
-  )
 
-  // ---------- slide 3: more details, milk numbers, purchase and delete ----------
-
-  const moreSlide = (
-    <>
-      <FormGroup title={t('moreInfo')}>
         <Field label={t('parent')}>
           <select value={form.parentId} onChange={(e) => set('parentId', e.target.value)}>
             <option value="">{t('noParent')}</option>
@@ -911,6 +912,16 @@ function AnimalEditor({ animal, allAnimals }) {
     </>
   )
 
+  // Two slides: the record at a glance, then one long edit slide that scrolls
+  // inside the carousel - the second half of the old edit/more split continues
+  // right after the first, so nothing needs a third page.
+  const editSlideWithMore = (
+    <>
+      {editSlide}
+      {moreSlide}
+    </>
+  )
+
   return (
     <div className="screen is-fitted">
       {/* The title lives here once. For a new animal the form heading is the
@@ -924,10 +935,11 @@ function AnimalEditor({ animal, allAnimals }) {
       {saveError && <div className="form-error">{saveError}</div>}
 
       {/*
-        Three slides: the record as it stands, then the editable details, then
-        the optional extras and delete. Slide one is a read-out, not a form, so
-        the animal can be checked at a glance without a single field in the way;
-        editing starts one swipe further in.
+        Two slides: the record as it stands, then the editable details (which
+        scroll inside the carousel, ending with the optional extras and delete).
+        Slide one is a read-out, not a form, so the animal can be checked at a
+        glance without a single field in the way; editing starts one swipe
+        further in.
 
         All slides stay mounted (see Carousel), so nothing typed on one slide
         is lost by swiping to another, and Save applies to all of them.
@@ -942,8 +954,7 @@ function AnimalEditor({ animal, allAnimals }) {
         onIndexChange={setSlide}
         slides={[
           { key: 'overview', label: t('animalOverview'), node: overviewSlide },
-          { key: 'edit', label: t('editDetails'), node: editSlide },
-          { key: 'more', label: t('moreInfo'), node: moreSlide },
+          { key: 'edit', label: t('editDetails'), node: editSlideWithMore },
         ]}
       />
 

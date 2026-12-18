@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useMilkForDate, useMilkInRange, useCollection, useTotal } from '../hooks/useCollection'
@@ -29,13 +30,74 @@ function shiftISO(iso, days) {
   return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`
 }
 
+/**
+ * One square per day of the month, ten to a row, coloured by how much milk
+ * that day gave against the month's best day. Tapping a square reads its
+ * litres out underneath - the same "pick one bar" gesture MilkChart uses.
+ */
+function DayMatrix({ days, today, emptyText, unit }) {
+  const [picked, setPicked] = useState(null)
+  const values = days.map((d) => Number(d.value) || 0)
+  const peak = Math.max(...values, 0)
+  if (peak <= 0) return <p className="muted">{emptyText}</p>
+
+  const selected =
+    picked !== null && picked < days.length
+      ? picked
+      : Math.max(0, days.findIndex((d) => d.key === today))
+
+  // Light green to deep green: low days stay readable with dark text, strong
+  // days take white text once the fill is dark enough.
+  const shade = (v) => {
+    const t = Math.max(0.12, Math.min(1, v / peak))
+    const lo = [227, 242, 229]
+    const hi = [1, 89, 34]
+    const c = lo.map((a, i) => Math.round(a + (hi[i] - a) * t))
+    return {
+      background: `rgb(${c[0]}, ${c[1]}, ${c[2]})`,
+      color: t > 0.45 ? '#fff' : 'var(--green-900)',
+    }
+  }
+
+  return (
+    <div className="day-matrix-wrap">
+      <div className="day-matrix" role="group">
+        {days.map((d, i) => {
+          const v = values[i]
+          const isToday = d.key === today
+          return (
+            <button
+              key={d.key}
+              type="button"
+              className={`day-box${v > 0 ? ' has-milk' : ' is-empty'}${
+                isToday ? ' is-today' : ''
+              }${i === selected ? ' is-picked' : ''}`}
+              style={v > 0 ? shade(v) : undefined}
+              aria-label={`${d.label}: ${v} ${unit}`}
+              aria-pressed={picked === i}
+              onClick={() => setPicked((p) => (p === i ? null : i))}
+            >
+              <span className="day-box-num">{d.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="day-matrix-readout" aria-live="polite">
+        <strong>{days[selected]?.label}</strong>
+        <span>
+          {values[selected]} {unit}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export default function Dashboard() {
   const { t, lang } = useApp()
   const today = todayISO()
-  const weekStart = shiftISO(today, -6)
 
   const { rows: todayMilk } = useMilkForDate(today)
-  const { rows: weekMilk } = useMilkInRange([weekStart, today])
   const { rows: animals } = useCollection('animals')
 
   // All-time money, not just this month. A new month starts with zero records,
@@ -67,25 +129,31 @@ export default function Dashboard() {
   const margin =
     totalIncome > 0 && profit > 0 ? Math.round((profit / totalIncome) * 100) : null
 
-  // ---- 7-day milk trend ----
-  // One bar per day for the last seven days. Days with no record are shown as
-  // zero rather than skipped, otherwise a missed evening looks like a shorter
-  // week instead of a gap.
-  const weekdays = ['wdSun', 'wdMon', 'wdTue', 'wdWed', 'wdThu', 'wdFri', 'wdSat']
+  // ---- this month's milk, day by day ----
+  // One square per day of the month. Days with no record are kept as zero
+  // rather than skipped, otherwise a missed day looks like a shorter month
+  // instead of a gap. Only days that have happened so far are shown.
+  const monthStart = `${today.slice(0, 7)}-01`
+  const { rows: monthMilk } = useMilkInRange([monthStart, today])
   const dayTotals = new Map()
-  for (const m of weekMilk) {
+  for (const m of monthMilk) {
     dayTotals.set(m.date, (dayTotals.get(m.date) || 0) + (Number(m.litres) || 0))
   }
-  const trend = Array.from({ length: 7 }, (_, i) => {
-    const iso = shiftISO(weekStart, i)
-    const [y, mo, d] = iso.split('-').map(Number)
-    const weekday = new Date(y, mo - 1, d).getDay()
+  const daysInMonth = new Date(
+    Number(today.slice(0, 4)),
+    Number(today.slice(5, 7)),
+    0,
+  ).getDate()
+  const daysElapsed = Number(today.slice(8, 10)) || daysInMonth
+  const trend = Array.from({ length: daysElapsed }, (_, i) => {
+    const iso = `${today.slice(0, 7)}-${String(i + 1).padStart(2, '0')}`
     return {
       key: iso,
-      label: t(weekdays[weekday]),
+      label: String(i + 1),
       value: Math.round((dayTotals.get(iso) || 0) * 10) / 10,
     }
   })
+  const thisMonthTotal = monthMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
 
   // ---- 12-month trend ----
   // The same chart, zoomed out: one bar per month of the running year, so the
@@ -130,20 +198,33 @@ export default function Dashboard() {
   )
   const yearPerDay = yearTotal / yearDays
 
-  // This week (7d) vs the 7 days before it, for the one-line trend sentence.
-  const thisWeek = weekMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
-  const { rows: prevWeekMilk } = useMilkInRange([
-    shiftISO(today, -13),
-    shiftISO(today, -7),
+  // This month's per-day amount is over days elapsed, not the whole month:
+  // dividing by 30 on the 3rd would read far too low.
+  const monthPerDay = thisMonthTotal / Math.max(1, daysElapsed)
+
+  // The same stretch of the previous month (days 1..today's date), so the
+  // comparison is like for like and not a part-month judged against a full one.
+  const prevMonthLast = shiftISO(monthStart, -1)
+  const { rows: prevMonthMilk } = useMilkInRange([
+    `${prevMonthLast.slice(0, 7)}-01`,
+    `${prevMonthLast.slice(0, 7)}-${String(daysElapsed).padStart(2, '0')}`,
   ])
-  const prevWeek = prevWeekMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
-  // With no record at all last week there is nothing to compare against, so say
-  // "first week" rather than claiming the farm is "same as last week" — which
-  // would be a false statement on a brand-new farm.
+  const prevMonthTotal = prevMonthMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
+  // With no record at all last month there is nothing to compare against, so
+  // say "first month" rather than claiming the farm is "same as last month" —
+  // which would be a false statement on a brand-new farm.
   const trendDir =
-    prevWeek === 0 ? 'none' : thisWeek > prevWeek ? 'up' : thisWeek < prevWeek ? 'down' : 'flat'
+    prevMonthTotal === 0
+      ? 'none'
+      : thisMonthTotal > prevMonthTotal
+        ? 'up'
+        : thisMonthTotal < prevMonthTotal
+          ? 'down'
+          : 'flat'
   const trendPct =
-    prevWeek > 0 ? Math.round(Math.abs((thisWeek - prevWeek) / prevWeek) * 100) : null
+    prevMonthTotal > 0
+      ? Math.round(Math.abs((thisMonthTotal - prevMonthTotal) / prevMonthTotal) * 100)
+      : null
   const trendText =
     trendDir === 'up'
       ? `↑ ${trendPct}% ${t('trendUp')}`
@@ -251,8 +332,8 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {/* ---- milk trend: this week, and the year so far ----
-          Two slides so the same chart can answer "this week" and "this year"
+      {/* ---- milk trend: this month day by day, and the year so far ----
+          Two slides so the same chart can answer "this month" and "this year"
           without a filter control. Swiping is the gesture the phone already
           uses for horizontal lists, and both slides stay in the DOM, so the
           month view is laid out before it scrolls into view. */}
@@ -261,37 +342,37 @@ export default function Dashboard() {
           label={t('milkTrend')}
           slides={[
             {
-              key: 'week',
-              label: t('last7Days'),
+              key: 'month',
+              label: t('thisMonth'),
               node: (
                 <>
                   <div className="hero-head" style={{ marginBottom: 2 }}>
                     <span className="stat-label" style={{ fontSize: '0.8rem' }}>
-                      <MilkIcon size={15} /> {t('last7Days')}
+                      <MilkIcon size={15} /> {t('thisMonth')}
                     </span>
                     <span className="badge" style={{ ...trendTone, border: 0 }}>
                       {trendText}
                     </span>
                   </div>
 
-                  <MilkChart
-                    data={trend}
-                    emptyText={t('noMilkThisWeek')}
+                  <DayMatrix
+                    days={trend}
+                    today={today}
+                    emptyText={t('noMilkThisMonth')}
                     unit={t('litresShort')}
-                    labelSeparator=" · "
                   />
 
                   <div className="chart-legend">
                     <span>
-                      {t('weekTotal')}:{' '}
+                      {t('thisMonth')}:{' '}
                       <strong className="num" style={{ color: 'var(--green-800)' }}>
-                        {Math.round(thisWeek * 10) / 10} {t('litresShort')}
+                        {Math.round(thisMonthTotal * 10) / 10} {t('litresShort')}
                       </strong>
                     </span>
                     <span>
                       {t('perDay')}:{' '}
                       <strong className="num">
-                        {Math.round((thisWeek / 7) * 10) / 10}
+                        {Math.round(monthPerDay * 10) / 10}
                       </strong>{' '}
                       {t('litresShort')}
                     </span>

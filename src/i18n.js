@@ -82,14 +82,14 @@ export const strings = {
 
   // ---- dashboard: 7-day milk trend ----
   last7Days: { hi: 'पिछले 7 दिन', en: 'Last 7 days' },
-  noMilkThisWeek: {
-    hi: 'इस हफ़्ते कोई दूध दर्ज नहीं हुआ।',
-    en: 'No milk recorded this week.',
+  noMilkThisMonth: {
+    hi: 'इस महीने कोई दूध दर्ज नहीं हुआ।',
+    en: 'No milk recorded this month.',
   },
-  trendUp: { hi: 'पिछले हफ़्ते से ज़्यादा', en: 'Up on last week' },
-  trendDown: { hi: 'पिछले हफ़्ते से कम', en: 'Down on last week' },
-  trendFlat: { hi: 'पिछले हफ़्ते जितना', en: 'Same as last week' },
-  trendFirstWeek: { hi: 'पहला हफ़्ता', en: 'First week' },
+  trendUp: { hi: 'पिछले महीने से ज़्यादा', en: 'Up on last month' },
+  trendDown: { hi: 'पिछले महीने से कम', en: 'Down on last month' },
+  trendFlat: { hi: 'पिछले महीने जितना', en: 'Same as last month' },
+  trendFirstWeek: { hi: 'पहला महीना', en: 'First month' },
   weekTotal: { hi: 'इस हफ़्ते', en: 'This week' },
   // The milk card is a two-slide carousel; these label the second slide.
   milkTrend: { hi: 'दूध का रुझान', en: 'Milk trend' },

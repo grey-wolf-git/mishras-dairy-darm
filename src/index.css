@@ -2776,6 +2776,101 @@ a {
   font-size: 0.56rem;
 }
 
+/* ---------- day-of-month matrix (milk trend, first slide) ----------
+   One square per day of the month, ten to a row, so a month reads like a
+   little calendar. Each square is shaded by how much milk that day gave
+   against the month's best day (the colour is set inline from the data), so
+   full and thin days stand out at a glance. */
+.day-matrix-wrap {
+  margin-top: 6px;
+}
+
+.day-matrix {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.day-box {
+  appearance: none;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.day-box.has-milk {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(1, 89, 34, 0.12);
+}
+
+.day-box.is-empty {
+  background: var(--cream-deep);
+  border-color: var(--border);
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+.day-box.is-today {
+  outline: 2px solid var(--green-700);
+  outline-offset: 1px;
+}
+
+.day-box.is-picked {
+  box-shadow: inset 0 0 0 2px var(--green-900);
+}
+
+.day-box:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 2px;
+}
+
+.day-box:active {
+  transform: scale(0.94);
+}
+
+.day-box-num {
+  font-size: 0.6rem;
+  font-weight: inherit;
+}
+
+/* The day the last tap landed on, printed under the grid so the squares can
+   stay small and still give an exact figure. */
+.day-matrix-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 1.4em;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-matrix-readout strong {
+  color: var(--green-800);
+  font-weight: 750;
+}
+
+@media (max-height: 680px) {
+  .day-matrix {
+    gap: 4px;
+  }
+
+  .day-box-num {
+    font-size: 0.54rem;
+  }
+}
+
 /* ---------- carousel (milk trend: week / year) ----------
    Native scroll-snap, so the swipe is the one the phone already uses for every
    other horizontal list, and it still works with JavaScript idle. The card is
