@@ -80,18 +80,26 @@ export const strings = {
   quickAddIncome: { hi: 'आमदनी दर्ज करें', en: 'Add income' },
   litresShort: { hi: 'ली', en: 'L' },
 
-  // ---- dashboard: 7-day milk trend ----
+  // ---- dashboard: milk trend carousel (week / month / year) ----
   last7Days: { hi: 'पिछले 7 दिन', en: 'Last 7 days' },
+  noMilkThisWeek: {
+    hi: 'इस हफ़्ते कोई दूध दर्ज नहीं हुआ।',
+    en: 'No milk recorded this week.',
+  },
   noMilkThisMonth: {
     hi: 'इस महीने कोई दूध दर्ज नहीं हुआ।',
     en: 'No milk recorded this month.',
   },
-  trendUp: { hi: 'पिछले महीने से ज़्यादा', en: 'Up on last month' },
-  trendDown: { hi: 'पिछले महीने से कम', en: 'Down on last month' },
-  trendFlat: { hi: 'पिछले महीने जितना', en: 'Same as last month' },
-  trendFirstWeek: { hi: 'पहला महीना', en: 'First month' },
+  trendUp: { hi: 'पिछले हफ़्ते से ज़्यादा', en: 'Up on last week' },
+  trendDown: { hi: 'पिछले हफ़्ते से कम', en: 'Down on last week' },
+  trendFlat: { hi: 'पिछले हफ़्ते जितना', en: 'Same as last week' },
+  trendFirstWeek: { hi: 'पहला हफ़्ता', en: 'First week' },
+  trendMonthUp: { hi: 'पिछले महीने से ज़्यादा', en: 'Up on last month' },
+  trendMonthDown: { hi: 'पिछले महीने से कम', en: 'Down on last month' },
+  trendMonthFlat: { hi: 'पिछले महीने जितना', en: 'Same as last month' },
+  trendMonthFirst: { hi: 'पहला महीना', en: 'First month' },
   weekTotal: { hi: 'इस हफ़्ते', en: 'This week' },
-  // The milk card is a two-slide carousel; these label the second slide.
+  // The milk card is a three-slide carousel; these label its slides.
   milkTrend: { hi: 'दूध का रुझान', en: 'Milk trend' },
   noMilkThisYear: {
     hi: 'इस साल कोई दूध दर्ज नहीं हुआ।',

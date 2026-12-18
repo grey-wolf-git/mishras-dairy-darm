@@ -129,15 +129,38 @@ export default function Dashboard() {
   const margin =
     totalIncome > 0 && profit > 0 ? Math.round((profit / totalIncome) * 100) : null
 
+  // ---- 7-day milk trend ----
+  // One bar per day for the last seven days. Days with no record are shown as
+  // zero rather than skipped, otherwise a missed evening looks like a shorter
+  // week instead of a gap.
+  const weekStart = shiftISO(today, -6)
+  const { rows: weekMilk } = useMilkInRange([weekStart, today])
+  const weekdays = ['wdSun', 'wdMon', 'wdTue', 'wdWed', 'wdThu', 'wdFri', 'wdSat']
+  const dayTotals = new Map()
+  for (const m of weekMilk) {
+    dayTotals.set(m.date, (dayTotals.get(m.date) || 0) + (Number(m.litres) || 0))
+  }
+  const weekTrend = Array.from({ length: 7 }, (_, i) => {
+    const iso = shiftISO(weekStart, i)
+    const [y, mo, d] = iso.split('-').map(Number)
+    const weekday = new Date(y, mo - 1, d).getDay()
+    return {
+      key: iso,
+      label: t(weekdays[weekday]),
+      value: Math.round((dayTotals.get(iso) || 0) * 10) / 10,
+    }
+  })
+  const thisWeek = weekMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
+
   // ---- this month's milk, day by day ----
   // One square per day of the month. Days with no record are kept as zero
   // rather than skipped, otherwise a missed day looks like a shorter month
   // instead of a gap. Only days that have happened so far are shown.
   const monthStart = `${today.slice(0, 7)}-01`
   const { rows: monthMilk } = useMilkInRange([monthStart, today])
-  const dayTotals = new Map()
+  const monthDayTotals = new Map()
   for (const m of monthMilk) {
-    dayTotals.set(m.date, (dayTotals.get(m.date) || 0) + (Number(m.litres) || 0))
+    monthDayTotals.set(m.date, (monthDayTotals.get(m.date) || 0) + (Number(m.litres) || 0))
   }
   const daysInMonth = new Date(
     Number(today.slice(0, 4)),
@@ -145,12 +168,12 @@ export default function Dashboard() {
     0,
   ).getDate()
   const daysElapsed = Number(today.slice(8, 10)) || daysInMonth
-  const trend = Array.from({ length: daysElapsed }, (_, i) => {
+  const monthDays = Array.from({ length: daysElapsed }, (_, i) => {
     const iso = `${today.slice(0, 7)}-${String(i + 1).padStart(2, '0')}`
     return {
       key: iso,
       label: String(i + 1),
-      value: Math.round((dayTotals.get(iso) || 0) * 10) / 10,
+      value: Math.round((monthDayTotals.get(iso) || 0) * 10) / 10,
     }
   })
   const thisMonthTotal = monthMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
@@ -213,32 +236,46 @@ export default function Dashboard() {
   // With no record at all last month there is nothing to compare against, so
   // say "first month" rather than claiming the farm is "same as last month" —
   // which would be a false statement on a brand-new farm.
-  const trendDir =
-    prevMonthTotal === 0
-      ? 'none'
-      : thisMonthTotal > prevMonthTotal
-        ? 'up'
-        : thisMonthTotal < prevMonthTotal
-          ? 'down'
-          : 'flat'
-  const trendPct =
-    prevMonthTotal > 0
-      ? Math.round(Math.abs((thisMonthTotal - prevMonthTotal) / prevMonthTotal) * 100)
-      : null
-  const trendText =
-    trendDir === 'up'
-      ? `↑ ${trendPct}% ${t('trendUp')}`
-      : trendDir === 'down'
-        ? `↓ ${trendPct}% ${t('trendDown')}`
-        : trendDir === 'flat'
-          ? t('trendFlat')
-          : t('trendFirstWeek')
-  const trendTone =
-    trendDir === 'up'
+  const trendToneFor = (dir) =>
+    dir === 'up'
       ? { background: 'var(--green-50)', color: 'var(--green-800)' }
-      : trendDir === 'down'
+      : dir === 'down'
         ? { background: 'var(--red-50)', color: 'var(--red-600)' }
         : { background: 'var(--cream-deep)', color: 'var(--text-soft)' }
+  const trendDirOf = (curr, prev) =>
+    prev === 0 ? 'none' : curr > prev ? 'up' : curr < prev ? 'down' : 'flat'
+  const trendPctOf = (curr, prev) => (prev > 0 ? Math.round(Math.abs((curr - prev) / prev) * 100) : null)
+
+  // Week slide: this week vs the 7 days before it.
+  const { rows: prevWeekMilk } = useMilkInRange([shiftISO(today, -13), shiftISO(today, -7)])
+  const prevWeek = prevWeekMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
+  const weekTrendDir = trendDirOf(thisWeek, prevWeek)
+  const weekTrendPct = trendPctOf(thisWeek, prevWeek)
+  // With no record at all last week there is nothing to compare against, so say
+  // "first week" rather than claiming the farm is "same as last week" — which
+  // would be a false statement on a brand-new farm.
+  const weekTrendText =
+    weekTrendDir === 'up'
+      ? `↑ ${weekTrendPct}% ${t('trendUp')}`
+      : weekTrendDir === 'down'
+        ? `↓ ${weekTrendPct}% ${t('trendDown')}`
+        : weekTrendDir === 'flat'
+          ? t('trendFlat')
+          : t('trendFirstWeek')
+  const weekTrendTone = trendToneFor(weekTrendDir)
+
+  // Month slide: this month so far vs the same stretch of last month.
+  const monthTrendDir = trendDirOf(thisMonthTotal, prevMonthTotal)
+  const monthTrendPct = trendPctOf(thisMonthTotal, prevMonthTotal)
+  const monthTrendText =
+    monthTrendDir === 'up'
+      ? `↑ ${monthTrendPct}% ${t('trendMonthUp')}`
+      : monthTrendDir === 'down'
+        ? `↓ ${monthTrendPct}% ${t('trendMonthDown')}`
+        : monthTrendDir === 'flat'
+          ? t('trendMonthFlat')
+          : t('trendMonthFirst')
+  const monthTrendTone = trendToneFor(monthTrendDir)
 
   const dateLabel = new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
     weekday: 'long',
@@ -332,15 +369,54 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {/* ---- milk trend: this month day by day, and the year so far ----
-          Two slides so the same chart can answer "this month" and "this year"
-          without a filter control. Swiping is the gesture the phone already
-          uses for horizontal lists, and both slides stay in the DOM, so the
-          month view is laid out before it scrolls into view. */}
+      {/* ---- milk trend: this week, this month day by day, and the year ----
+          Three slides so the same chart can answer "this week", "this month"
+          and "this year" without a filter control. Swiping is the gesture the
+          phone already uses for horizontal lists, and all slides stay in the
+          DOM, so each view is laid out before it scrolls into view. */}
       <div className="card" style={{ marginTop: 10 }}>
         <Carousel
           label={t('milkTrend')}
           slides={[
+            {
+              key: 'week',
+              label: t('last7Days'),
+              node: (
+                <>
+                  <div className="hero-head" style={{ marginBottom: 2 }}>
+                    <span className="stat-label" style={{ fontSize: '0.8rem' }}>
+                      <MilkIcon size={15} /> {t('last7Days')}
+                    </span>
+                    <span className="badge" style={{ ...weekTrendTone, border: 0 }}>
+                      {weekTrendText}
+                    </span>
+                  </div>
+
+                  <MilkChart
+                    data={weekTrend}
+                    emptyText={t('noMilkThisWeek')}
+                    unit={t('litresShort')}
+                    labelSeparator=" · "
+                  />
+
+                  <div className="chart-legend">
+                    <span>
+                      {t('weekTotal')}:{' '}
+                      <strong className="num" style={{ color: 'var(--green-800)' }}>
+                        {Math.round(thisWeek * 10) / 10} {t('litresShort')}
+                      </strong>
+                    </span>
+                    <span>
+                      {t('perDay')}:{' '}
+                      <strong className="num">
+                        {Math.round((thisWeek / 7) * 10) / 10}
+                      </strong>{' '}
+                      {t('litresShort')}
+                    </span>
+                  </div>
+                </>
+              ),
+            },
             {
               key: 'month',
               label: t('thisMonth'),
@@ -350,13 +426,13 @@ export default function Dashboard() {
                     <span className="stat-label" style={{ fontSize: '0.8rem' }}>
                       <MilkIcon size={15} /> {t('thisMonth')}
                     </span>
-                    <span className="badge" style={{ ...trendTone, border: 0 }}>
-                      {trendText}
+                    <span className="badge" style={{ ...monthTrendTone, border: 0 }}>
+                      {monthTrendText}
                     </span>
                   </div>
 
                   <DayMatrix
-                    days={trend}
+                    days={monthDays}
                     today={today}
                     emptyText={t('noMilkThisMonth')}
                     unit={t('litresShort')}
