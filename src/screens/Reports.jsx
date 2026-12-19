@@ -6,36 +6,170 @@ import {
   useIncomeInRange,
   useCollection,
 } from '../hooks/useCollection'
-import { EXPENSE_CATEGORIES, INACTIVE_STATUSES } from '../constants'
-import { formatMoney } from '../db'
-import { Empty } from '../components/UI'
+import {
+  EXPENSE_CATEGORIES,
+  INACTIVE_STATUSES,
+  INCOME_SOURCES,
+  typeLabelKey,
+} from '../constants'
+import { formatDate, formatMoney } from '../db'
+import { Empty, MilkChart } from '../components/UI'
 import {
   ChartIcon,
   ExpenseIcon,
+  IncomeIcon,
   MilkIcon,
   MoonIcon,
-  ScaleIcon,
   SunIcon,
 } from '../components/icons'
 import DateRange from '../components/DateRange'
 
-const sum = (rows, f = 'amount') => rows.reduce((a, r) => a + (Number(r[f]) || 0), 0)
+const num = (v) => Number(v) || 0
+const sum = (rows, f = 'amount') => rows.reduce((a, r) => a + num(r[f]), 0)
+const pct = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : null)
+const round1 = (v) => Math.round(v * 10) / 10
+// Money with an explicit minus in front of the rupee sign: "-₹1,200" reads as
+// a loss at a glance, whereas the locale's "₹-1,200" puts the sign where the
+// eye skips it.
+const signedMoney = (v) => `${v < 0 ? '−' : ''}₹${formatMoney(Math.abs(v))}`
+
+/** Whole days between two 'YYYY-MM-DD' strings, inclusive. */
+function daysInclusive(from, to) {
+  if (!from || !to) return 0
+  const [y1, m1, d1] = from.split('-').map(Number)
+  const [y2, m2, d2] = to.split('-').map(Number)
+  const a = Date.UTC(y1, m1 - 1, d1)
+  const b = Date.UTC(y2, m2 - 1, d2)
+  return Math.max(0, Math.round((b - a) / 86400000) + 1)
+}
+
+/** 'YYYY-MM' of a 'YYYY-MM-DD' date. */
+const monthKey = (iso) => String(iso || '').slice(0, 7)
 
 /**
- * Reports with three independent filters:
- *
- *   period  - any range: presets, a month, a year, or custom from/to
- *   animal  - whole farm, or one animal
- *   profit  - total
- *
- * Filtering by an animal answers "is this buffalo actually earning?".
- * Filtering by year answers "how did the whole year go?".
+ * Every month touched by a [from, to] range, oldest first. A single-day or
+ * single-month range still returns one month, so the monthly tables always
+ * have a column to show.
  */
-export default function Reports() {
-  const { t } = useApp()
+function monthsBetween(from, to) {
+  const keys = []
+  const [y, m] = from.split('-').map(Number)
+  const [ey, em] = to.split('-').map(Number)
+  const start = y * 12 + (m - 1)
+  const end = ey * 12 + (em - 1)
+  for (let i = start; i <= end; i++) {
+    keys.push(`${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`)
+  }
+  return keys
+}
 
-  // Defaults to This year. One date range drives the whole report - the same control as the Money
-  // page, so presets, months, years and custom ranges all work here too.
+/**
+ * Short "Jan" style month label for a 'YYYY-MM' key, in the app's language.
+ * A range that crosses a year boundary adds the year ("Jan 26") so two Januaries
+ * never read as the same row.
+ */
+function monthLabel(key, lang, withYear = false) {
+  const [y, m] = key.split('-').map(Number)
+  const opts = withYear ? { month: 'short', year: '2-digit' } : { month: 'short' }
+  return new Date(y, m - 1, 1).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', opts)
+}
+
+/**
+ * Tinted bar list, used for every "how much did each X cost" ranking.
+ * Each row: label on the left, amount on the right, bar underneath showing
+ * the share of the largest row. Bars are one colour per tone so a list never
+ * turns into a patchwork, and the amount is always printed - the bar is the
+ * glance, the number is the fact.
+ */
+function BarList({ rows, tone = 'green', emptyText }) {
+  const max = Math.max(...rows.map((r) => r.value), 0)
+  if (!rows.length || max <= 0) return <p className="muted">{emptyText}</p>
+  return (
+    <div className="bar-list">
+      {rows.map((r) => (
+        <div key={r.key} className="bar-row">
+          <div className="bar-row-head">
+            <span className="bar-row-label">{r.label}</span>
+            <strong className={`bar-row-value${r.tone ? ` is-${r.tone}` : ` is-${tone}`}`}>
+              {r.display ?? `₹${formatMoney(r.value)}`}
+              {r.share !== undefined && <small className="muted"> · {r.share}%</small>}
+            </strong>
+          </div>
+          <div className="bar-track">
+            <div
+              className={`bar-fill is-${r.tone ?? tone}`}
+              style={{ width: `${Math.max((r.value / max) * 100, 2)}%` }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** KPI grid: 2 per row on phones, 3 when there is room. */
+function Kpis({ items }) {
+  return (
+    <div className="kpi-grid">
+      {items.map((k) => (
+        <div key={k.label} className={`kpi${k.tone ? ` is-${k.tone}` : ''}`}>
+          <div className="kpi-label">{k.label}</div>
+          <div className="kpi-value">{k.value}</div>
+          {k.sub && <div className="kpi-sub">{k.sub}</div>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** A simple card with a heading line, so report cards read as one family. */
+function Section({ title, hint, children }) {
+  return (
+    <section className="card report-card">
+      <div className="hero-head" style={{ marginBottom: 8 }}>
+        <h3 className="report-card-title">{title}</h3>
+        {hint && <span className="hint">{hint}</span>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** Compact table. Scrolls horizontally rather than squeezing columns together. */
+function Table({ head, rows, emptyText }) {
+  if (!rows.length) return <p className="muted">{emptyText}</p>
+  return (
+    <div className="report-table-wrap">
+      <table className="report-table">
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key}>
+              {r.cells.map((c, j) => (
+                <td key={j} className={j === 0 ? 'is-label' : 'num'}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default function Reports() {
+  const { t, lang } = useApp()
+
+  // Defaults to This year — the same control, and same default, as Money.
   const [span, setSpan] = useState(() => {
     const n = new Date()
     const pad = (v) => String(v).padStart(2, '0')
@@ -44,8 +178,16 @@ export default function Reports() {
     return { key: 'thisYear', from: first, to: today }
   })
   const [animalFilter, setAnimalFilter] = useState('all') // 'all' | animalId
-  // Four tabs cover every analytical view; each fits one screen.
-  const [tab, setTab] = useState('summary') // summary | animals | milk | expenses
+  // Long animal lists collapse to the six most and least profitable so the
+  // card stays scannable on a phone.
+  const [showAllAnimals, setShowAllAnimals] = useState(false)
+  // Five tabs. Each is one question the farm actually asks:
+  //   profit  - is the farm making money in this period?
+  //   trends  - how is it moving month to month, which days stand out?
+  //   animals - which animals pay for themselves?
+  //   milk    - how much, at what rate, from whom?
+  //   money   - where did the money come from and go to?
+  const [tab, setTab] = useState('profit')
 
   const bounds = useMemo(() => [span.from, span.to], [span])
 
@@ -58,114 +200,430 @@ export default function Reports() {
   const selectedAnimal = animalFilter === 'all' ? null : animals.find((a) => a.id === animalFilter)
   const isFarmWide = !selectedAnimal
 
-  // ---- filter the raw rows down to what this view is about ----
-  //
-  // When looking at one animal, its income is the milk tagged to it, and its
-  // cost is its own expenses plus a fair share of the shared ones. Bulk-tank
-  // milk (animalId = null) cannot belong to an animal, so it is excluded and
-  // called out below.
-  const sharedTotalAll = sum(expensesAll.filter((e) => e.scope === 'shared' || !e.scope))
-  const activeCount = active.length || 1
+  // ---- shared (whole-farm) expenses, split equally across active animals ----
+  const sharedExpensesAll = expensesAll.filter((e) => e.scope === 'shared' || !e.scope)
+  const animalScopedAll = expensesAll.filter((e) => e.scope === 'animal')
+  const sharedTotalAll = sum(sharedExpensesAll)
+  const activeCount = Math.max(active.length, 1)
   const sharedPerAnimal = sharedTotalAll / activeCount
 
-  const milk = selectedAnimal
-    ? milkAll.filter((m) => m.animalId === selectedAnimal.id)
-    : milkAll
-
+  // ---- rows scoped to the chosen view ----
+  const milk = selectedAnimal ? milkAll.filter((m) => m.animalId === selectedAnimal.id) : milkAll
   const expenses = selectedAnimal
     ? expensesAll.filter((e) => e.animalId === selectedAnimal.id)
     : expensesAll
-
-  // Other income (animal sales etc.) belongs to the farm, not to one animal's
-  // milk production, so it is only included in the farm-wide view.
+  // Other income (animal sales etc.) is farm-wide only: it is not this animal's
+  // milk production.
   const otherIncome = isFarmWide ? incomesAll : []
 
-  // Animals bought inside this range. In the farm-wide view every purchase
-  // counts; for one animal only its own price does.
+  // Animals bought inside this range. Farm-wide: every purchase in range; one
+  // animal: its own purchase price.
   const purchasedInRange = animals.filter(
     (a) =>
-      Number(a.purchasePrice) > 0 &&
+      num(a.purchasePrice) > 0 &&
       a.purchaseDate &&
       a.purchaseDate >= bounds[0] &&
       a.purchaseDate <= bounds[1] &&
       (selectedAnimal ? a.id === selectedAnimal.id : true),
   )
-  const purchasesInRange = purchasedInRange.reduce(
-    (t, a) => t + (Number(a.purchasePrice) || 0),
-    0,
-  )
+  const purchasesInRange = purchasedInRange.reduce((tt, a) => tt + num(a.purchasePrice), 0)
 
+  // ---- headline totals ----
   const milkIncome = sum(milk)
   const totalIncome = milkIncome + sum(otherIncome)
   const ownExpenses = sum(expenses)
   const sharedShare = selectedAnimal ? sharedPerAnimal : 0
-  // Buying the animal is part of what it cost to keep, so an animal's own
-  // profit has to account for its purchase price.
-  // Farm-wide: every purchase in the range. One animal: just its own price.
-  const purchaseCost = purchasesInRange
-  const totalExpense = ownExpenses + sharedShare + purchaseCost
+  const totalExpense = ownExpenses + sharedShare + purchasesInRange
   const profit = totalIncome - totalExpense
-
   const totalLitres = sum(milk, 'litres')
-  const avgRate = totalLitres > 0 ? (milkIncome / totalLitres).toFixed(2) : '0'
-
+  const avgRate = totalLitres > 0 ? milkIncome / totalLitres : 0
+  const margin = totalIncome > 0 ? Math.round((profit / totalIncome) * 100) : null
   const bulkLitres = selectedAnimal
     ? sum(milkAll.filter((m) => !m.animalId), 'litres')
     : 0
+  const bulkLitresAll = isFarmWide ? sum(milkAll.filter((m) => !m.animalId), 'litres') : 0
 
-  // ---- expense breakdown ----
-  // Animal purchases bought inside this range form their own category, so the
-  // breakdown accounts for every rupee the expense total includes.
+  // ---- period facts ----
+  // "All time" starts at 1970-01-01 in the range picker. Spreading averages
+  // over 56 empty years and drawing hundreds of empty months would bury the
+  // real records, so for All time the reporting calendar starts at the first
+  // record in view (today when there is none yet).
+  const dataStart = (() => {
+    if (span.key !== 'all') return bounds[0]
+    let first = bounds[1]
+    const consider = (rows, field = 'date') => {
+      for (const r of rows) {
+        if (r[field] && r[field] < first) first = r[field]
+      }
+    }
+    consider(milk)
+    consider(expenses)
+    consider(otherIncome)
+    consider(purchasedInRange, 'purchaseDate')
+    return first
+  })()
+  const days = daysInclusive(dataStart, bounds[1])
+  const milkDays = new Set(milk.map((m) => m.date)).size
+  const perDayLitres = days > 0 ? totalLitres / days : 0
+  const perDayProfit = days > 0 ? profit / days : 0
+  const costPerLitre = totalLitres > 0 ? totalExpense / totalLitres : null
+  const profitPerLitre = totalLitres > 0 ? profit / totalLitres : null
+  const countBasis = selectedAnimal ? 1 : active.length
+  const costPerAnimal = countBasis > 0 ? totalExpense / countBasis : null
+  const profitPerAnimal = countBasis > 0 ? profit / countBasis : null
+
+  // Fat / SNF averages: only rows that carry a reading contribute, so a farm
+  // that stopped recording fat does not drag the average down.
+  const fatRows = milk.filter((m) => num(m.fat) > 0)
+  const snfRows = milk.filter((m) => num(m.snf) > 0)
+  const avgFat = fatRows.length ? sum(fatRows, 'fat') / fatRows.length : null
+  const avgSnf = snfRows.length ? sum(snfRows, 'snf') / snfRows.length : null
+
+  // ---- time buckets (oldest first, every month/year in the range) ----
+  // Month columns are the useful grain for anything up to two years. A longer
+  // stretch (typically All time) is rolled up by year so the chart and the
+  // table stay readable instead of growing a 60-column scroll.
+  const monthKeys = monthsBetween(dataStart, bounds[1])
+  const byYear = monthKeys.length > 24
+  const bucketKey = byYear ? (iso) => String(iso || '').slice(0, 4) : monthKey
+  // Across a new year, month names alone repeat ("Jan" twice). Adding the
+  // year only then keeps the common single-year table as narrow as before.
+  const crossYear =
+    !byYear &&
+    new Set(monthKeys.map((k) => k.slice(0, 4))).size > 1
+  const bucketDefs = byYear
+    ? Array.from(
+        { length: Number(bounds[1].slice(0, 4)) - Number(dataStart.slice(0, 4)) + 1 },
+        (_, i) => {
+          const y = String(Number(dataStart.slice(0, 4)) + i)
+          return { key: y, label: y }
+        },
+      )
+    : monthKeys.map((key) => ({ key, label: monthLabel(key, lang, crossYear) }))
+
+  const monthBuckets = bucketDefs.map((b) => {
+    const inBucket = (iso) => bucketKey(iso) === b.key
+    const m = milk.filter((r) => inBucket(r.date))
+    const e = expenses.filter((r) => inBucket(r.date))
+    const i = isFarmWide ? incomesAll.filter((r) => inBucket(r.date)) : []
+    const p = purchasedInRange.filter((a) => inBucket(a.purchaseDate))
+    // One animal carries an equal share of each period's shared expenses -
+    // not its whole-period share once per month, which would multiply its
+    // cost by the number of months on screen.
+    const sharedSharePeriod = selectedAnimal
+      ? sum(sharedExpensesAll.filter((r) => inBucket(r.date))) / activeCount
+      : 0
+    const income = sum(m) + sum(i)
+    const expense = sum(e) + sum(p) + sharedSharePeriod
+    const litres = sum(m, 'litres')
+    const milkIncome = sum(m)
+    return {
+      key: b.key,
+      label: b.label,
+      litres,
+      avgRate: litres > 0 ? milkIncome / litres : null,
+      income,
+      expense,
+      profit: income - expense,
+    }
+  })
+
+  // Best month only means something when there is more than one to compare.
+  const monthsWithData = monthBuckets.filter((b) => b.income > 0 || b.expense > 0)
+  const bestMonth =
+    monthsWithData.length > 1
+      ? monthsWithData.reduce((a, b) => (b.profit > a.profit ? b : a))
+      : null
+  const lowestMonth =
+    monthsWithData.length > 1
+      ? monthsWithData.reduce((a, b) => (b.profit < a.profit ? b : a))
+      : null
+
+  // ---- best milk day ----
+  const dayTotals = new Map()
+  for (const m of milk) {
+    dayTotals.set(m.date, (dayTotals.get(m.date) || 0) + num(m.litres))
+  }
+  let peakDay = null
+  for (const [date, litres] of dayTotals) {
+    if (!peakDay || litres > peakDay.litres) peakDay = { date, litres }
+  }
+
+  // ---- expense breakdown: every category plus purchases, biggest first ----
+  // On one animal the shared-cost share is part of its total expense but has
+  // no expense row of its own, so it gets its own line here - otherwise the
+  // category shares would be percentages of a total they do not add up to.
   const byCategory = [
     ...EXPENSE_CATEGORIES.map((c) => ({
-      ...c,
-      total: sum(expenses.filter((e) => e.category === c.value)),
+      key: c.value,
+      label: t(c.labelKey),
+      value: sum(expenses.filter((e) => e.category === c.value)),
     })),
-    { value: '__purchase', labelKey: 'purchaseCost', total: purchasesInRange },
+    { key: '__purchase', label: t('purchaseCost'), value: purchasesInRange },
+    ...(selectedAnimal && sharedShare > 0
+      ? [{ key: '__shared', label: t('sharedShare'), value: sharedShare }]
+      : []),
   ]
-    .filter((c) => c.total > 0)
-    .sort((a, b) => b.total - a.total)
+    .filter((c) => c.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .map((c) => ({ ...c, share: pct(c.value, totalExpense) }))
+  const expenseCatsTotal = byCategory.reduce((a, c) => a + c.value, 0)
 
-  // ---- per-animal comparison (farm-wide view only) ----
+  // Shared vs animal-specific vs purchases (farm-wide view only makes sense:
+  // on one animal its own costs are already isolated).
+  const expenseSplit = isFarmWide
+    ? [
+        { key: 'shared', label: t('sharedExpenses'), value: sharedTotalAll },
+        { key: 'animal', label: t('animalExpenses'), value: sum(animalScopedAll) },
+        { key: 'purchase', label: t('purchaseCost'), value: purchasesInRange },
+      ]
+        .filter((r) => r.value > 0)
+        .map((r) => ({ ...r, share: pct(r.value, totalExpense) }))
+    : []
+
+  // ---- income split ----
+  const otherIncomeRows = isFarmWide ? incomesAll : []
+  const knownSources = INCOME_SOURCES.filter((s) => s.value !== 'milk')
+  const incomeSplit = [
+    // Milk records plus any hand-entered income row marked as milk sales.
+    {
+      key: 'milk',
+      label: t('milkSaleIncome'),
+      value: milkIncome + sum(otherIncomeRows.filter((r) => r.source === 'milk')),
+    },
+    ...knownSources.map((s) => ({
+      key: s.value,
+      label: t(s.labelKey),
+      // Rows with no source at all fold into "Other" so the split adds up to
+      // what was earned instead of silently dropping them.
+      value: sum(
+        otherIncomeRows.filter(
+          (r) => r.source === s.value || (s.value === 'other' && !r.source),
+        ),
+      ),
+    })),
+  ]
+    .filter((r) => r.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .map((r) => ({ ...r, share: pct(r.value, totalIncome) }))
+
+  // ---- milk buyers ----
+  const buyerTotals = new Map()
+  for (const m of milk) {
+    if (!m.soldTo) continue
+    const key = String(m.soldTo).trim()
+    if (!key) continue
+    buyerTotals.set(key, (buyerTotals.get(key) || 0) + num(m.amount))
+  }
+  const buyers = Array.from(buyerTotals, ([name, value]) => ({ key: name, label: name, value }))
+    .sort((a, b) => b.value - a.value)
+    .map((b) => ({ ...b, share: pct(b.value, milkIncome) }))
+  const unnamedBuyerIncome = sum(milk.filter((m) => !String(m.soldTo || '').trim()))
+
+  // ---- biggest individual expenses ----
+  const topExpenses = [
+    ...expenses.map((e) => ({
+      key: `e-${e.id}`,
+      date: e.date,
+      label: t(
+        (EXPENSE_CATEGORIES.find((c) => c.value === e.category) || { labelKey: 'catOther' })
+          .labelKey,
+      ),
+      note: e.note || '',
+      value: num(e.amount),
+    })),
+    ...purchasedInRange.map((a) => ({
+      key: `p-${a.id}`,
+      date: a.purchaseDate,
+      label: t('purchaseCost'),
+      note: a.name || `#${a.tagNo || '—'}`,
+      value: num(a.purchasePrice),
+    })),
+  ]
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 5)
+
+  // ---- per-animal comparison (always farm-wide, whatever the picker says) ----
+  // Purchases in the range are collected independently of the animal filter so
+  // this list never changes shape when one animal is selected elsewhere.
+  const farmPurchasesInRange = animals.filter(
+    (a) =>
+      num(a.purchasePrice) > 0 &&
+      a.purchaseDate &&
+      a.purchaseDate >= bounds[0] &&
+      a.purchaseDate <= bounds[1],
+  )
   const perAnimal = active
     .map((a) => {
       const ownMilk = milkAll.filter((m) => m.animalId === a.id)
       const ownIncome = sum(ownMilk)
-      const ownCost =
-        sum(expensesAll.filter((e) => e.animalId === a.id)) +
-        sharedPerAnimal +
-        (Number(a.purchasePrice) || 0)
+      const ownExpense = sum(expensesAll.filter((e) => e.animalId === a.id))
+      // Purchase price counts as that animal's cost when bought inside the
+      // selected range; an animal bought earlier has already been paid for.
+      const ownPurchase = farmPurchasesInRange.some((p) => p.id === a.id)
+        ? num(a.purchasePrice)
+        : 0
+      const cost = ownExpense + sharedPerAnimal + ownPurchase
+      const litres = sum(ownMilk, 'litres')
       return {
         ...a,
-        litres: sum(ownMilk, 'litres'),
+        litres,
         income: ownIncome,
-        cost: ownCost,
-        profit: ownIncome - ownCost,
+        ownExpense,
+        ownPurchase,
+        sharedShare: sharedPerAnimal,
+        cost,
+        profit: ownIncome - cost,
         hasIncome: ownMilk.length > 0,
-        hasData: ownMilk.length > 0 || sum(expensesAll.filter((e) => e.animalId === a.id)) > 0,
+        // True when this animal has any record of its own in the period. Its
+        // share of shared expenses is not a record, so an animal with nothing
+        // recorded still says "no data" instead of looking like a real loss.
+        hasData: ownMilk.length > 0 || ownExpense > 0 || ownPurchase > 0,
       }
     })
     .sort((a, b) => b.profit - a.profit)
 
-  const bulkLitresAll = sum(milkAll.filter((m) => !m.animalId), 'litres')
+  // A farm with many animals still wants the extremes first: the top and
+  // bottom few are what the eye scans for. The rest sit behind a toggle.
+  const ANIMAL_PREVIEW = 6
+  const collapsedAnimals =
+    perAnimal.length > ANIMAL_PREVIEW * 2 && !showAllAnimals
+      ? [
+          ...perAnimal.slice(0, ANIMAL_PREVIEW),
+          ...perAnimal.slice(-ANIMAL_PREVIEW),
+        ]
+      : perAnimal
 
-  // ---- session split: two numbers, no chart ----
-  const morningLitres = sum(milkAll.filter((m) => m.session === 'morning'), 'litres')
-  const eveningLitres = sum(milkAll.filter((m) => m.session === 'evening'), 'litres')
+  // Milk attributed to a named animal. Bulk-tank rows (animalId = null) are
+  // real litres but cannot belong to any one animal, so per-animal shares and
+  // per-animal averages are taken against this figure, not totalLitres.
+  const animalLitres = sum(perAnimal, 'litres')
 
-  // ---- period label ----
+  // Animals that actually produced milk this period, for the milk tab.
+  const milkByAnimal = perAnimal
+    .filter((a) => a.litres > 0)
+    .sort((a, b) => b.litres - a.litres)
+    .map((a) => ({
+      ...a,
+      value: a.litres,
+      label: a.name || `#${a.tagNo || '—'}`,
+      display: `${round1(a.litres)} ${t('litresShort')}`,
+      share: pct(a.litres, animalLitres),
+    }))
+
+  // ---- animal status counts (always whole farm) ----
+  const lactating = active.filter((a) => a.lactating === true)
+  const pregnantCount = active.filter((a) => a.pregnant === true).length
+  const soldOrDied = animals.filter((a) => a.status === 'sold' || a.status === 'died')
+  const cows = active.filter((a) => a.type === 'cow' || a.type === 'calf').length
+  const buffaloes = active.filter((a) => a.type === 'buffalo').length
+  const avgYield = lactating.length > 0 ? round1(animalLitres / lactating.length) : null
+
+  // ---- morning / evening ----
+  const morningLitres = sum(milk.filter((m) => m.session === 'morning'), 'litres')
+  const eveningLitres = sum(milk.filter((m) => m.session === 'evening'), 'litres')
+
+  // ---- trend chart data: one bar per month (or year) in the range ----
+  const milkTrendData = monthBuckets.map((b) => ({
+    key: b.key,
+    label: b.label,
+    value: round1(b.litres),
+  }))
+  // A single bucket has nothing to trend, so the chart shows when there are at
+  // least two in the range.
+  const showTrend = monthBuckets.length > 1
+
+  // ---- previous period comparison, same number of days ----
+  // Compares the range against the stretch immediately before it, of equal
+  // length. Off for "All time" (no defined previous stretch) and for ranges
+  // longer than a year, where the prior year would be a heavy extra read.
+  const prevBounds = useMemo(() => {
+    if (span.key === 'all' || !span.from || !span.to) return null
+    const len = daysInclusive(span.from, span.to)
+    if (len <= 0 || len > 400) return null
+    const shift = (iso, delta) => {
+      const [y, m, d] = iso.split('-').map(Number)
+      const dt = new Date(Date.UTC(y, m - 1, d) + delta)
+      return dt.toISOString().slice(0, 10)
+    }
+    return [shift(span.from, -len), shift(span.from, -1)]
+  }, [span.key, span.from, span.to])
+
+  const EMPTY_BOUNDS = ['0000-01-01', '0000-01-01']
+  const { rows: prevMilk, loading: prevMilkLoading } = useMilkInRange(
+    prevBounds ?? EMPTY_BOUNDS,
+  )
+  const { rows: prevExpenses, loading: prevExpensesLoading } = useExpensesInRange(
+    prevBounds ?? EMPTY_BOUNDS,
+  )
+  const { rows: prevIncome, loading: prevIncomeLoading } = useIncomeInRange(
+    prevBounds ?? EMPTY_BOUNDS,
+  )
+
+  // While the previous-period queries are still arriving, a partial set would
+  // read as "profit fell from near zero", so the comparison waits for all
+  // three to have reported.
+  const prevLoaded = !prevMilkLoading && !prevExpensesLoading && !prevIncomeLoading
+
+  let prevProfit = null
+  if (prevBounds && prevLoaded) {
+    const pm = selectedAnimal ? prevMilk.filter((m) => m.animalId === selectedAnimal.id) : prevMilk
+    const pe = selectedAnimal
+      ? prevExpenses.filter((e) => e.animalId === selectedAnimal.id)
+      : prevExpenses
+    const pi = isFarmWide ? prevIncome : []
+    const peShared = selectedAnimal
+      ? sum(prevExpenses.filter((e) => e.scope === 'shared' || !e.scope)) / activeCount
+      : 0
+    const pPurchase = animals
+      .filter(
+        (a) =>
+          num(a.purchasePrice) > 0 &&
+          a.purchaseDate &&
+          a.purchaseDate >= prevBounds[0] &&
+          a.purchaseDate <= prevBounds[1] &&
+          (selectedAnimal ? a.id === selectedAnimal.id : true),
+      )
+      .reduce((tt, a) => tt + num(a.purchasePrice), 0)
+    const pIncome = sum(pm) + sum(pi)
+    const pExpense = sum(pe) + peShared + pPurchase
+    // With no records at all in the previous stretch there is nothing to
+    // compare against, so say so rather than showing a fake +100%.
+    if (pm.length || sum(pe) > 0 || pi.length || pPurchase > 0) {
+      prevProfit = { income: pIncome, expense: pExpense, profit: pIncome - pExpense }
+    }
+  }
+
+  const compareText = (() => {
+    if (!prevBounds || !prevLoaded) return null
+    if (!prevProfit) return t('noPreviousData')
+    const delta = profit - prevProfit.profit
+    if (prevProfit.profit === 0) {
+      return delta === 0 ? t('sameAsPrevious') : `${delta > 0 ? '↑' : '↓'} ${signedMoney(Math.abs(delta))}`
+    }
+    const p = Math.round(Math.abs((delta / Math.abs(prevProfit.profit)) * 100))
+    if (delta > 0) return `↑ ${p}%`
+    if (delta < 0) return `↓ ${p}%`
+    return t('sameAsPrevious')
+  })()
+
+  const scopeLabel = selectedAnimal
+    ? selectedAnimal.name || `#${selectedAnimal.tagNo || '—'}`
+    : t('wholeFarm')
+
   return (
-    <div className="screen">
+    <div className="screen reports-screen">
       <div className="section-title">
         <h2>{t('reports')}</h2>
       </div>
 
       <DateRange value={span} onChange={setSpan} />
 
-      {/* The animal picker only matters on the summary tab, where it narrows
-          the figures to one animal. "By animal" is its own tab. */}
-      {tab === 'summary' && (
-        <div className="field">
+      {/* The animal picker narrows every tab except "By animal", which is
+          always the full farm comparison. Keeping it visible on Profit, Trends,
+          Milk and Money means a single animal can be inspected anywhere. */}
+      {tab !== 'animals' && (
+        <div className="field" style={{ marginTop: 10 }}>
           <label>{t('filterByAnimal')}</label>
           <select value={animalFilter} onChange={(e) => setAnimalFilter(e.target.value)}>
             <option value="all">{t('wholeFarm')}</option>
@@ -178,80 +636,154 @@ export default function Reports() {
         </div>
       )}
 
-      {/* ---- tabs: each view fits one screen ---- */}
-      <div className="segmented" role="group" style={{ marginBottom: 12 }}>
-        <button type="button" aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>
-          {t('tabSummary')}
-        </button>
-        <button type="button" aria-pressed={tab === 'animals'} onClick={() => setTab('animals')}>
-          {t('tabAnimals')}
-        </button>
-        <button type="button" aria-pressed={tab === 'milk'} onClick={() => setTab('milk')}>
-          {t('tabMilk')}
-        </button>
-        <button type="button" aria-pressed={tab === 'expenses'} onClick={() => setTab('expenses')}>
-          {t('tabExpenses')}
-        </button>
+      {/* Tabs are chips rather than a segmented control: five labels in Hindi
+          cannot share one row at 320px without shrinking past readable. */}
+      <div className="chips report-tabs" role="tablist" aria-label={t('reports')}>
+        {[
+          ['profit', t('tabSummary')],
+          ['trends', t('tabTrend')],
+          ['animals', t('tabAnimals')],
+          ['milk', t('tabMilk')],
+          ['money', t('tabMoney')],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            className="chip"
+            aria-selected={tab === key}
+            aria-pressed={tab === key}
+            onClick={() => setTab(key)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      {/* ===== SUMMARY ===== */}
-      {tab === 'summary' && (
+      {/* ================================================================
+          PROFIT — is this period making money, and where is the margin?
+         ================================================================ */}
+      {tab === 'profit' && (
         <>
-          <div className="stat-grid">
-            <div className="stat green">
-              <div className="stat-label">
-                <MilkIcon size={15} /> {t('milkPeriod')}
-              </div>
-              <div className="stat-value">
-                {totalLitres} <small>{t('litresShort')}</small>
-              </div>
+          <section className={`profit-card report-profit${profit < 0 ? ' is-loss' : ''}`}>
+            <div className="profit-top">
+              <h3 className="profit-label">
+                {profit >= 0 ? t('netProfit') : t('loss')}
+                <span className="profit-scope"> · {scopeLabel}</span>
+              </h3>
+              {margin !== null && (
+                <span className="profit-chip">
+                  {t('marginLabel')} {margin}%
+                </span>
+              )}
             </div>
-            <div className="stat">
-              <div className="stat-label">
-                <ScaleIcon size={15} /> {t('avgRate')}
-              </div>
-              <div className="stat-value">
-                ₹{avgRate} <small>/{t('litresShort')}</small>
-              </div>
-            </div>
-          </div>
+            <p className="profit-value">₹{formatMoney(Math.abs(profit))}</p>
 
-          <div className="card" style={{ marginTop: 10 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span className="muted">{t('income')}</span>
-              <strong className="num" style={{ color: 'var(--green-700)' }}>
-                ₹{formatMoney(totalIncome)}
-              </strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span className="muted">{t('expense')}</span>
-              <strong className="num" style={{ color: 'var(--red-600)' }}>
-                −₹{formatMoney(totalExpense)}
-              </strong>
-            </div>
-
-            {selectedAnimal && (sharedShare > 0 || purchaseCost > 0) && (
-              <p className="muted" style={{ fontSize: '0.74rem', marginTop: 2, lineHeight: 1.4 }}>
-                {t('ownExpenses')}: ₹{formatMoney(ownExpenses)}
-                {sharedShare > 0 ? ` · ${t('sharedShare')}: ₹${formatMoney(sharedShare)}` : ''}
-                {purchaseCost > 0 ? ` · ${t('purchaseCost')}: ₹${formatMoney(purchaseCost)}` : ''}
+            {compareText && (
+              <p className="report-compare">
+                {compareText === t('sameAsPrevious') ||
+                compareText === t('noPreviousData')
+                  ? compareText
+                  : `${t('comparePrevious')}: ${compareText}`}
               </p>
             )}
 
-            <div className="divider" style={{ margin: '10px 0' }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <strong>{profit >= 0 ? t('profit') : t('loss')}</strong>
-              <strong
-                className="num"
-                style={{ fontSize: '1.35rem', color: profit >= 0 ? 'var(--green-700)' : 'var(--red-600)' }}
-              >
-                ₹{formatMoney(Math.abs(profit))}
-              </strong>
-            </div>
-          </div>
+            <hr className="profit-divider" />
+            <dl className="profit-meta">
+              <div className="profit-col">
+                <dt>
+                  <IncomeIcon size={15} />
+                  <span>{t('totalIncome')}</span>
+                </dt>
+                <dd>₹{formatMoney(totalIncome)}</dd>
+              </div>
+              <div className="profit-col">
+                <dt>
+                  <ExpenseIcon size={15} />
+                  <span>{t('totalExpense')}</span>
+                </dt>
+                <dd>₹{formatMoney(totalExpense)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          {selectedAnimal && (sharedShare > 0 || purchasesInRange > 0) && (
+            <p className="muted report-note">
+              {t('ownExpenses')}: ₹{formatMoney(ownExpenses)}
+              {sharedShare > 0 ? ` · ${t('sharedShare')}: ₹${formatMoney(sharedShare)}` : ''}
+              {purchasesInRange > 0
+                ? ` · ${t('purchaseCost')}: ₹${formatMoney(purchasesInRange)}`
+                : ''}
+            </p>
+          )}
+
+          <Kpis
+            items={[
+              {
+                label: t('milkPeriod'),
+                value: `${round1(totalLitres)} ${t('litresShort')}`,
+                sub: `${t('perDay')}: ${round1(perDayLitres)} ${t('litresShort')}`,
+                tone: 'green',
+              },
+              {
+                label: t('avgRate'),
+                value: `₹${avgRate.toFixed(2)}`,
+                sub: `${t('milkIncome')}: ₹${formatMoney(milkIncome)}`,
+              },
+              {
+                label: t('costPerLitre'),
+                value: costPerLitre === null ? '—' : `₹${costPerLitre.toFixed(2)}`,
+                sub:
+                  profitPerLitre === null
+                    ? undefined
+                    : `${t('profitPerLitre')}: ₹${profitPerLitre.toFixed(2)}`,
+              },
+              // Per-animal averages are farm-wide figures. On one animal the
+              // total already is its own figure, so swap the tile for that
+              // animal's own spend and its share of the shared costs.
+              ...(isFarmWide
+                ? [
+                    {
+                      label: t('profitPerAnimalAvg'),
+                      value:
+                        profitPerAnimal === null ? '—' : signedMoney(profitPerAnimal),
+                      sub:
+                        costPerAnimal === null
+                          ? undefined
+                          : `${t('costPerAnimalAvg')}: ₹${formatMoney(costPerAnimal)}`,
+                      tone: profit >= 0 ? 'green' : 'red',
+                    },
+                  ]
+                : [
+                    {
+                      label: t('ownExpenses'),
+                      value: `₹${formatMoney(ownExpenses)}`,
+                      sub:
+                        sharedShare > 0
+                          ? `${t('sharedShare')}: ₹${formatMoney(sharedShare)}`
+                          : undefined,
+                      tone: 'amber',
+                    },
+                  ]),
+              {
+                label: t('averageDailyProfit'),
+                value: signedMoney(perDayProfit),
+                sub: `${t('daysCovered')}: ${days}`,
+              },
+              {
+                label: t('peakDay'),
+                value: peakDay ? `${round1(peakDay.litres)} ${t('litresShort')}` : '—',
+                sub: peakDay ? formatDate(peakDay.date, lang) : undefined,
+                tone: 'green',
+              },
+            ]}
+          />
 
           {selectedAnimal && bulkLitres > 0 && (
-            <div className="card" style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginTop: 10 }}>
+            <div
+              className="card"
+              style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginTop: 10 }}
+            >
               <p style={{ fontSize: '0.76rem', color: '#92400e', lineHeight: 1.4 }}>
                 {t('bulkNotIncluded', { litres: bulkLitres })}
               </p>
@@ -260,61 +792,239 @@ export default function Reports() {
         </>
       )}
 
-      {/* ===== BY ANIMAL ===== */}
+      {/* ================================================================
+          TRENDS — month by month movement: milk, profit, and the best month
+         ================================================================ */}
+      {tab === 'trends' && (
+        <>
+          {showTrend && (
+            <Section
+              title={byYear ? t('milkByYear') : t('milkByMonth')}
+              hint={`${round1(totalLitres)} ${t('litresShort')}`}
+            >
+              <MilkChart
+                data={milkTrendData}
+                emptyText={t('noDataForPeriod')}
+                unit={t('litresShort')}
+                labelSeparator=" · "
+              />
+            </Section>
+          )}
+
+          <Section title={byYear ? t('profitByYear') : t('profitByMonth')}>
+            {monthsWithData.length === 0 ? (
+              <Empty icon={ChartIcon} text={t('noDataForPeriod')} />
+            ) : (
+              <BarList
+                tone="green"
+                rows={monthsWithData.map((b) => ({
+                  key: b.key,
+                  label: b.label,
+                  value: Math.abs(b.profit),
+                  display: `${b.profit >= 0 ? '+' : '−'}₹${formatMoney(Math.abs(b.profit))}`,
+                  tone: b.profit >= 0 ? 'green' : 'red',
+                  share: undefined,
+                }))}
+                emptyText={t('noDataForPeriod')}
+              />
+            )}
+          </Section>
+
+          <Section title={byYear ? t('moneyByYear') : t('moneyByMonth')}>
+            <Table
+              head={
+                byYear
+                  ? [t('yearCol'), t('incomeCol'), t('expenseCol'), t('profitCol')]
+                  : [
+                      t('monthCol'),
+                      t('litresCol'),
+                      t('avgRateCol'),
+                      t('incomeCol'),
+                      t('expenseCol'),
+                      t('profitCol'),
+                    ]
+              }
+              emptyText={t('noDataForPeriod')}
+              rows={monthsWithData.map((b) => ({
+                key: b.key,
+                cells: [
+                  b.label,
+                  ...(byYear
+                    ? []
+                    : [
+                        `${round1(b.litres)} ${t('litresShort')}`,
+                        b.avgRate === null ? '—' : `₹${b.avgRate.toFixed(2)}`,
+                      ]),
+                  `₹${formatMoney(b.income)}`,
+                  `₹${formatMoney(b.expense)}`,
+                  <span key="p" className={b.profit >= 0 ? 'amt-pos' : 'amt-neg'}>
+                    {b.profit >= 0 ? '+' : '−'}₹{formatMoney(Math.abs(b.profit))}
+                  </span>,
+                ],
+              }))}
+            />
+          </Section>
+
+          <Kpis
+            items={[
+              // A single bucket has nothing to compare best/worst against.
+              ...(bestMonth
+                ? [
+                    {
+                      label: byYear ? t('bestYear') : t('bestMonth'),
+                      value: bestMonth.label,
+                      sub: signedMoney(bestMonth.profit),
+                      tone: 'green',
+                    },
+                  ]
+                : []),
+              ...(lowestMonth
+                ? [
+                    {
+                      label: byYear ? t('lowestYear') : t('lowestMonth'),
+                      value: lowestMonth.label,
+                      sub: signedMoney(lowestMonth.profit),
+                      tone: lowestMonth.profit < 0 ? 'red' : undefined,
+                    },
+                  ]
+                : []),
+              {
+                label: t('daysWithMilk'),
+                value: `${milkDays} / ${days}`,
+                sub: `${Math.round((milkDays / Math.max(days, 1)) * 100)}%`,
+              },
+              {
+                label: t('averageDailyMilk'),
+                value: `${round1(perDayLitres)} ${t('litresShort')}`,
+                tone: 'green',
+              },
+            ]}
+          />
+        </>
+      )}
+
+      {/* ================================================================
+          BY ANIMAL — who pays for themselves and who does not
+         ================================================================ */}
       {tab === 'animals' && (
         <>
           {bulkLitresAll > 0 && (
-            <div className="card" style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginBottom: 10 }}>
+            <div
+              className="card"
+              style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginBottom: 10 }}
+            >
               <p style={{ fontSize: '0.76rem', color: '#92400e', lineHeight: 1.4 }}>
                 {t('bulkMilkNote', { litres: bulkLitresAll })}
               </p>
             </div>
           )}
 
-          {perAnimal.length === 0 ? (
-            <Empty icon={ChartIcon} text={t('noReportsYet')} />
-          ) : (
-            <div className="list-card">
-              {perAnimal.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className="row row-btn"
-                  onClick={() => {
-                    setAnimalFilter(a.id)
-                    setTab('summary')
-                  }}
-                >
-                  <div className="row-main">
-                    <div className="row-title">
-                      <span className="row-label">{a.name || `#${a.tagNo}`}</span>
-                      {!a.hasData && <span className="badge type">{t('noData')}</span>}
-                    </div>
-                    <div className="row-sub">
-                      {a.litres > 0 ? `${a.litres} ${t('litresShort')} · ` : ''}
-                      {t('costOfKeeping')}: ₹{formatMoney(a.cost)}
-                      {a.purchasePrice ? ` · ${t('purchaseCost')}: ₹${formatMoney(a.purchasePrice)}` : ''}
-                    </div>
-                  </div>
-                  {a.hasIncome ? (
-                    <span className={`row-amount ${a.profit >= 0 ? 'pos' : 'neg'}`}>
-                      {a.profit >= 0 ? '+' : '−'}₹{formatMoney(Math.abs(a.profit))}
-                    </span>
-                  ) : (
-                    <span className="row-amount neg">−₹{formatMoney(a.cost)}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
+          <Kpis
+            items={[
+              { label: t('countedAnimals'), value: active.length, sub: `${cows} · ${buffaloes}` },
+              { label: t('lactating'), value: lactating.length, tone: 'green' },
+              { label: t('pregnant'), value: pregnantCount },
+              {
+                label: t('avgYieldPerLactating'),
+                value: avgYield === null ? '—' : `${avgYield} ${t('litresShort')}`,
+                sub: `${t('daysCovered')}: ${days}`,
+              },
+            ]}
+          />
 
-          <p className="muted" style={{ marginTop: 10, fontSize: '0.74rem', textAlign: 'center' }}>
-            {t('tapAnimalHint')}
-          </p>
+          <Section title={t('typeBreakdown')}>
+            <BarList
+              tone="green"
+              emptyText={t('noData')}
+              rows={[
+                { key: 'cow', label: `🐄 ${t('cow')}`, value: cows, display: String(cows) },
+                {
+                  key: 'buffalo',
+                  label: `🐃 ${t('buffalo')}`,
+                  value: buffaloes,
+                  display: String(buffaloes),
+                },
+              ]}
+            />
+            {soldOrDied.length > 0 && (
+              <p className="muted report-foot">
+                {t('soldAnimals')}: {soldOrDied.filter((a) => a.status === 'sold').length} ·{' '}
+                {t('diedAnimals')}: {soldOrDied.filter((a) => a.status === 'died').length}
+              </p>
+            )}
+          </Section>
+
+          <Section title={t('perAnimalProfit')} hint={t('sortedByProfit')}>
+            {perAnimal.length === 0 ? (
+              <Empty icon={ChartIcon} text={t('noReportsYet')} />
+            ) : (
+              <div className="list-card report-list">
+                {collapsedAnimals.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    className="row row-btn"
+                    onClick={() => {
+                      setAnimalFilter(a.id)
+                      setTab('profit')
+                    }}
+                  >
+                    <div className="row-main">
+                      <div className="row-title">
+                        <span className="row-label">
+                          {a.name || `#${a.tagNo}`}
+                          <span className="report-animal-type">
+                            {t(typeLabelKey(a))}
+                          </span>
+                        </span>
+                        {/* "No data" only when this animal has neither a
+                            record of its own nor a shared-cost share. An
+                            animal that only carries its share of shared costs
+                            has a real cost and must not claim to have no data. */}
+                        {!a.hasData && (
+                          <span className="badge type">{t('noData')}</span>
+                        )}
+                      </div>
+                      <div className="row-sub">
+                        {a.litres > 0 ? `${round1(a.litres)} ${t('litresShort')} · ` : ''}
+                        {t('costOfKeeping')}: ₹{formatMoney(a.cost)}
+                        {a.ownPurchase > 0
+                          ? ` · ${t('purchaseCost')}: ₹${formatMoney(a.ownPurchase)}`
+                          : ''}
+                      </div>
+                    </div>
+                    {a.hasIncome ? (
+                      <span className={`row-amount ${a.profit >= 0 ? 'pos' : 'neg'}`}>
+                        {signedMoney(a.profit)}
+                      </span>
+                    ) : a.cost > 0 ? (
+                      <span className="row-amount neg">−₹{formatMoney(a.cost)}</span>
+                    ) : (
+                      <span className="row-amount muted">—</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+            {perAnimal.length > ANIMAL_PREVIEW * 2 && (
+              <button
+                type="button"
+                className="btn report-show-all"
+                onClick={() => setShowAllAnimals((v) => !v)}
+              >
+                {showAllAnimals
+                  ? t('showLess')
+                  : `${t('showAll')} (${perAnimal.length})`}
+              </button>
+            )}
+            <p className="muted report-foot">{t('tapAnimalHint')}</p>
+          </Section>
         </>
       )}
 
-      {/* ===== MILK ===== */}
+      {/* ================================================================
+          MILK — volume, quality, session split, per-animal and buyer mix
+         ================================================================ */}
       {tab === 'milk' && (
         <>
           <div className="stat-grid">
@@ -323,87 +1033,155 @@ export default function Reports() {
                 <SunIcon size={15} /> {t('morning')}
               </div>
               <div className="stat-value">
-                {morningLitres} <small>{t('litresShort')}</small>
+                {round1(morningLitres)} <small>{t('litresShort')}</small>
               </div>
+              <div className="kpi-sub">{pct(morningLitres, totalLitres) ?? 0}%</div>
             </div>
             <div className="stat green">
               <div className="stat-label">
                 <MoonIcon size={15} /> {t('evening')}
               </div>
               <div className="stat-value">
-                {eveningLitres} <small>{t('litresShort')}</small>
+                {round1(eveningLitres)} <small>{t('litresShort')}</small>
               </div>
+              <div className="kpi-sub">{pct(eveningLitres, totalLitres) ?? 0}%</div>
             </div>
           </div>
 
-          <div className="card" style={{ marginTop: 10 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span className="muted">{t('milkPeriod')}</span>
-              <strong className="num">{totalLitres} {t('litresShort')}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span className="muted">{t('avgRate')}</span>
-              <strong className="num">₹{avgRate}/{t('litresShort')}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span className="muted">{t('milkIncome')}</span>
-              <strong className="num" style={{ color: 'var(--green-700)' }}>
-                ₹{formatMoney(milkIncome)}
-              </strong>
-            </div>
-            {bulkLitresAll > 0 && (
-              <>
-                <div className="divider" style={{ margin: '8px 0' }} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-                  <span className="muted">{t('bulkTank')}</span>
-                  <strong className="num">{bulkLitresAll} {t('litresShort')}</strong>
-                </div>
-              </>
-            )}
-          </div>
+          <Kpis
+            items={[
+              {
+                label: t('milkPeriod'),
+                value: `${round1(totalLitres)} ${t('litresShort')}`,
+                tone: 'green',
+              },
+              { label: t('avgRate'), value: `₹${avgRate.toFixed(2)}` },
+              { label: t('milkIncome'), value: `₹${formatMoney(milkIncome)}` },
+              {
+                label: t('averageDailyMilk'),
+                value: `${round1(perDayLitres)} ${t('litresShort')}`,
+              },
+              ...(avgFat !== null
+                ? [{ label: t('averageFat'), value: avgFat.toFixed(1) }]
+                : []),
+              ...(avgSnf !== null
+                ? [{ label: t('averageSnf'), value: avgSnf.toFixed(1) }]
+                : []),
+            ]}
+          />
 
-          <div className="card" style={{ marginTop: 10 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span className="muted">{t('countedAnimals')}</span>
-              <strong className="num">{active.length}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span className="muted">{t('lactating')}</span>
-              <strong className="num">{active.filter((a) => a.lactating).length}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span className="muted">{t('pregnant')}</span>
-              <strong className="num">{active.filter((a) => a.pregnant).length}</strong>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* ===== EXPENSES ===== */}
-      {tab === 'expenses' && (
-        <>
-          {byCategory.length === 0 ? (
-            <Empty icon={ExpenseIcon} text={t('noExpensesYet')} />
-          ) : (
-            <div className="card">
-              {byCategory.map((c) => (
-                <div
-                  key={c.value}
-                  style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0' }}
-                >
-                  <span className="muted">{t(c.labelKey)}</span>
-                  <strong className="num">₹{formatMoney(c.total)}</strong>
-                </div>
-              ))}
-              <div className="divider" />
+          {bulkLitresAll > 0 && (
+            <div className="card" style={{ marginTop: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="muted">{t('total')}</span>
+                <span className="muted">{t('bulkTank')}</span>
                 <strong className="num">
-                  ₹{formatMoney(sum(expenses) + purchasesInRange)}
+                  {round1(bulkLitresAll)} {t('litresShort')}
                 </strong>
               </div>
             </div>
           )}
+
+          <Section title={t('milkByAnimal')} hint={animalLitres > 0 && bulkLitresAll > 0 ? `${round1(animalLitres)} ${t('litresShort')}` : undefined}>
+            {milkByAnimal.length === 0 ? (
+              <Empty icon={MilkIcon} text={t('noAnimalsWithMilk')} />
+            ) : (
+              <BarList tone="green" rows={milkByAnimal} emptyText={t('noAnimalsWithMilk')} />
+            )}
+            {bulkLitresAll > 0 && (
+              <p className="muted report-foot">
+                {t('bulkTank')}: {round1(bulkLitresAll)} {t('litresShort')} —{' '}
+                {t('bulkMilkNote', { litres: round1(bulkLitresAll) })}
+              </p>
+            )}
+          </Section>
+
+          <Section title={t('topBuyers')}>
+            {buyers.length === 0 ? (
+              <Empty icon={MilkIcon} text={t('noBuyer')} />
+            ) : (
+              <>
+                <BarList tone="green" rows={buyers} emptyText={t('noBuyer')} />
+                {unnamedBuyerIncome > 0 && (
+                  <p className="muted report-foot">
+                    {t('noBuyer')}: ₹{formatMoney(unnamedBuyerIncome)}
+                  </p>
+                )}
+              </>
+            )}
+          </Section>
+        </>
+      )}
+
+      {/* ================================================================
+          MONEY — where money came from and where it went
+         ================================================================ */}
+      {tab === 'money' && (
+        <>
+          <div className="stat-grid">
+            <div className="stat blue">
+              <div className="stat-label">
+                <IncomeIcon size={15} /> {t('totalIncome')}
+              </div>
+              <div className="stat-value">₹{formatMoney(totalIncome)}</div>
+            </div>
+            <div className="stat amber">
+              <div className="stat-label">
+                <ExpenseIcon size={15} /> {t('totalExpense')}
+              </div>
+              <div className="stat-value">₹{formatMoney(totalExpense)}</div>
+            </div>
+          </div>
+
+          <Section title={t('expensesByCategory')} hint={`₹${formatMoney(expenseCatsTotal)}`}>
+            {byCategory.length === 0 ? (
+              <Empty icon={ExpenseIcon} text={t('noDataForPeriod')} />
+            ) : (
+              <BarList tone="amber" rows={byCategory} emptyText={t('noDataForPeriod')} />
+            )}
+          </Section>
+
+          {isFarmWide && (
+            <Section title={t('expenseSplit')}>
+              {expenseSplit.length === 0 ? (
+                <p className="muted">{t('noDataForPeriod')}</p>
+              ) : (
+                <BarList tone="amber" rows={expenseSplit} emptyText={t('noDataForPeriod')} />
+              )}
+            </Section>
+          )}
+
+          <Section title={t('incomeBySource')} hint={`₹${formatMoney(totalIncome)}`}>
+            {incomeSplit.length === 0 ? (
+              <p className="muted">{t('noDataForPeriod')}</p>
+            ) : (
+              <BarList tone="green" rows={incomeSplit} emptyText={t('noDataForPeriod')} />
+            )}
+          </Section>
+
+          <Section title={t('topExpenses')}>
+            {topExpenses.length === 0 ? (
+              <Empty icon={ExpenseIcon} text={t('noDataForPeriod')} />
+            ) : (
+              <div className="report-table-wrap">
+                <table className="report-table">
+                  <tbody>
+                    {topExpenses.map((r) => (
+                      <tr key={r.key}>
+                        <td className="is-label">
+                          {r.label}
+                          <div className="report-table-sub">
+                            {formatDate(r.date, lang)}
+                            {r.note ? ` · ${r.note}` : ''}
+                          </div>
+                        </td>
+                        <td className="num">₹{formatMoney(r.value)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Section>
         </>
       )}
 

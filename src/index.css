@@ -3651,3 +3651,328 @@ a {
 .dashboard-screen .empty p {
   font-size: 0.92rem;
 }
+
+/* ---------- detailed reports ----------
+   The Reports page is a stack of dense cards: headline profit, KPI tiles,
+   ranked bar lists and compact tables. Everything here is scoped under
+   `.reports-screen` so none of it leaks into the entry screens. */
+
+.reports-screen .report-tabs {
+  margin-bottom: 10px;
+  flex-wrap: nowrap;
+}
+
+.report-profit {
+  margin-bottom: 10px;
+}
+
+.profit-scope {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.report-compare {
+  position: relative;
+  z-index: 1;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.report-note {
+  margin: 8px 2px 10px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.report-card {
+  margin-top: 12px;
+}
+
+.report-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.report-card .hint {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* KPI tiles: small, uniform, 2 per row on a phone. Tinted variants mirror the
+   .stat colours so a positive number and the profit card agree. */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kpi {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px 10px;
+  box-shadow: var(--shadow-xs);
+}
+
+.kpi-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.kpi-value {
+  margin-top: 2px;
+  font-size: 1.06rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.kpi-sub {
+  margin-top: 2px;
+  font-size: 0.68rem;
+  color: var(--text-soft);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi.is-green {
+  background: var(--green-50);
+  border-color: var(--green-100);
+}
+.kpi.is-green .kpi-value {
+  color: var(--green-800);
+}
+.kpi.is-red {
+  background: var(--red-50);
+  border-color: var(--red-100);
+}
+.kpi.is-red .kpi-value {
+  color: var(--red-600);
+}
+.kpi.is-amber {
+  background: var(--amber-50);
+  border-color: var(--amber-100);
+}
+.kpi.is-amber .kpi-value {
+  color: var(--amber-700);
+}
+
+/* Ranked bar list. One row per category / animal / buyer: a label and an
+   amount on top, then a thin bar showing the share of the biggest row. */
+.bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar-row {
+  min-width: 0;
+}
+
+.bar-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bar-row-label {
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.bar-row-value {
+  flex: 0 0 auto;
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar-row-value.is-green {
+  color: var(--green-700);
+}
+.bar-row-value.is-red {
+  color: var(--red-600);
+}
+.bar-row-value.is-amber {
+  color: var(--amber-700);
+}
+
+.bar-row .bar-track {
+  height: 6px;
+  margin-top: 4px;
+}
+
+.bar-fill.is-amber {
+  background: linear-gradient(90deg, var(--amber-500), var(--amber-600));
+}
+.bar-fill.is-red {
+  background: linear-gradient(90deg, #c0453c, var(--red-600));
+}
+
+.bar-fill.is-green.is-red {
+  background: linear-gradient(90deg, #c0453c, var(--red-600));
+}
+
+/* Compact tables: numbers right-aligned and tabular, labels left. The wrap
+   scrolls sideways rather than crushing a five-column month table on a phone. */
+.report-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -2px;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.report-table th {
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  padding: 4px 6px 6px 0;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.report-table td {
+  padding: 7px 6px 7px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.report-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.report-table td.is-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.report-table td.num,
+.report-table th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0;
+  padding-left: 6px;
+}
+
+.report-table-sub {
+  margin-top: 2px;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--text-soft);
+  line-height: 1.35;
+}
+
+.amt-pos {
+  color: var(--green-700);
+  font-weight: 700;
+}
+.amt-neg {
+  color: var(--red-600);
+  font-weight: 700;
+}
+
+.report-foot {
+  margin-top: 8px;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+/* The per-animal list sits inside a card that already has padding; strip the
+   list-card's own border and shadow so the two do not double up. */
+.report-list {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0 -4px;
+}
+
+.report-list .row {
+  padding: 10px 4px;
+}
+
+/* Animal type sits beside the name as quiet metadata, not a badge - it is the
+   same for most rows and should not compete with the profit figure. */
+.report-animal-type {
+  margin-left: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.report-show-all {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 40px;
+  font-size: 0.8rem;
+}
+
+/* Slightly tighter KPI tiles when three are on one row. The grid stays two-up
+   on a phone; only a wider shell (tablet, landscape) gets the third column. */
+@media (min-width: 520px) {
+  .reports-screen .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Ten months or more in the trend table: keep the monthly grain readable by
+   letting the wrapper scroll rather than compressing the labels. This is the
+   same behaviour as the five-column table, stated once for the dense case. */
+.report-table-wrap {
+  max-width: 100%;
+}
+
+/* On the narrowest phones (320px) a two-column KPI with a long Hindi label
+   wraps onto two lines and pushes the value down. Trimming the tile padding
+   and value size is enough to keep pairs level without truncating anything. */
+@media (max-width: 359px) {
+  .reports-screen .kpi {
+    padding: 8px 9px 9px;
+  }
+
+  .reports-screen .kpi-value {
+    font-size: 1rem;
+  }
+}
+
+/* Hindi labels are longer than their English twins and the browser will split
+   a word at any character when a tile gets narrow (overflow-wrap: anywhere),
+   which broke "औसत पशु पर फायदा" mid-word at 320px. Keep words whole and let
+   the line wrap at the spaces Devanagari uses, with a slightly smaller label
+   so a two-word label still fits on one or two clean lines. */
+.reports-screen .kpi-label {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  line-break: normal;
+}
+
+@media (max-width: 359px) {
+  .reports-screen .kpi-label {
+    font-size: 0.66rem;
+  }
+}
