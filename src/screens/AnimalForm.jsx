@@ -344,9 +344,10 @@ function AnimalEditor({ animal, allAnimals }) {
   //
   // The fields themselves are the same whether this is a new animal or an
   // existing one; only the arrangement differs. A new animal is one short form
-  // and stays stacked. An existing animal is three swipeable slides, and the
-  // same groups are dropped into them - building them here keeps the two
-  // layouts from drifting apart field by field.
+  // and stays stacked. An existing animal is three swipeable slides (overview,
+  // then the editable form split in two), and the same groups are dropped into
+  // them - building them here keeps the two layouts from drifting apart field
+  // by field.
 
   const identityGroup = (
     <FormGroup
@@ -774,7 +775,7 @@ function AnimalEditor({ animal, allAnimals }) {
     </>
   )
 
-  // ---------- slide 2 (part 1): identity, milk and breeding ----------
+  // ---------- slide 2: identity, milk and breeding ----------
 
   const editSlide = (
     <>
@@ -837,12 +838,28 @@ function AnimalEditor({ animal, allAnimals }) {
             />
           </Field>
         </div>
+      </FormGroup>
 
+      <FormGroup icon={<MilkIcon size={16} />} title={t('groupMilk')}>
+        <div className="field-row">
+          <Field label={t('lastCalving')}>
+            <input type="date" value={form.lastCalvingDate} onChange={(e) => set('lastCalvingDate', e.target.value)} max={today} />
+          </Field>
+          <Field label={t('lactationNo')}>
+            <input
+              type="number"
+              inputMode="numeric"
+              min="1"
+              value={form.lactationNo}
+              onChange={(e) => set('lactationNo', e.target.value)}
+            />
+          </Field>
+        </div>
       </FormGroup>
     </>
   )
 
-  // ---------- slide 2 (part 2): dates, parent, purchase and delete ----------
+  // ---------- slide 3: dates, parent, purchase and delete ----------
 
   const moreSlide = (
     <>
@@ -879,23 +896,6 @@ function AnimalEditor({ animal, allAnimals }) {
         {statusNoteField}
       </FormGroup>
 
-      <FormGroup icon={<MilkIcon size={16} />} title={t('groupMilk')}>
-        <div className="field-row">
-          <Field label={t('lastCalving')}>
-            <input type="date" value={form.lastCalvingDate} onChange={(e) => set('lastCalvingDate', e.target.value)} max={today} />
-          </Field>
-          <Field label={t('lactationNo')}>
-            <input
-              type="number"
-              inputMode="numeric"
-              min="1"
-              value={form.lactationNo}
-              onChange={(e) => set('lactationNo', e.target.value)}
-            />
-          </Field>
-        </div>
-      </FormGroup>
-
       <MoreDetails title={t('purchaseInfo')} hint={t('countsInProfit')}>
         {purchaseFields}
       </MoreDetails>
@@ -912,15 +912,10 @@ function AnimalEditor({ animal, allAnimals }) {
     </>
   )
 
-  // Two slides: the record at a glance, then one long edit slide that scrolls
-  // inside the carousel - the second half of the old edit/more split continues
-  // right after the first, so nothing needs a third page.
-  const editSlideWithMore = (
-    <>
-      {editSlide}
-      {moreSlide}
-    </>
-  )
+  // Three slides in two carousels' worth of work: the record at a glance, then
+  // the editable form split in two - identity/milk on one page, the optional
+  // dates, parent, purchase and delete on the next. Each page now fits a phone
+  // screen without scrolling vertically inside the carousel.
 
   return (
     <div className="screen is-fitted">
@@ -935,18 +930,20 @@ function AnimalEditor({ animal, allAnimals }) {
       {saveError && <div className="form-error">{saveError}</div>}
 
       {/*
-        Two slides: the record as it stands, then the editable details (which
-        scroll inside the carousel, ending with the optional extras and delete).
-        Slide one is a read-out, not a form, so the animal can be checked at a
-        glance without a single field in the way; editing starts one swipe
-        further in.
+        Three slides: the record as it stands (a read-out, not a form, so the
+        animal can be checked at a glance), then the editable form divided in
+        two - identity and milk state on the first page, the optional dates,
+        parent, purchase and delete on the second. Splitting the form keeps each
+        page inside one phone screen without a vertical scroll inside the
+        carousel.
 
         All slides stay mounted (see Carousel), so nothing typed on one slide
         is lost by swiping to another, and Save applies to all of them.
 
         `fit` is what keeps Save on screen. The carousel takes the height the
-        page has left over and each slide scrolls inside it, so a long form
-        never pushes the Save button past the bottom of the phone.
+        page has left over and each slide scrolls only if it still overflows,
+        so a long form never pushes the Save button past the bottom of the
+        phone.
       */}
       <Carousel
         fit
@@ -954,7 +951,8 @@ function AnimalEditor({ animal, allAnimals }) {
         onIndexChange={setSlide}
         slides={[
           { key: 'overview', label: t('animalOverview'), node: overviewSlide },
-          { key: 'edit', label: t('editDetails'), node: editSlideWithMore },
+          { key: 'edit', label: t('editDetails'), node: editSlide },
+          { key: 'more', label: t('moreInfo'), node: moreSlide },
         ]}
       />
 
