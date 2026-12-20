@@ -88,19 +88,23 @@ export default function Settings() {
           <span className="settings-field-title">{t('settingsProfile')}</span>
         </div>
 
-        <Field label={t('displayName')} hint={t('displayNameHint')}>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('displayName')} />
-        </Field>
+        {/* Name and phone share one row: both are short, and pairing them
+            is what keeps the whole settings screen inside one viewport. */}
+        <div className="field-row settings-fields">
+          <Field label={t('displayName')} hint={t('displayNameHint')}>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('displayName')} />
+          </Field>
 
-        <Field label={t('phone')} hint={t('optional')}>
-          <input
-            type="tel"
-            inputMode="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="98765 43210"
-          />
-        </Field>
+          <Field label={t('phone')} hint={t('optional')}>
+            <input
+              type="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="98765 43210"
+            />
+          </Field>
+        </div>
 
         <button type="button" className="btn primary" disabled={busy || !dirty} onClick={save}>
           {busy ? t('saving') : t('save')}

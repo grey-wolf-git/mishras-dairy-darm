@@ -545,3 +545,34 @@ export function Pager({ page, pageCount, onChange, label }) {
     </div>
   )
 }
+
+/**
+ * A segmented control that pages through the sections of one screen.
+ *
+ * Reports has more material per tab than one phone screen can hold - a tab
+ * like Trends carries a chart, two ranked lists and a table. Rather than
+ * letting the tab scroll, its cards are split across pages: this control
+ * picks the page, and a page (with the prev/next arrows) is one screenful.
+ *
+ * The arrows live on the page row itself (see `.pager` in Reports), so the
+ * control is only the list of page names. `pages` is [{ key, label }].
+ */
+export function PagedTabs({ pages, value, onChange, label }) {
+  return (
+    <div className="segmented paged-tabs" role="tablist" aria-label={label}>
+      {pages.map((p) => (
+        <button
+          key={p.key}
+          type="button"
+          role="tab"
+          aria-selected={value === p.key}
+          aria-pressed={value === p.key}
+          className={value === p.key ? 'is-on' : undefined}
+          onClick={() => onChange(p.key)}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  )
+}

@@ -588,7 +588,7 @@ function AnimalEditor({ animal, allAnimals }) {
         {milkGroup}
         {calvingGroup}
 
-        <div style={{ marginTop: 14 }}>{saveButton}</div>
+        <div className="animal-save">{saveButton}</div>
       </div>
     )
   }

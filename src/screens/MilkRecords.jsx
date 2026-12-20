@@ -101,7 +101,7 @@ export default function MilkRecords() {
   const pageRows = shown.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
 
   return (
-    <div className="screen">
+    <div className="screen records-screen">
       <div className="section-title">
         <h2>{t('milkRecords')}</h2>
         <Link to="/milk" className="btn add">
@@ -186,7 +186,7 @@ export default function MilkRecords() {
         </div>
       )}
 
-      <p className="muted" style={{ marginTop: 12, fontSize: '0.76rem', textAlign: 'center' }}>
+      <p className="muted records-hint">
         {isOwner ? t('tapEditHint') : t('onlyOwnerEdit')}
       </p>
     </div>

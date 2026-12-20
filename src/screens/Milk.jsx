@@ -65,7 +65,7 @@ export default function Milk() {
   }
 
   return (
-    <div className="screen">
+    <div className="screen milk-entry-screen">
       {toastNode}
       <div className="section-title">
         <h2>{t('milkEntry')}</h2>

@@ -103,7 +103,7 @@ export default function Money() {
   }
 
   return (
-    <div className="screen">
+    <div className="screen money-screen">
       {toastNode}
       <div className="section-title">
         <h2>{t('money')}</h2>
@@ -136,7 +136,7 @@ export default function Money() {
         </Link>
       </div>
 
-      <div className="chips" style={{ marginTop: 16 }} role="group">
+      <div className="chips money-chips" role="group">
         <button type="button" className="chip" aria-pressed={tab === 'expense'} onClick={() => setTab('expense')}>
           {t('expense')} ({expenses.length})
         </button>

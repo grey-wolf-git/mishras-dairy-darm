@@ -111,7 +111,7 @@ export default function MilkEdit() {
   const milking = milkingAnimals(animals)
 
   return (
-    <div className="screen">
+    <div className="screen milk-edit-screen">
       <div className="section-title">
         <h2>{t('editMilk')}</h2>
         <span className="hint">{formatDate(entry.date, lang)}</span>
@@ -131,17 +131,22 @@ export default function MilkEdit() {
           <input type="date" value={value.date} onChange={(e) => set('date', e.target.value)} />
         </Field>
 
-        <Field label={t('litres')}>
-          <input
-            type="number"
-            inputMode="decimal"
-            step="0.1"
-            min="0"
-            value={value.litres}
-            onChange={(e) => set('litres', e.target.value)}
-            style={{ fontSize: '1.5rem', fontWeight: 700, textAlign: 'center' }}
-          />
-        </Field>
+        <div className="field-row">
+          <Field label={t('litres')}>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              min="0"
+              value={value.litres}
+              onChange={(e) => set('litres', e.target.value)}
+              style={{ fontSize: '1.4rem', fontWeight: 700, textAlign: 'center' }}
+            />
+          </Field>
+          <Field label={t('rate')} hint={t('optional')}>
+            <input type="number" inputMode="decimal" step="0.5" value={value.rate} onChange={(e) => set('rate', e.target.value)} />
+          </Field>
+        </div>
 
         <div className="field-row">
           <Field label={t('fat')} hint={t('optional')}>
@@ -152,11 +157,11 @@ export default function MilkEdit() {
           </Field>
         </div>
 
-        <Field label={t('rate')} hint={t('optional')}>
-          <input type="number" inputMode="decimal" step="0.5" value={value.rate} onChange={(e) => set('rate', e.target.value)} />
-        </Field>
-
+        {/* Sold-to and animal share one row, as they do on the entry screen. */}
         <div className="field-row">
+          <Field label={t('soldTo')} hint={t('optional')}>
+            <input value={value.soldTo} onChange={(e) => set('soldTo', e.target.value)} />
+          </Field>
           <Field label={t('selectAnimal')} hint={t('optional')}>
             <select value={value.animalId} onChange={(e) => set('animalId', e.target.value)}>
               <option value="">{t('bulkTank')}</option>
@@ -167,20 +172,12 @@ export default function MilkEdit() {
               ))}
             </select>
           </Field>
-
-          <Field label={t('soldTo')} hint={t('optional')}>
-            <input value={value.soldTo} onChange={(e) => set('soldTo', e.target.value)} />
-          </Field>
         </div>
 
         {amount > 0 && (
-          <div className="card" style={{ background: 'var(--green-50)', borderColor: '#bbf7d0', marginBottom: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="muted">{t('amount')}</span>
-              <strong className="num" style={{ color: 'var(--green-700)' }}>
-                ₹{amount}
-              </strong>
-            </div>
+          <div className="amount-strip">
+            <span className="muted">{t('amount')}</span>
+            <strong className="num">₹{amount}</strong>
           </div>
         )}
 
@@ -189,13 +186,11 @@ export default function MilkEdit() {
         </button>
       </div>
 
-      <div style={{ marginTop: 18 }}>
+      <div className="danger-zone">
         <button type="button" className="btn danger" style={{ width: '100%' }} onClick={remove}>
           {t('deleteMilkEntry')}
         </button>
-        <p className="muted" style={{ marginTop: 8, fontSize: '0.76rem', lineHeight: 1.5 }}>
-          {t('deleteMilkNote')}
-        </p>
+        <p className="danger-note">{t('deleteMilkNote')}</p>
       </div>
     </div>
   )

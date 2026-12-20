@@ -444,6 +444,16 @@ export const strings = {
   sortedByProfit: { hi: 'मुनाफ़े के क्रम में', en: 'Sorted by profit' },
   showAll: { hi: 'सब दिखाएँ', en: 'Show all' },
   showLess: { hi: 'कम दिखाएँ', en: 'Show less' },
+  // Page names inside a Reports tab (the tab has more than one screenful, so
+  // its cards are split across pages instead of scrolling).
+  pageOverview: { hi: 'सारांश', en: 'Overview' },
+  pageMilk: { hi: 'दूध', en: 'Milk' },
+  pageMoney: { hi: 'पैसा', en: 'Money' },
+  pageTable: { hi: 'तालिका', en: 'Table' },
+  pageAnimals: { hi: 'पशु', en: 'Animals' },
+  pageExpenses: { hi: 'खर्च', en: 'Expenses' },
+  pageIncome: { hi: 'आमदनी', en: 'Income' },
+  tabPages: { hi: '{tab} के पन्ने', en: '{tab} pages' },
   comparePrevious: { hi: 'पिछली अवधि से', en: 'vs previous period' },
 
   // ---- settings ----

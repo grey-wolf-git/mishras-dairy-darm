@@ -13,7 +13,7 @@ import {
   typeLabelKey,
 } from '../constants'
 import { formatDate, formatMoney } from '../db'
-import { Empty, MilkChart } from '../components/UI'
+import { Empty, MilkChart, PagedTabs, Pager } from '../components/UI'
 import {
   ChartIcon,
   ExpenseIcon,
@@ -122,15 +122,19 @@ function Kpis({ items }) {
   )
 }
 
-/** A simple card with a heading line, so report cards read as one family. */
-function Section({ title, hint, children }) {
+/** A simple card with a heading line, so report cards read as one family.
+ *
+ * `fill` lets the card take the height the page has left over (a long list of
+ * months, a table) and scroll its own body instead of pushing the page taller
+ * than the screen - the same idea as the animal record's carousel. */
+function Section({ title, hint, fill = false, children }) {
   return (
-    <section className="card report-card">
+    <section className={`card report-card${fill ? ' report-card-fill' : ''}`}>
       <div className="hero-head" style={{ marginBottom: 8 }}>
         <h3 className="report-card-title">{title}</h3>
         {hint && <span className="hint">{hint}</span>}
       </div>
-      {children}
+      {fill ? <div className="report-scroll">{children}</div> : children}
     </section>
   )
 }
@@ -178,9 +182,10 @@ export default function Reports() {
     return { key: 'thisYear', from: first, to: today }
   })
   const [animalFilter, setAnimalFilter] = useState('all') // 'all' | animalId
-  // Long animal lists collapse to the six most and least profitable so the
-  // card stays scannable on a phone.
-  const [showAllAnimals, setShowAllAnimals] = useState(false)
+  // The per-animal profit list pages like every other list in the app: the
+  // card lives inside one screen, so a long herd is browsed a page at a time
+  // rather than pushing the screen into a scroll.
+  const [animalPage, setAnimalPage] = useState(0)
   // Five tabs. Each is one question the farm actually asks:
   //   profit  - is the farm making money in this period?
   //   trends  - how is it moving month to month, which days stand out?
@@ -188,6 +193,21 @@ export default function Reports() {
   //   milk    - how much, at what rate, from whom?
   //   money   - where did the money come from and go to?
   const [tab, setTab] = useState('profit')
+  // Each tab can have more material than one phone screen holds, so its
+  // cards are split into pages (see TABS in the render). The page is kept per
+  // tab and reset when the tab changes - landing back mid-way through a
+  // different tab's pages would be confusing.
+  const [page, setPage] = useState(0)
+  const changeTab = (key) => {
+    setTab(key)
+    setPage(0)
+  }
+  // Jumping from the per-animal list to that animal's profit page is itself a
+  // tab change, so it goes through the same reset.
+  const openAnimalProfit = (id) => {
+    setAnimalFilter(id)
+    changeTab('profit')
+  }
 
   const bounds = useMemo(() => [span.from, span.to], [span])
 
@@ -483,16 +503,15 @@ export default function Reports() {
     })
     .sort((a, b) => b.profit - a.profit)
 
-  // A farm with many animals still wants the extremes first: the top and
-  // bottom few are what the eye scans for. The rest sit behind a toggle.
-  const ANIMAL_PREVIEW = 6
-  const collapsedAnimals =
-    perAnimal.length > ANIMAL_PREVIEW * 2 && !showAllAnimals
-      ? [
-          ...perAnimal.slice(0, ANIMAL_PREVIEW),
-          ...perAnimal.slice(-ANIMAL_PREVIEW),
-        ]
-      : perAnimal
+  // Five per page: the card's rows are two lines each, so five of them plus
+  // the card's heading, the pager and the hint is one phone screenful.
+  const ANIMALS_PER_PAGE = 5
+  const animalPageCount = Math.max(1, Math.ceil(perAnimal.length / ANIMALS_PER_PAGE))
+  const animalPageSafe = Math.min(animalPage, animalPageCount - 1)
+  const visibleAnimals = perAnimal.slice(
+    animalPageSafe * ANIMALS_PER_PAGE,
+    animalPageSafe * ANIMALS_PER_PAGE + ANIMALS_PER_PAGE,
+  )
 
   // Milk attributed to a named animal. Bulk-tank rows (animalId = null) are
   // real litres but cannot belong to any one animal, so per-animal shares and
@@ -611,30 +630,73 @@ export default function Reports() {
     ? selectedAnimal.name || `#${selectedAnimal.tagNo || '—'}`
     : t('wholeFarm')
 
+  // ---- tab pages ------------------------------------------------------------
+  // A phone screen holds roughly one chart card plus one list, so each tab's
+  // content is grouped into pages of that size. The page control sits under
+  // the tabs, and the prev/next pager under the content, so the whole tab is
+  // browsed the same way the lists elsewhere in the app are paged.
+  //
+  // Only the active page is rendered, which is what keeps the screen to one
+  // viewport: mounting every page and hiding the rest would still cost the
+  // height of the tallest one.
+  const TAB_PAGES = {
+    profit: [{ key: 'overview', label: t('pageOverview') }],
+    trends: [
+      { key: 'milk', label: t('pageMilk') },
+      { key: 'money', label: t('pageMoney') },
+      { key: 'table', label: t('pageTable') },
+    ],
+    animals: [
+      { key: 'overview', label: t('pageOverview') },
+      { key: 'perAnimal', label: t('perAnimalProfit') },
+    ],
+    milk: [
+      { key: 'overview', label: t('pageOverview') },
+      { key: 'animals', label: t('pageAnimals') },
+    ],
+    money: [
+      { key: 'expenses', label: t('pageExpenses') },
+      { key: 'income', label: t('pageIncome') },
+      { key: 'top', label: t('topExpenses') },
+    ],
+  }
+
+  const pages = TAB_PAGES[tab]
+  // Clamp: switching range or the animal filter can shorten a tab's content
+  // (e.g. no trend chart for a single month), which could otherwise leave the
+  // page index pointing at a page that no longer exists.
+  const safePage = Math.min(page, Math.max(0, pages.length - 1))
+  const pageKey = pages[safePage]?.key
+
   return (
     <div className="screen reports-screen">
       <div className="section-title">
         <h2>{t('reports')}</h2>
       </div>
 
-      <DateRange value={span} onChange={setSpan} />
-
-      {/* The animal picker narrows every tab except "By animal", which is
-          always the full farm comparison. Keeping it visible on Profit, Trends,
-          Milk and Money means a single animal can be inspected anywhere. */}
-      {tab !== 'animals' && (
-        <div className="field" style={{ marginTop: 10 }}>
-          <label>{t('filterByAnimal')}</label>
-          <select value={animalFilter} onChange={(e) => setAnimalFilter(e.target.value)}>
-            <option value="all">{t('wholeFarm')}</option>
-            {active.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      {/* The date range and the animal picker share one row. The picker
+          narrows every tab except "By animal" (which is always the full farm
+          comparison), so a single animal can be inspected anywhere. On its
+          own row it cost 64px the screen could not spare. */}
+      <div className="report-filters">
+        <DateRange value={span} onChange={setSpan} />
+        {tab !== 'animals' && (
+          <div className="field">
+            <select
+              value={animalFilter}
+              onChange={(e) => setAnimalFilter(e.target.value)}
+              aria-label={t('filterByAnimal')}
+            >
+              <option value="all">{t('wholeFarm')}</option>
+              {active.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
 
       {/* Tabs are chips rather than a segmented control: five labels in Hindi
           cannot share one row at 320px without shrinking past readable. */}
@@ -653,12 +715,24 @@ export default function Reports() {
             className="chip"
             aria-selected={tab === key}
             aria-pressed={tab === key}
-            onClick={() => setTab(key)}
+            onClick={() => changeTab(key)}
           >
             {label}
           </button>
         ))}
       </div>
+
+      {/* A tab with more than one page gets its page control right here, and
+          the arrows move between pages; with a single page neither is shown
+          so the tab reads exactly as it did before. */}
+      {pages.length > 1 && (
+        <PagedTabs
+          pages={pages}
+          value={pageKey}
+          onChange={(key) => setPage(Math.max(0, pages.findIndex((p) => p.key === key)))}
+          label={t('tabPages', { tab: t('reports') })}
+        />
+      )}
 
       {/* ================================================================
           PROFIT — is this period making money, and where is the margin?
@@ -797,21 +871,42 @@ export default function Reports() {
          ================================================================ */}
       {tab === 'trends' && (
         <>
-          {showTrend && (
-            <Section
-              title={byYear ? t('milkByYear') : t('milkByMonth')}
-              hint={`${round1(totalLitres)} ${t('litresShort')}`}
-            >
-              <MilkChart
-                data={milkTrendData}
-                emptyText={t('noDataForPeriod')}
-                unit={t('litresShort')}
-                labelSeparator=" · "
+          {pageKey === 'milk' && (
+            <>
+              <Section
+                title={byYear ? t('milkByYear') : t('milkByMonth')}
+                hint={`${round1(totalLitres)} ${t('litresShort')}`}
+              >
+                {/* A single bucket is a number, not a trend: pass no data
+                    so the chart prints the "no records" line instead of one
+                    lonely bar. */}
+                <MilkChart
+                  data={showTrend ? milkTrendData : []}
+                  emptyText={t('noDataForPeriod')}
+                  unit={t('litresShort')}
+                  labelSeparator=" · "
+                />
+              </Section>
+              <Kpis
+                items={[
+                  {
+                    label: t('daysWithMilk'),
+                    value: `${milkDays} / ${days}`,
+                    sub: `${Math.round((milkDays / Math.max(days, 1)) * 100)}%`,
+                  },
+                  {
+                    label: t('averageDailyMilk'),
+                    value: `${round1(perDayLitres)} ${t('litresShort')}`,
+                    tone: 'green',
+                  },
+                ]}
               />
-            </Section>
+            </>
           )}
 
-          <Section title={byYear ? t('profitByYear') : t('profitByMonth')}>
+          {pageKey === 'money' && (
+            <>
+              <Section title={byYear ? t('profitByYear') : t('profitByMonth')} fill>
             {monthsWithData.length === 0 ? (
               <Empty icon={ChartIcon} text={t('noDataForPeriod')} />
             ) : (
@@ -828,9 +923,38 @@ export default function Reports() {
                 emptyText={t('noDataForPeriod')}
               />
             )}
-          </Section>
+              </Section>
 
-          <Section title={byYear ? t('moneyByYear') : t('moneyByMonth')}>
+              <Kpis
+                items={[
+                  // A single bucket has nothing to compare best/worst against.
+                  ...(bestMonth
+                    ? [
+                        {
+                          label: byYear ? t('bestYear') : t('bestMonth'),
+                          value: bestMonth.label,
+                          sub: signedMoney(bestMonth.profit),
+                          tone: 'green',
+                        },
+                      ]
+                    : []),
+                  ...(lowestMonth
+                    ? [
+                        {
+                          label: byYear ? t('lowestYear') : t('lowestMonth'),
+                          value: lowestMonth.label,
+                          sub: signedMoney(lowestMonth.profit),
+                          tone: lowestMonth.profit < 0 ? 'red' : undefined,
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            </>
+          )}
+
+          {pageKey === 'table' && (
+            <Section title={byYear ? t('moneyByYear') : t('moneyByMonth')} fill>
             <Table
               head={
                 byYear
@@ -863,43 +987,8 @@ export default function Reports() {
                 ],
               }))}
             />
-          </Section>
-
-          <Kpis
-            items={[
-              // A single bucket has nothing to compare best/worst against.
-              ...(bestMonth
-                ? [
-                    {
-                      label: byYear ? t('bestYear') : t('bestMonth'),
-                      value: bestMonth.label,
-                      sub: signedMoney(bestMonth.profit),
-                      tone: 'green',
-                    },
-                  ]
-                : []),
-              ...(lowestMonth
-                ? [
-                    {
-                      label: byYear ? t('lowestYear') : t('lowestMonth'),
-                      value: lowestMonth.label,
-                      sub: signedMoney(lowestMonth.profit),
-                      tone: lowestMonth.profit < 0 ? 'red' : undefined,
-                    },
-                  ]
-                : []),
-              {
-                label: t('daysWithMilk'),
-                value: `${milkDays} / ${days}`,
-                sub: `${Math.round((milkDays / Math.max(days, 1)) * 100)}%`,
-              },
-              {
-                label: t('averageDailyMilk'),
-                value: `${round1(perDayLitres)} ${t('litresShort')}`,
-                tone: 'green',
-              },
-            ]}
-          />
+            </Section>
+          )}
         </>
       )}
 
@@ -908,66 +997,69 @@ export default function Reports() {
          ================================================================ */}
       {tab === 'animals' && (
         <>
-          {bulkLitresAll > 0 && (
-            <div
-              className="card"
-              style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginBottom: 10 }}
-            >
-              <p style={{ fontSize: '0.76rem', color: '#92400e', lineHeight: 1.4 }}>
-                {t('bulkMilkNote', { litres: bulkLitresAll })}
-              </p>
-            </div>
+          {pageKey === 'overview' && (
+            <>
+              {bulkLitresAll > 0 && (
+                <div
+                  className="card report-note-card"
+                  style={{ background: 'var(--amber-50)', borderColor: '#fde68a' }}
+                >
+                  <p style={{ fontSize: '0.76rem', color: '#92400e', lineHeight: 1.4 }}>
+                    {t('bulkMilkNote', { litres: bulkLitresAll })}
+                  </p>
+                </div>
+              )}
+
+              <Kpis
+                items={[
+                  { label: t('countedAnimals'), value: active.length, sub: `${cows} · ${buffaloes}` },
+                  { label: t('lactating'), value: lactating.length, tone: 'green' },
+                  { label: t('pregnant'), value: pregnantCount },
+                  {
+                    label: t('avgYieldPerLactating'),
+                    value: avgYield === null ? '—' : `${avgYield} ${t('litresShort')}`,
+                    sub: `${t('daysCovered')}: ${days}`,
+                  },
+                ]}
+              />
+
+              <Section title={t('typeBreakdown')}>
+                <BarList
+                  tone="green"
+                  emptyText={t('noData')}
+                  rows={[
+                    { key: 'cow', label: `🐄 ${t('cow')}`, value: cows, display: String(cows) },
+                    {
+                      key: 'buffalo',
+                      label: `🐃 ${t('buffalo')}`,
+                      value: buffaloes,
+                      display: String(buffaloes),
+                    },
+                  ]}
+                />
+                {soldOrDied.length > 0 && (
+                  <p className="muted report-foot">
+                    {t('soldAnimals')}: {soldOrDied.filter((a) => a.status === 'sold').length} ·{' '}
+                    {t('diedAnimals')}: {soldOrDied.filter((a) => a.status === 'died').length}
+                  </p>
+                )}
+              </Section>
+            </>
           )}
 
-          <Kpis
-            items={[
-              { label: t('countedAnimals'), value: active.length, sub: `${cows} · ${buffaloes}` },
-              { label: t('lactating'), value: lactating.length, tone: 'green' },
-              { label: t('pregnant'), value: pregnantCount },
-              {
-                label: t('avgYieldPerLactating'),
-                value: avgYield === null ? '—' : `${avgYield} ${t('litresShort')}`,
-                sub: `${t('daysCovered')}: ${days}`,
-              },
-            ]}
-          />
-
-          <Section title={t('typeBreakdown')}>
-            <BarList
-              tone="green"
-              emptyText={t('noData')}
-              rows={[
-                { key: 'cow', label: `🐄 ${t('cow')}`, value: cows, display: String(cows) },
-                {
-                  key: 'buffalo',
-                  label: `🐃 ${t('buffalo')}`,
-                  value: buffaloes,
-                  display: String(buffaloes),
-                },
-              ]}
-            />
-            {soldOrDied.length > 0 && (
-              <p className="muted report-foot">
-                {t('soldAnimals')}: {soldOrDied.filter((a) => a.status === 'sold').length} ·{' '}
-                {t('diedAnimals')}: {soldOrDied.filter((a) => a.status === 'died').length}
-              </p>
-            )}
-          </Section>
-
-          <Section title={t('perAnimalProfit')} hint={t('sortedByProfit')}>
+          {pageKey === 'perAnimal' && (
+          <Section title={t('perAnimalProfit')} hint={t('sortedByProfit')} fill>
             {perAnimal.length === 0 ? (
               <Empty icon={ChartIcon} text={t('noReportsYet')} />
             ) : (
+              <>
               <div className="list-card report-list">
-                {collapsedAnimals.map((a) => (
+                {visibleAnimals.map((a) => (
                   <button
                     key={a.id}
                     type="button"
                     className="row row-btn"
-                    onClick={() => {
-                      setAnimalFilter(a.id)
-                      setTab('profit')
-                    }}
+                    onClick={() => openAnimalProfit(a.id)}
                   >
                     <div className="row-main">
                       <div className="row-title">
@@ -1005,20 +1097,17 @@ export default function Reports() {
                   </button>
                 ))}
               </div>
-            )}
-            {perAnimal.length > ANIMAL_PREVIEW * 2 && (
-              <button
-                type="button"
-                className="btn report-show-all"
-                onClick={() => setShowAllAnimals((v) => !v)}
-              >
-                {showAllAnimals
-                  ? t('showLess')
-                  : `${t('showAll')} (${perAnimal.length})`}
-              </button>
+              <Pager
+                page={animalPageSafe}
+                pageCount={animalPageCount}
+                onChange={setAnimalPage}
+                label={t('perAnimalProfit')}
+              />
+              </>
             )}
             <p className="muted report-foot">{t('tapAnimalHint')}</p>
           </Section>
+          )}
         </>
       )}
 
@@ -1027,6 +1116,8 @@ export default function Reports() {
          ================================================================ */}
       {tab === 'milk' && (
         <>
+          {pageKey === 'overview' && (
+            <>
           <div className="stat-grid">
             <div className="stat green">
               <div className="stat-label">
@@ -1071,17 +1162,19 @@ export default function Reports() {
           />
 
           {bulkLitresAll > 0 && (
-            <div className="card" style={{ marginTop: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="muted">{t('bulkTank')}</span>
-                <strong className="num">
-                  {round1(bulkLitresAll)} {t('litresShort')}
-                </strong>
-              </div>
+            <div className="amount-strip total-strip" style={{ marginTop: 8, marginBottom: 0 }}>
+              <span>{t('bulkTank')}</span>
+              <strong className="num">
+                {round1(bulkLitresAll)} {t('litresShort')}
+              </strong>
             </div>
           )}
+            </>
+          )}
 
-          <Section title={t('milkByAnimal')} hint={animalLitres > 0 && bulkLitresAll > 0 ? `${round1(animalLitres)} ${t('litresShort')}` : undefined}>
+          {pageKey === 'animals' && (
+            <>
+          <Section title={t('milkByAnimal')} fill hint={animalLitres > 0 && bulkLitresAll > 0 ? `${round1(animalLitres)} ${t('litresShort')}` : undefined}>
             {milkByAnimal.length === 0 ? (
               <Empty icon={MilkIcon} text={t('noAnimalsWithMilk')} />
             ) : (
@@ -1109,6 +1202,8 @@ export default function Reports() {
               </>
             )}
           </Section>
+            </>
+          )}
         </>
       )}
 
@@ -1117,6 +1212,8 @@ export default function Reports() {
          ================================================================ */}
       {tab === 'money' && (
         <>
+          {pageKey === 'expenses' && (
+            <>
           <div className="stat-grid">
             <div className="stat blue">
               <div className="stat-label">
@@ -1132,7 +1229,7 @@ export default function Reports() {
             </div>
           </div>
 
-          <Section title={t('expensesByCategory')} hint={`₹${formatMoney(expenseCatsTotal)}`}>
+          <Section title={t('expensesByCategory')} fill hint={`₹${formatMoney(expenseCatsTotal)}`}>
             {byCategory.length === 0 ? (
               <Empty icon={ExpenseIcon} text={t('noDataForPeriod')} />
             ) : (
@@ -1149,16 +1246,21 @@ export default function Reports() {
               )}
             </Section>
           )}
+            </>
+          )}
 
-          <Section title={t('incomeBySource')} hint={`₹${formatMoney(totalIncome)}`}>
+          {pageKey === 'income' && (
+          <Section title={t('incomeBySource')} fill hint={`₹${formatMoney(totalIncome)}`}>
             {incomeSplit.length === 0 ? (
               <p className="muted">{t('noDataForPeriod')}</p>
             ) : (
               <BarList tone="green" rows={incomeSplit} emptyText={t('noDataForPeriod')} />
             )}
           </Section>
+          )}
 
-          <Section title={t('topExpenses')}>
+          {pageKey === 'top' && (
+          <Section title={t('topExpenses')} fill>
             {topExpenses.length === 0 ? (
               <Empty icon={ExpenseIcon} text={t('noDataForPeriod')} />
             ) : (
@@ -1182,18 +1284,33 @@ export default function Reports() {
               </div>
             )}
           </Section>
+          )}
         </>
       )}
 
-      {selectedAnimal && (
-        <button
-          type="button"
-          className="btn"
-          style={{ width: '100%', marginTop: 16 }}
-          onClick={() => setAnimalFilter('all')}
-        >
-          {t('backToWholeFarm')}
-        </button>
+      {/* Bottom row: the page arrows (when this tab has pages) and, if one
+          animal is selected, the way back to the whole farm. They share one
+          row so neither adds a line of its own. */}
+      {(pages.length > 1 || selectedAnimal) && (
+        <div className="report-foot-row">
+          {pages.length > 1 && (
+            <Pager
+              page={safePage}
+              pageCount={pages.length}
+              onChange={setPage}
+              label={t('tabPages', { tab: t('reports') })}
+            />
+          )}
+          {selectedAnimal && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setAnimalFilter('all')}
+            >
+              {t('backToWholeFarm')}
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

@@ -64,7 +64,7 @@ export default function MoneyForm({ kind }) {
   }
 
   return (
-    <div className="screen">
+    <div className="screen money-form-screen">
       <div className="section-title">
         <h2>{isExpense ? t('addExpense') : t('addIncome')}</h2>
       </div>

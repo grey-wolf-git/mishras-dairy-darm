@@ -110,9 +110,13 @@ export default function Dashboard() {
   // spent, so it has to count or the profit figure is fiction.
   const { total: purchaseAll } = useTotal('animals', 'purchasePrice')
 
-  const morning = sum(todayMilk.filter((m) => m.session === 'morning'), 'litres')
-  const evening = sum(todayMilk.filter((m) => m.session === 'evening'), 'litres')
-  const todayTotal = morning + evening
+  // Rounded to a tenth of a litre, and the total is the sum of the two
+  // rounded halves so the tile's three figures always add up and never print
+  // floating-point noise (38.099999999999994).
+  const round1 = (v) => Math.round(v * 10) / 10
+  const morning = round1(sum(todayMilk.filter((m) => m.session === 'morning'), 'litres'))
+  const evening = round1(sum(todayMilk.filter((m) => m.session === 'evening'), 'litres'))
+  const todayTotal = round1(morning + evening)
 
   const activeAnimals = animals.filter(
     (a) => a.status !== 'sold' && a.status !== 'died',
@@ -336,7 +340,7 @@ export default function Dashboard() {
 
       {/* Today's milk and the care list, side by side. Both tiles are links:
           they show a number and then answer "which records is that?" on tap. */}
-      <div className="stat-grid" style={{ marginTop: 10 }}>
+      <div className="stat-grid dashboard-tiles">
         <Link
           to="/milk/records?range=today"
           className="stat green"
@@ -348,9 +352,15 @@ export default function Dashboard() {
           <div className="stat-value">
             {todayTotal} <small>{t('litresShort')}</small>
           </div>
-          <div className="row-sub" style={{ marginTop: 4 }}>
-            {t('morning')}: <strong className="num">{morning}</strong> ·{' '}
-            {t('evening')}: <strong className="num">{evening}</strong>
+          {/* One line, two halves: each figure keeps its own nowrap group so
+              a narrow tile never breaks "Morning: 21.8" across two lines. */}
+          <div className="row-sub stat-split" style={{ marginTop: 4 }}>
+            <span>
+              {t('morning')}: <strong className="num">{morning}</strong>
+            </span>
+            <span>
+              {t('evening')}: <strong className="num">{evening}</strong>
+            </span>
           </div>
         </Link>
 
@@ -363,8 +373,10 @@ export default function Dashboard() {
             <HealthIcon size={15} /> {t('needsCare')}
           </div>
           <div className="stat-value">{attention.length}</div>
-          <div className="row-sub" style={{ marginTop: 4 }}>
-            {t('activeAnimals')}: <strong className="num">{activeAnimals.length}</strong>
+          <div className="row-sub stat-split" style={{ marginTop: 4 }}>
+            <span>
+              {t('activeAnimals')}: <strong className="num">{activeAnimals.length}</strong>
+            </span>
           </div>
         </Link>
       </div>
@@ -374,7 +386,7 @@ export default function Dashboard() {
           and "this year" without a filter control. Swiping is the gesture the
           phone already uses for horizontal lists, and all slides stay in the
           DOM, so each view is laid out before it scrolls into view. */}
-      <div className="card" style={{ marginTop: 10 }}>
+      <div className="card dashboard-trend-card">
         <Carousel
           label={t('milkTrend')}
           slides={[
