@@ -4,7 +4,15 @@ import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import { ANIMAL_STATUSES, ANIMAL_TYPES, BREED_SUGGESTIONS, typeEmoji } from '../constants'
 import { repo, todayISO, formatDate, formatMoney } from '../db'
-import { ageFromDob, animalState, minusDays, predictCalvingDate } from '../lib/animalState'
+import {
+  ageFromDob,
+  animalState,
+  minusDays,
+  nextDewormDate,
+  nextHeatDate,
+  predictCalvingDate,
+} from '../lib/animalState'
+import { photoFromFile } from '../lib/photo'
 import {
   Carousel,
   Field,
@@ -148,6 +156,15 @@ const blankAnimal = () => ({
   pregnantSince: '',
   expectedCalvingDate: '',
   lactationNo: '',
+  // AI / breeding record, last heat and deworming date, all optional. The
+  // next-heat and next-deworming dates are derived from these two.
+  aiDate: '',
+  aiCount: '',
+  aiBull: '',
+  lastHeatDate: '',
+  lastDewormDate: '',
+  // Small JPEG data URL (see lib/photo.js), not a URL to a file server.
+  photo: '',
 })
 
 /** Route wrapper: loads the animal, then hands off to the editor. */
@@ -212,6 +229,12 @@ function AnimalEditor({ animal, allAnimals }) {
           pregnantSince: animal.pregnantSince ?? '',
           expectedCalvingDate: animal.expectedCalvingDate ?? '',
           lactationNo: animal.lactationNo ?? '',
+          aiDate: animal.aiDate ?? '',
+          aiCount: animal.aiCount ?? '',
+          aiBull: animal.aiBull ?? '',
+          lastHeatDate: animal.lastHeatDate ?? '',
+          lastDewormDate: animal.lastDewormDate ?? '',
+          photo: animal.photo ?? '',
         }
       : {}),
   }))
@@ -244,6 +267,12 @@ function AnimalEditor({ animal, allAnimals }) {
       lactating: Boolean(form.lactating),
       pregnant: Boolean(form.pregnant),
       lactationNo: form.lactationNo === '' ? '' : Number(form.lactationNo),
+      aiCount: form.aiCount === '' ? '' : Number(form.aiCount),
+      aiBull: String(form.aiBull || '').trim(),
+      aiDate: form.aiDate || '',
+      lastHeatDate: form.lastHeatDate || '',
+      lastDewormDate: form.lastDewormDate || '',
+      photo: form.photo || '',
       // Informational only. Deliberately NOT written to `expenses`, so buying an
       // animal never shows up as a monthly loss.
       purchasePrice: form.purchasePrice === '' ? '' : Number(form.purchasePrice),
@@ -279,6 +308,33 @@ function AnimalEditor({ animal, allAnimals }) {
 
   const [saveError, setSaveError] = useState('')
 
+  // ---- photo ----
+  // The picture is downscaled to a small JPEG data URL (see lib/photo.js) and
+  // written onto the animal straight away, the same way the status chips save
+  // on tap - there is nothing to wait for on Save.
+  const photoInputRef = useRef(null)
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const onPickPhoto = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setPhotoBusy(true)
+    try {
+      const dataUrl = await photoFromFile(file)
+      setForm((f) => ({ ...f, photo: dataUrl }))
+      if (isEdit) await repo.update('animals', id, { photo: dataUrl })
+    } catch (err) {
+      console.error('[animal] photo failed', err)
+      setSaveError(t('saveFailed'))
+    } finally {
+      setPhotoBusy(false)
+    }
+  }
+  const removePhoto = async () => {
+    setForm((f) => ({ ...f, photo: '' }))
+    if (isEdit) await repo.update('animals', id, { photo: '' })
+  }
+
   const remove = async () => {
     const label = form.name || `#${form.tagNo}`
     if (!window.confirm(t('confirmDeleteAnimal', { name: label }))) return
@@ -300,6 +356,9 @@ function AnimalEditor({ animal, allAnimals }) {
   const dryOffDate = effectiveCalvingDate
     ? minusDays(effectiveCalvingDate, 60)
     : ''
+  // Derived from the last recorded dates - see lib/animalState.js.
+  const nextHeat = nextHeatDate(form.lastHeatDate)
+  const nextDeworming = nextDewormDate(form.lastDewormDate)
   // Keep the stored expected date in step with the prediction so the list,
   // dashboard and milk pickers all agree without a separate Save tap.
   const setPregnantSince = (date) => {
@@ -674,6 +733,31 @@ function AnimalEditor({ animal, allAnimals }) {
     ...(form.lactationNo !== '' && form.lactationNo != null
       ? [{ label: t('lactationNo'), value: String(form.lactationNo) }]
       : []),
+    ...(form.aiDate
+      ? [{ label: t('aiDate'), value: formatDate(form.aiDate, lang) }]
+      : []),
+    ...(form.aiBull
+      ? [{ label: t('aiBull'), value: form.aiBull }]
+      : []),
+    ...(Number(form.aiCount) > 1
+      ? [{ label: t('aiCount'), value: String(form.aiCount) }]
+      : []),
+    ...(form.lastHeatDate
+      ? [
+          { label: t('lastHeat'), value: formatDate(form.lastHeatDate, lang) },
+          ...(nextHeat
+            ? [{ label: t('nextHeat'), value: formatDate(nextHeat, lang) }]
+            : []),
+        ]
+      : []),
+    ...(form.lastDewormDate
+      ? [
+          { label: t('dewormedOn'), value: formatDate(form.lastDewormDate, lang) },
+          ...(nextDeworming
+            ? [{ label: t('nextDeworm'), value: formatDate(nextDeworming, lang) }]
+            : []),
+        ]
+      : []),
   ]
 
   const overviewSlide = (
@@ -682,8 +766,23 @@ function AnimalEditor({ animal, allAnimals }) {
           carousel, and the tiles below hold the state - so nothing here is
           stated twice. */}
       <div className="animal-hero">
-        <span className="animal-hero-emoji" aria-hidden="true">
-          {typeEmoji(form)}
+        <span className="animal-hero-emoji">
+          {form.photo ? (
+            <>
+              <img className="animal-hero-photo" src={form.photo} alt="" />
+              <button
+                type="button"
+                className="animal-photo-remove"
+                aria-label={t('removePhoto')}
+                title={t('removePhoto')}
+                onClick={removePhoto}
+              >
+                ✕
+              </button>
+            </>
+          ) : (
+            <span aria-hidden="true">{typeEmoji(form)}</span>
+          )}
         </span>
         <div className="animal-hero-main">
           <div className="animal-hero-title">
@@ -700,6 +799,23 @@ function AnimalEditor({ animal, allAnimals }) {
               .join(' · ')}
           </div>
         </div>
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={onPickPhoto}
+        />
+        <button
+          type="button"
+          className="animal-photo-btn"
+          disabled={photoBusy}
+          onClick={() => photoInputRef.current?.click()}
+        >
+          {form.photo ? t('changePhoto') : t('addPhoto')}
+        </button>
       </div>
 
       {form.statusNote && (
@@ -855,6 +971,23 @@ function AnimalEditor({ animal, allAnimals }) {
             />
           </Field>
         </div>
+
+        {/* Last heat and deworming: the next dates are derived from these
+            (about 21 days and 90 days later) and shown on the overview. */}
+        <div className="field-row">
+          <Field
+            label={t('lastHeat')}
+            hint={nextHeat ? `${t('nextHeat')}: ${formatDate(nextHeat, lang)}` : undefined}
+          >
+            <input type="date" value={form.lastHeatDate} onChange={(e) => set('lastHeatDate', e.target.value)} max={today} />
+          </Field>
+          <Field
+            label={t('dewormedOn')}
+            hint={nextDeworming ? `${t('nextDeworm')}: ${formatDate(nextDeworming, lang)}` : undefined}
+          >
+            <input type="date" value={form.lastDewormDate} onChange={(e) => set('lastDewormDate', e.target.value)} max={today} />
+          </Field>
+        </div>
       </FormGroup>
     </>
   )
@@ -894,6 +1027,30 @@ function AnimalEditor({ animal, allAnimals }) {
           </select>
         </Field>
         {statusNoteField}
+
+        {/* AI / breeding record: who was used, when, and how many attempts.
+            A repeat (2+) is the signal worth noticing. */}
+        <div className="field-row">
+          <Field label={t('aiDate')}>
+            <input type="date" value={form.aiDate} onChange={(e) => set('aiDate', e.target.value)} max={today} />
+          </Field>
+          <Field label={t('aiCount')}>
+            <input
+              type="number"
+              inputMode="numeric"
+              min="1"
+              value={form.aiCount}
+              onChange={(e) => set('aiCount', e.target.value)}
+            />
+          </Field>
+        </div>
+        <Field label={t('aiBull')}>
+          <input
+            value={form.aiBull}
+            onChange={(e) => set('aiBull', e.target.value)}
+            placeholder={t('aiBullPlaceholder')}
+          />
+        </Field>
       </FormGroup>
 
       <MoreDetails title={t('purchaseInfo')} hint={t('countsInProfit')}>

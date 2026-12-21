@@ -2296,6 +2296,17 @@ a {
   flex: 0 0 auto;
 }
 
+/* A real photo replaces the type emoji in the card's first row, at the same
+   size so the card's line heights do not move. */
+.animal-card-photo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  border: 1px solid var(--green-100);
+}
+
 .animal-card-name {
   font-weight: 700;
   font-size: 0.9rem;
@@ -2364,6 +2375,12 @@ a {
 
   .animal-card-emoji {
     font-size: 1.3rem;
+  }
+
+  .animal-card-photo {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
   }
 }
 
@@ -5423,6 +5440,178 @@ a {
   }
 
   .reports-screen .kpi-grid {
+    margin-top: 3px;
+  }
+}
+
+/* ---------- animal photo (record hero) ----------
+   The hero strip already carries the type emoji; when a photo exists it
+   replaces the emoji in the same square, so the strip keeps its height. */
+.animal-hero-emoji {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--green-100);
+}
+
+.animal-hero-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.animal-photo-remove {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 30, 18, 0.72);
+  color: #fff;
+  font-size: 0.6rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.animal-photo-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  border: 1px solid var(--green-100);
+  background: var(--surface);
+  color: var(--green-800);
+  border-radius: var(--radius-pill);
+  padding: 5px 10px;
+  min-height: 30px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.animal-photo-btn:active {
+  background: var(--green-50);
+}
+
+.carousel-slide .animal-hero-emoji {
+  width: 40px;
+  height: 40px;
+  font-size: 1.45rem;
+  border-radius: 10px;
+}
+
+@media (max-height: 680px) {
+  .carousel-slide .animal-hero-emoji {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .animal-photo-btn {
+    min-height: 26px;
+    padding: 3px 8px;
+    font-size: 0.66rem;
+  }
+}
+
+/* Very short phones, animal record: with the AI, heat and deworming fields
+   added, the third slide runs ~18px past the carousel at 568px tall. Trim the
+   slide's own chrome a little more so all three slides still fit. */
+@media (max-height: 620px) {
+  .carousel-slide .form-group {
+    margin-bottom: 4px;
+  }
+
+  .carousel-slide .form-group-head {
+    padding: 3px 10px 2px;
+  }
+
+  .carousel-slide .form-group-body {
+    padding: 3px 10px 0;
+  }
+
+  .carousel-slide .form-group-body .field {
+    margin-bottom: 3px;
+  }
+
+  .carousel-slide .form-group-body .field > label {
+    font-size: 0.66rem;
+    margin-bottom: 0;
+  }
+
+  .carousel-slide .form-group-body .field input,
+  .carousel-slide .form-group-body .field select {
+    min-height: 30px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    font-size: 0.84rem;
+  }
+
+  .carousel-slide .form-group-body .segmented button {
+    min-height: 26px;
+    font-size: 0.76rem;
+  }
+
+  .carousel-slide .field-hint {
+    font-size: 0.62rem;
+    margin-top: 1px;
+  }
+
+  .carousel-slide .calving-prediction {
+    padding: 3px 8px;
+    margin-bottom: 3px;
+  }
+
+  .carousel-slide .card.more {
+    margin-top: 4px;
+  }
+
+  .carousel-slide .card.more .more-head {
+    padding: 5px 10px;
+    min-height: 32px;
+  }
+
+  .carousel-slide .danger-zone {
+    margin-top: 6px;
+  }
+
+  .carousel-slide .danger-zone .btn {
+    min-height: 32px;
+    font-size: 0.8rem;
+  }
+
+  .carousel-slide .danger-note {
+    margin-top: 2px;
+    font-size: 0.62rem;
+  }
+
+  .carousel-slide .animal-hero {
+    padding: 4px 8px;
+    margin-bottom: 4px;
+  }
+}
+
+/* The month matrix grows with the calendar: on the 1st-10th it is one row,
+   on the 31st four. Left as squares (height = column width) the last week of
+   a long month pushes Home past the fold, so the tiles get a fixed height
+   instead - four rows of 20px tiles is the same total as three rows of
+   squares used to take, which is what keeps Home one screen at every size. */
+.dashboard-screen .day-box {
+  height: 20px;
+  aspect-ratio: auto;
+  border-radius: 5px;
+}
+
+@media (max-height: 700px) {
+  .dashboard-screen .day-matrix-readout {
     margin-top: 3px;
   }
 }

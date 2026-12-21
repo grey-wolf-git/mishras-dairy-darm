@@ -39,6 +39,22 @@ export function plusDays(iso, days) {
 // pregnancy (service) date with the right one of the two.
 export const GESTATION_DAYS = { cow: 283, buffalo: 310 }
 
+// A cow/buffalo comes back into heat roughly every three weeks, and the farm
+// deworms about every three months. Both are steady rules of thumb, so the
+// next date is derived from the last one the farmer recorded.
+export const HEAT_CYCLE_DAYS = 21
+export const DEWORM_INTERVAL_DAYS = 90
+
+/** Next expected heat, about three weeks after the last one recorded. */
+export function nextHeatDate(lastHeat) {
+  return lastHeat ? plusDays(lastHeat, HEAT_CYCLE_DAYS) : ''
+}
+
+/** Next deworming due, about three months after the last one recorded. */
+export function nextDewormDate(lastDeworm) {
+  return lastDeworm ? plusDays(lastDeworm, DEWORM_INTERVAL_DAYS) : ''
+}
+
 /** Predicted calving date from the date the animal was bred and its type. */
 export function predictCalvingDate(serviceDate, type) {
   if (!serviceDate) return ''

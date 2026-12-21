@@ -190,9 +190,13 @@ export default function Animals() {
               >
                 {/* First row: who the animal is — name, age and type. */}
                 <div className="animal-card-identity">
-                  <span className="animal-card-emoji" aria-hidden="true">
-                    {typeEmoji(a)}
-                  </span>
+                  {a.photo ? (
+                    <img className="animal-card-photo" src={a.photo} alt="" />
+                  ) : (
+                    <span className="animal-card-emoji" aria-hidden="true">
+                      {typeEmoji(a)}
+                    </span>
+                  )}
                   <span className="animal-card-name">{a.name || `#${a.tagNo || '—'}`}</span>
                 </div>
                 <div className="animal-card-facts">
