@@ -7950,9 +7950,13 @@ button.btn:active {
    hit. The Home trend card gives the same pixels back by trimming its bar
    area and date-box minimums slightly, so the column still ends above the
    nav on every phone height. */
+/* The nav floats above the system gesture area via its `bottom` offset
+   (bottom = gap + safe-bottom), so its own padding must NOT add safe-bottom
+   again - doing both made the pill grow taller than the space the page
+   reserves for it on phones with a gesture bar, which overlapped content. */
 .bottom-nav {
   padding-top: 8px;
-  padding-bottom: calc(8px + var(--safe-bottom));
+  padding-bottom: 8px;
 }
 
 .bottom-nav a {
@@ -7970,7 +7974,7 @@ button.btn:active {
 @media (max-height: 880px) {
   .bottom-nav {
     padding-top: 6px;
-    padding-bottom: calc(6px + var(--safe-bottom));
+    padding-bottom: 6px;
   }
 
   .bottom-nav a {
@@ -7989,7 +7993,7 @@ button.btn:active {
 @media (max-height: 700px) {
   .bottom-nav {
     padding-top: 6px;
-    padding-bottom: calc(6px + var(--safe-bottom));
+    padding-bottom: 6px;
   }
 
   .bottom-nav a {
@@ -8003,16 +8007,17 @@ button.btn:active {
 
 @media (max-height: 660px) {
   .bottom-nav {
-    padding-top: 5px;
-    padding-bottom: calc(5px + var(--safe-bottom));
+    bottom: calc(4px + var(--safe-bottom));
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
 
   .bottom-nav a {
-    min-height: 48px;
+    min-height: 44px;
   }
 
   .app-main {
-    padding-bottom: calc(76px + var(--safe-bottom));
+    padding-bottom: calc(66px + var(--safe-bottom));
   }
 
   .dashboard-trend-card .chart-bars {
@@ -8024,7 +8029,7 @@ button.btn:active {
   }
 
   .screen.dashboard-screen > .list-card {
-    min-height: 34px;
+    min-height: 30px;
   }
 
   .dashboard-screen {
@@ -8034,28 +8039,67 @@ button.btn:active {
   .profit-card {
     padding: 4px 11px 5px;
   }
+
+  /* Short-phone screens keep their own fit tiers from the original blocks
+     (which assumed a ~50px docked nav); the floating nav now reserves 8px
+     less here, and these limits keep every screen ending above it. */
+  .screen > .form-group {
+    margin-bottom: 2px;
+  }
+
+  .screen > .card.more {
+    margin-top: 2px !important;
+  }
+
+  .reports-screen .kpi-grid {
+    gap: 3px;
+    margin-top: 2px;
+  }
+
+  .reports-screen .kpi-grid .kpi {
+    padding: 2px 7px 3px;
+  }
+
+  .settings-card {
+    padding: 4px 8px 5px;
+  }
+
+  .settings-screen .btn.primary {
+    min-height: 30px;
+  }
+
+  .milk-edit-screen .danger-zone .btn {
+    min-height: 28px;
+  }
 }
 
 @media (max-height: 620px) {
   .bottom-nav {
-    padding-top: 4px;
-    padding-bottom: calc(4px + var(--safe-bottom));
+    bottom: calc(2px + var(--safe-bottom));
+    padding-top: 3px;
+    padding-bottom: 3px;
   }
 
   .bottom-nav a {
-    min-height: 44px;
+    min-height: 38px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .bottom-nav a .nav-icon {
+    height: 22px;
   }
 
   .app-main {
-    padding-bottom: calc(70px + var(--safe-bottom));
+    padding-bottom: calc(62px + var(--safe-bottom));
   }
 
   .dashboard-trend-card .chart-bars {
-    min-height: 24px;
+    min-height: 18px;
   }
 
   .dashboard-screen .day-box {
-    min-height: 7px;
+    min-height: 6px;
   }
 
   .dashboard-screen {
@@ -8063,10 +8107,84 @@ button.btn:active {
   }
 
   .profit-card {
-    padding: 3px 10px 4px;
+    padding: 1px 10px 2px;
   }
 
   .screen.dashboard-screen > .list-card {
-    min-height: 34px;
+    min-height: 22px;
+  }
+
+  .dashboard-screen .action-btn {
+    min-height: 26px;
+  }
+
+  .dashboard-screen .stat {
+    padding: 1px 7px 2px;
+  }
+
+  .dashboard-screen .stat {
+    padding: 2px 7px 3px;
+  }
+
+  .dashboard-screen .action-btn {
+    min-height: 28px;
+  }
+
+  .screen > .form-group {
+    margin-bottom: 2px;
+  }
+
+  .screen > .form-group .form-group-body .field {
+    margin-bottom: 1px;
+  }
+
+  .screen > .form-group .form-group-body .field input,
+  .screen > .form-group .form-group-body .field select {
+    min-height: 28px;
+    padding: 2px 8px;
+  }
+
+  .screen > .card.more {
+    margin-top: 2px !important;
+  }
+
+  .screen > .card.more .more-head {
+    min-height: 26px;
+    padding: 1px 8px;
+  }
+
+  .animal-save {
+    margin-top: 3px !important;
+  }
+
+  .reports-screen .report-filters {
+    margin-bottom: 3px;
+  }
+
+  .reports-screen .report-tabs {
+    margin-bottom: 2px;
+  }
+
+  .reports-screen .report-tabs .chip {
+    min-height: 24px;
+    padding: 2px 9px;
+  }
+
+  .reports-screen .report-profit {
+    padding: 4px 10px 5px;
+  }
+
+  .reports-screen .kpi-grid .kpi {
+    padding: 2px 7px 3px;
+  }
+
+  .milk-edit-screen .card,
+  .milk-entry-screen .card {
+    padding: 4px 8px;
+  }
+
+  .milk-edit-screen .field,
+  .milk-entry-screen .field {
+    margin-bottom: 2px;
   }
 }
