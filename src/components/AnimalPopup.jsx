@@ -12,7 +12,7 @@ import {
   nextHeatDate,
   predictCalvingDate,
 } from '../lib/animalState'
-import { HealthIcon, PencilIcon } from './icons'
+import { CloseIcon, HealthIcon, PencilIcon } from './icons'
 import { StateFlagBadges, StatusBadge } from './UI'
 
 /**
@@ -142,14 +142,28 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
               {typeEmoji(animal)}
             </span>
           )}
-          <button
-            type="button"
-            className="animal-popup-close"
-            aria-label={t('close')}
-            onClick={onClose}
-          >
-            ✕
-          </button>
+          {/* Corner controls: edit (pen) and close (✕), both icon buttons so
+              they read at a glance on top of any photo. */}
+          <div className="animal-popup-corner">
+            <Link
+              to={`/animals/${animal.id}`}
+              className="animal-popup-icon-btn"
+              aria-label={t('editAnimal')}
+              title={t('editAnimal')}
+              onClick={onClose}
+            >
+              <PencilIcon size={17} />
+            </Link>
+            <button
+              type="button"
+              className="animal-popup-icon-btn"
+              aria-label={t('close')}
+              title={t('close')}
+              onClick={onClose}
+            >
+              <CloseIcon size={18} />
+            </button>
+          </div>
           {INACTIVE_STATUSES.includes(animal.status) && (
             <span className="animal-popup-ribbon">
               {t(animal.status === 'sold' ? 'statusSold' : 'statusDied')}
@@ -236,14 +250,6 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
           </section>
         </div>
 
-        <div className="animal-popup-actions">
-          <button type="button" className="btn" onClick={onClose}>
-            {t('close')}
-          </button>
-          <Link to={`/animals/${animal.id}`} className="btn primary" onClick={onClose}>
-            <PencilIcon size={15} /> {t('editAnimal')}
-          </Link>
-        </div>
       </div>
     </div>,
     document.body,
