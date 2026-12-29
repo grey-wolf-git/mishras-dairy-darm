@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.mishras_dairy_farm.twa",
+      "sha256_cert_fingerprints": ["21:DE:36:63:FF:27:FF:15:CA:03:B3:5A:E4:BA:22:42:06:87:4C:FD:A4:4B:50:11:7B:B7:E4:C3:82:91:91:FA"]
+    }
+  }
+]
