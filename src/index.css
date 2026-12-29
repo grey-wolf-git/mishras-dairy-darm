@@ -7944,3 +7944,129 @@ button.btn:active {
     font-size: 0.76rem;
   }
 }
+
+/* ---------- Taller floating bottom nav, balanced from the chart card ----------
+   The bottom navigation gets a little more height so its tabs are easier to
+   hit. The Home trend card gives the same pixels back by trimming its bar
+   area and date-box minimums slightly, so the column still ends above the
+   nav on every phone height. */
+.bottom-nav {
+  padding-top: 8px;
+  padding-bottom: calc(8px + var(--safe-bottom));
+}
+
+.bottom-nav a {
+  min-height: 60px;
+}
+
+.app-main {
+  padding-bottom: calc(94px + var(--safe-bottom));
+}
+
+.dashboard-trend-card .chart-bars {
+  min-height: 36px;
+}
+
+@media (max-height: 880px) {
+  .bottom-nav {
+    padding-top: 6px;
+    padding-bottom: calc(6px + var(--safe-bottom));
+  }
+
+  .bottom-nav a {
+    min-height: 54px;
+  }
+
+  .app-main {
+    padding-bottom: calc(82px + var(--safe-bottom));
+  }
+
+  .dashboard-screen .day-box {
+    min-height: 12px;
+  }
+}
+
+@media (max-height: 700px) {
+  .bottom-nav {
+    padding-top: 6px;
+    padding-bottom: calc(6px + var(--safe-bottom));
+  }
+
+  .bottom-nav a {
+    min-height: 54px;
+  }
+
+  .app-main {
+    padding-bottom: calc(82px + var(--safe-bottom));
+  }
+}
+
+@media (max-height: 660px) {
+  .bottom-nav {
+    padding-top: 5px;
+    padding-bottom: calc(5px + var(--safe-bottom));
+  }
+
+  .bottom-nav a {
+    min-height: 48px;
+  }
+
+  .app-main {
+    padding-bottom: calc(76px + var(--safe-bottom));
+  }
+
+  .dashboard-trend-card .chart-bars {
+    min-height: 24px;
+  }
+
+  .dashboard-screen .day-box {
+    min-height: 8px;
+  }
+
+  .screen.dashboard-screen > .list-card {
+    min-height: 34px;
+  }
+
+  .dashboard-screen {
+    gap: 3px;
+  }
+
+  .profit-card {
+    padding: 4px 11px 5px;
+  }
+}
+
+@media (max-height: 620px) {
+  .bottom-nav {
+    padding-top: 4px;
+    padding-bottom: calc(4px + var(--safe-bottom));
+  }
+
+  .bottom-nav a {
+    min-height: 44px;
+  }
+
+  .app-main {
+    padding-bottom: calc(70px + var(--safe-bottom));
+  }
+
+  .dashboard-trend-card .chart-bars {
+    min-height: 24px;
+  }
+
+  .dashboard-screen .day-box {
+    min-height: 7px;
+  }
+
+  .dashboard-screen {
+    gap: 2px;
+  }
+
+  .profit-card {
+    padding: 3px 10px 4px;
+  }
+
+  .screen.dashboard-screen > .list-card {
+    min-height: 34px;
+  }
+}
