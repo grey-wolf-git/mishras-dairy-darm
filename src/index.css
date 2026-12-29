@@ -6657,11 +6657,11 @@ button.btn:active {
 /* ---------- Home dashboard: one-screen responsive layout ----------
    The Home screen is a single flex column: title, profit hero, today's
    tiles, milk trend, quick actions, needs-care. Every block's natural size
-   is its minimum, the column's gap is one fluid value, and the milk-trend
-   card is the one block that grows into whatever height a tall phone has
-   spare (its bars stretch into it, so the card never leaves a dead band).
-   Short phones get compact tiers that trim the roomier polish sizes back so
-   the whole column still ends above the floating nav.
+   is its minimum, the column's gap is one fluid value, the milk-trend card
+   grows into spare height on a tall phone, and the needs-care list absorbs
+   whatever height is left (its rows scroll inside the card if there are
+   more than fit). That way the page itself never scrolls: the column always
+   ends exactly at the bottom of the screen, above the floating nav.
 
    This block sits at the end of the file on purpose: the visual-polish
    layer above is written later than the original max-height tiers and would
@@ -6669,6 +6669,7 @@ button.btn:active {
 
 .dashboard-screen {
   gap: clamp(6px, 1dvh, 9px);
+  justify-content: space-between;
   animation: none;
 }
 
@@ -6677,12 +6678,21 @@ button.btn:active {
   min-width: 0;
 }
 
-/* The milk-trend card grows into spare height on tall phones. flex-shrink
-   stays 0 so a short phone never squeezes the chart to a sliver - there the
-   compact tiers below shrink the fixed parts instead. */
+/* The Home column owns its own vertical rhythm (the fluid gap above), so the
+   section-title's own bottom margin adds nothing and only pushes the column
+   past the fold on short phones. */
+.dashboard-screen > .section-title {
+  margin: 0 !important;
+}
+
+/* The milk-trend card takes its natural height (set by its tallest slide,
+   the month matrix) and may grow a little into spare height, up to the
+   per-tier cap below, so the bar area stays a sensible size and the big
+   action buttons keep their room. */
 .dashboard-screen > .dashboard-trend-card {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   min-height: 0;
+  max-height: 196px;
   display: flex;
   flex-direction: column;
 }
@@ -6721,46 +6731,66 @@ button.btn:active {
   flex-direction: column;
 }
 
+/* The bars stretch into the card's height - the same height the month
+   matrix rows share - so the bar area and the date boxes read as one
+   consistent chart size. */
 .dashboard-trend-card .chart-bars {
   flex: 1 1 auto;
   height: auto;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .dashboard-trend-card .carousel-slide > .day-matrix-wrap {
   flex: 1 1 auto;
   min-height: 0;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+}
+
+/* The month grid takes the same vertical space the week chart's bars do:
+   the matrix flexes to fill the slide, and its rows split that height
+   evenly, so the squares are as tall as the bar area rather than tiny
+   fixed-height chips. The readout sits under it like the chart legend. */
+.dashboard-screen .day-matrix {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.dashboard-screen .day-box {
+  height: auto;
+  min-height: 20px;
+  border-radius: 5px;
+}
+
+.dashboard-screen .day-box-num {
+  font-size: 0.7rem;
 }
 
 .dashboard-trend-card .carousel-dots {
   flex: 0 0 auto;
 }
 
-/* The month matrix is the tallest slide on a 4-row month, and it is what
-   decides the trend card's height on tall phones. The compact tiers below
-   trim its squares on shorter phones so the worst case still fits. */
-.dashboard-screen .day-box {
-  height: 16px;
-  border-radius: 5px;
+.dashboard-screen .day-matrix-readout {
+  min-height: 1.4em;
+  margin-top: 4px;
 }
 
-.dashboard-screen .day-matrix {
-  gap: 4px;
-}
-
-/* The needs-care list is the one block allowed to scroll its own rows when
-   space is tight. The compound selector outranks the generic
-   `.screen > .list-card` rule above. */
+/* The needs-care list absorbs all leftover height on tall phones - it grows
+   (flex-grow) to fill the column and scrolls its own rows inside the card
+   when there are more than fit, so the screen never scrolls as a whole. */
 .screen.dashboard-screen > .list-card {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-height: 0;
-  max-height: 30dvh;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: none;
+}
+
+.screen.dashboard-screen > .list-card::-webkit-scrollbar {
+  display: none;
 }
 
 /* The needs-care rows are a little tighter than the app default so one row
@@ -6770,16 +6800,12 @@ button.btn:active {
   padding-bottom: 5px;
 }
 
-.screen.dashboard-screen > .list-card::-webkit-scrollbar {
-  display: none;
-}
-
 /* Short and mid-height phones (≤880px tall): the tall layout above needs
-   about 900px of viewport for its roomy polish sizes plus a readable
-   needs-care row. Below that, the polish layer's roomier sizes are written
-   later in the file than the original compact tiers, so they win equal
-   specificity; re-assert the compact sizes here so the one-screen fit holds
-   on 640-880px-tall devices. The tall-phone layout above is untouched. */
+   about 900px of viewport for its roomy polish sizes. Below that, the
+   polish layer's roomier sizes are written later in the file than the
+   original compact tiers, so they win equal-specificity; re-assert the
+   compact sizes here so the one-screen fit holds on 640-880px-tall
+   devices. The tall-phone layout above is untouched. */
 @media (max-height: 880px) {
   .app-main {
     padding-bottom: calc(74px + var(--safe-bottom));
@@ -6863,16 +6889,24 @@ button.btn:active {
     margin-bottom: 0 !important;
   }
 
-  .dashboard-trend-card .chart-bars {
-    min-height: 46px;
+  .dashboard-screen > .dashboard-trend-card {
+    max-height: 180px;
   }
 
   .dashboard-screen .day-box {
-    height: 15px;
+    min-height: 14px;
+  }
+
+  .action-btn {
+    min-height: 54px;
   }
 
   .dashboard-screen .day-matrix {
     gap: 3px;
+  }
+
+  .dashboard-screen .day-box-num {
+    font-size: 0.64rem;
   }
 
   .dashboard-screen .chart-legend {
@@ -6893,19 +6927,19 @@ button.btn:active {
   }
 
   .action-btn {
-    min-height: 38px;
-    padding: 4px 8px;
-    border-radius: 14px;
+    min-height: 56px;
+    padding: 6px 10px;
+    border-radius: 17px;
   }
 
   .dashboard-screen .action-btn {
-    font-size: 0.84rem;
+    font-size: 0.86rem;
   }
 
   .action-btn .emoji {
-    width: 24px;
-    height: 24px;
-    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
   }
 
   .dashboard-screen .section-title h2 {
@@ -6927,9 +6961,8 @@ button.btn:active {
   }
 }
 
-/* Very short phones (≤660px tall): one more step down, and the needs-care
-   list is the block that gives way - it keeps at least one readable row and
-   scrolls the rest, so the column ends above the floating nav. */
+/* Very short phones (≤660px tall): one more step down. The needs-care list
+   keeps a minimum one-row height and scrolls the rest. */
 @media (max-height: 660px) {
   .app-main {
     padding-bottom: calc(68px + var(--safe-bottom));
@@ -6963,34 +6996,38 @@ button.btn:active {
   }
 
   .dashboard-trend-card .chart-bars {
-    min-height: 36px;
+    min-height: 34px;
+  }
+
+  .dashboard-screen .day-box {
+    min-height: 10px;
+    border-radius: 4px;
+  }
+
+  .dashboard-screen > .dashboard-trend-card {
+    max-height: none;
   }
 
   .action-btn {
-    min-height: 32px;
+    min-height: 36px;
     padding: 3px 8px;
   }
 
   .action-btn .emoji {
-    width: 22px;
-    height: 22px;
-  }
-
-  /* The month slide's day matrix is the tallest of the three slides (four
-     rows of squares on a 31-day month). Trim its squares so the trend card
-     fits on 640px-tall phones and the 568px one still keeps a readable
-     needs-care row below it. */
-  .dashboard-screen .day-box {
-    height: 11px;
-    border-radius: 4px;
+    width: 24px;
+    height: 24px;
   }
 
   .dashboard-screen .day-matrix {
-    gap: 1px;
+    gap: 2px;
+  }
+
+  .dashboard-screen .day-box-num {
+    font-size: 0.58rem;
   }
 
   .dashboard-screen .day-matrix-readout {
-    margin-top: 1px;
+    margin-top: 2px;
     font-size: 0.6rem;
   }
 
@@ -6999,9 +7036,7 @@ button.btn:active {
   }
 
   .screen.dashboard-screen > .list-card {
-    flex: 0 1 auto;
-    min-height: 50px;
-    max-height: none;
+    min-height: 42px;
   }
 
   .dashboard-screen > .list-card .row {
@@ -7036,7 +7071,7 @@ button.btn:active {
   }
 
   .dashboard-screen {
-    gap: 3px;
+    gap: 2px;
   }
 
   .screen.dashboard-screen {
@@ -7125,11 +7160,16 @@ button.btn:active {
 
   .dashboard-screen .hero-head .badge {
     font-size: 0.6rem;
-    padding: 1px 6px;
+    padding: 0 6px;
   }
 
   .dashboard-trend-card .chart-bars {
     min-height: 28px;
+  }
+
+  .dashboard-screen .day-box {
+    min-height: 8px;
+    border-radius: 3px;
   }
 
   .dashboard-screen .chart-col-label,
@@ -7145,21 +7185,17 @@ button.btn:active {
     font-size: 0.52rem;
   }
 
-  .dashboard-screen .day-box {
-    height: 8px;
-    border-radius: 3px;
-  }
-
   .dashboard-screen .day-matrix {
     gap: 1px;
   }
 
-  .dashboard-screen .day-matrix-readout {
-    font-size: 0.56rem;
+  .dashboard-screen .day-box-num {
+    font-size: 0.5rem;
   }
 
-  .dashboard-screen .hero-head .badge {
-    padding: 0 6px;
+  .dashboard-screen .day-matrix-readout {
+    margin-top: 1px;
+    font-size: 0.56rem;
   }
 
   .dashboard-screen .chart-legend {
@@ -7180,20 +7216,20 @@ button.btn:active {
   }
 
   .action-btn {
-    min-height: 28px;
+    min-height: 32px;
     padding: 2px 7px;
     border-radius: 12px;
   }
 
   .dashboard-screen .action-btn {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     gap: 6px;
   }
 
   .action-btn .emoji {
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
   }
 
   .dashboard-screen .section-title h2 {
@@ -7230,5 +7266,651 @@ button.btn:active {
 
   .dashboard-screen .row-sub {
     font-size: 0.66rem;
+  }
+}
+
+/* ---------- Settings: one-screen fit after the polish layer ----------
+   The Settings compact tiers in the original blocks above are written before
+   the visual-polish layer, so its roomier card paddings and button heights
+   win at equal specificity. These tiers re-assert the compact sizes at the
+   end of the file so the whole Settings column still ends above the nav. */
+@media (max-height: 880px) {
+  .settings-hero {
+    padding: 8px 12px;
+  }
+
+  .settings-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+  }
+
+  .settings-hero-name {
+    font-size: 0.94rem;
+  }
+
+  .settings-hero-mail {
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .settings-role {
+    margin-top: 2px;
+    font-size: 0.62rem;
+    line-height: 1.4;
+  }
+
+  .settings-heading {
+    margin: 6px 4px 3px;
+    font-size: 0.64rem;
+  }
+
+  .settings-card {
+    padding: 8px 11px 9px;
+    border-radius: 16px;
+  }
+
+  .settings-field-head {
+    margin-bottom: 5px;
+  }
+
+  .settings-field-title {
+    font-size: 0.86rem;
+  }
+
+  .settings-screen .field {
+    margin-bottom: 6px;
+  }
+
+  .settings-screen .field > label {
+    font-size: 0.74rem;
+    margin-bottom: 2px;
+  }
+
+  .settings-screen .field input {
+    min-height: 38px;
+    padding: 5px 10px;
+    font-size: 0.92rem;
+  }
+
+  .settings-screen .btn.primary {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+  }
+
+  .settings-screen .segmented {
+    padding: 3px;
+  }
+
+  .settings-screen .segmented button {
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 0.86rem;
+  }
+
+  .settings-row {
+    padding: 5px 11px;
+    min-height: 42px;
+  }
+
+  .settings-row-title {
+    font-size: 0.86rem;
+  }
+
+  .settings-row-hint {
+    font-size: 0.7rem;
+  }
+
+  .settings-tile {
+    width: 30px;
+    height: 30px;
+  }
+
+  .settings-version {
+    padding-top: 2px;
+    margin-bottom: 0;
+    font-size: 0.64rem;
+  }
+}
+
+@media (max-height: 660px) {
+  .settings-hero {
+    padding: 5px 10px;
+    border-radius: 16px;
+  }
+
+  .settings-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.98rem;
+  }
+
+  .settings-hero-name {
+    font-size: 0.86rem;
+  }
+
+  .settings-hero-mail {
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+
+  .settings-role {
+    padding: 1px 7px;
+    font-size: 0.58rem;
+  }
+
+  .settings-heading {
+    margin: 3px 4px 1px;
+    font-size: 0.6rem;
+  }
+
+  .settings-card {
+    padding: 5px 9px 6px;
+    border-radius: 13px;
+  }
+
+  .settings-field-head {
+    margin-bottom: 3px;
+    gap: 6px;
+  }
+
+  .settings-tile {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+
+  .settings-tile svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .settings-field-title {
+    font-size: 0.78rem;
+  }
+
+  .settings-screen .field {
+    margin-bottom: 4px;
+  }
+
+  .settings-screen .field > label {
+    font-size: 0.7rem;
+  }
+
+  .settings-screen .field input {
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 0.86rem;
+  }
+
+  .settings-screen .btn.primary {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.86rem;
+  }
+
+  .settings-screen .segmented button {
+    min-height: 30px;
+    font-size: 0.78rem;
+  }
+
+  .settings-row {
+    padding: 3px 9px;
+    min-height: 34px;
+  }
+
+  .settings-row-title {
+    font-size: 0.78rem;
+  }
+
+  .settings-row-hint {
+    font-size: 0.64rem;
+  }
+
+  .settings-version {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .settings-heading {
+    margin: 2px 4px 0;
+  }
+
+  .settings-version {
+    padding-top: 0;
+  }
+}
+
+@media (max-height: 620px) {
+  .settings-card {
+    padding: 4px 8px 5px;
+  }
+
+  .settings-hero {
+    padding: 4px 9px;
+  }
+
+  .settings-screen .field input {
+    min-height: 32px;
+    padding: 3px 8px;
+  }
+
+  .settings-screen .btn.primary {
+    min-height: 32px;
+  }
+
+  .settings-screen .segmented button {
+    min-height: 28px;
+  }
+
+  .settings-row {
+    padding: 2px 8px;
+    min-height: 32px;
+  }
+
+  .settings-version {
+    display: none;
+  }
+}
+
+/* ---------- Remaining pushed screens: one-screen fit after the polish layer ----------
+   Same reason as the Settings tiers above: the polish layer's roomier sizes
+   are written after the original compact tiers. These rules put the compact
+   sizes back at the end of the file for the screens whose content is tallest
+   (new animal, milk edit, reports, people). */
+
+/* New animal (the pushed form, not the carousel record). */
+@media (max-height: 880px) {
+  .screen > .form-group {
+    margin-bottom: 6px;
+  }
+
+  .screen > .form-group .form-group-head {
+    padding: 5px 11px 4px;
+  }
+
+  .screen > .form-group .form-group-body {
+    padding: 6px 11px 0;
+  }
+
+  .screen > .form-group .form-group-body .field {
+    margin-bottom: 5px;
+  }
+
+  .screen > .form-group .form-group-body .field > label {
+    font-size: 0.74rem;
+    margin-bottom: 2px;
+  }
+
+  .screen > .form-group .form-group-body .field input,
+  .screen > .form-group .form-group-body .field select {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 0.94rem;
+  }
+
+  .screen > .form-group .form-group-body .field-hint {
+    margin-top: 1px;
+    font-size: 0.66rem;
+  }
+
+  .screen > .form-group .segmented {
+    padding: 3px;
+  }
+
+  .screen > .form-group .segmented button {
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 0.84rem;
+  }
+
+  .screen > .card.more {
+    margin-top: 5px !important;
+  }
+
+  .screen > .card.more .more-head {
+    padding: 4px 11px;
+    min-height: 38px;
+  }
+
+  .animal-save {
+    margin-top: 8px !important;
+  }
+
+  .animal-save .btn.primary {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-height: 660px) {
+  .screen > .form-group {
+    margin-bottom: 4px;
+    border-radius: 12px;
+  }
+
+  .screen > .form-group .form-group-head {
+    padding: 3px 9px 3px;
+    gap: 6px;
+  }
+
+  .screen > .form-group .form-group-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .screen > .form-group .form-group-title {
+    font-size: 0.84rem;
+  }
+
+  .screen > .form-group .form-group-body {
+    padding: 3px 9px 0;
+  }
+
+  .screen > .form-group .form-group-body .field {
+    margin-bottom: 3px;
+  }
+
+  .screen > .form-group .form-group-body .field > label {
+    font-size: 0.68rem;
+  }
+
+  .screen > .form-group .form-group-body .field input,
+  .screen > .form-group .form-group-body .field select {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.86rem;
+  }
+
+  .screen > .form-group .segmented button {
+    min-height: 30px;
+    font-size: 0.78rem;
+  }
+
+  .screen > .card.more {
+    margin-top: 3px !important;
+    border-radius: 12px;
+  }
+
+  .screen > .card.more .more-head {
+    padding: 2px 9px;
+    min-height: 32px;
+    gap: 6px;
+  }
+
+  .more-title {
+    font-size: 0.82rem;
+  }
+
+  .more-hint {
+    font-size: 0.64rem;
+  }
+
+  .more-chevron {
+    width: 22px;
+    height: 22px;
+  }
+
+  .animal-save {
+    margin-top: 5px !important;
+  }
+
+  .animal-save .btn.primary {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.86rem;
+  }
+
+  /* Milk edit on 620-660px-tall phones: the edit card itself is the tall
+     block; trim its fields a step so the delete zone stays on screen. */
+  .milk-edit-screen .card,
+  .milk-entry-screen .card {
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+
+  .milk-edit-screen .field,
+  .milk-entry-screen .field {
+    margin-bottom: 5px;
+  }
+
+  .milk-edit-screen .field > label,
+  .milk-entry-screen .field > label {
+    font-size: 0.72rem;
+    margin-bottom: 2px;
+  }
+
+  .milk-edit-screen .field input,
+  .milk-edit-screen .field select,
+  .milk-entry-screen .field input,
+  .milk-entry-screen .field select {
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 0.9rem;
+  }
+
+  .milk-edit-screen .segmented,
+  .milk-entry-screen .segmented {
+    padding: 3px;
+  }
+
+  .milk-edit-screen .segmented button,
+  .milk-entry-screen .segmented button {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 0.82rem;
+  }
+
+  .milk-edit-screen .btn.primary,
+  .milk-entry-screen .btn.primary {
+    min-height: 36px;
+    padding: 5px 12px;
+    font-size: 0.88rem;
+  }
+
+  .milk-edit-screen .danger-zone {
+    margin-top: 5px;
+  }
+
+  .milk-edit-screen .danger-zone .btn {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+  }
+
+  .milk-edit-screen .danger-note {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) {
+  .screen > .form-group .form-group-body .field input,
+  .screen > .form-group .form-group-body .field select {
+    min-height: 30px;
+    padding: 3px 8px;
+    font-size: 0.84rem;
+  }
+
+  .screen > .form-group .form-group-head {
+    padding: 2px 9px;
+  }
+
+  .animal-save .btn.primary {
+    min-height: 32px;
+    padding: 3px 10px;
+    font-size: 0.84rem;
+  }
+
+  .milk-edit-screen .field input,
+  .milk-edit-screen .field select {
+    min-height: 30px;
+  }
+
+  .milk-edit-screen .btn.primary {
+    min-height: 32px;
+    padding: 3px 10px;
+    font-size: 0.84rem;
+  }
+
+  .milk-edit-screen .danger-zone .btn {
+    min-height: 30px;
+    padding: 3px 8px;
+    font-size: 0.78rem;
+  }
+}
+
+/* Reports: the KPI grid is the tallest block above the fold on the shortest
+   phones; one tighter step keeps all six tiles above the nav. */
+@media (max-height: 620px) {
+  .reports-screen .kpi-grid {
+    gap: 4px;
+    margin-top: 3px;
+  }
+
+  .reports-screen .kpi-grid .kpi {
+    padding: 3px 8px 3px;
+  }
+
+  .reports-screen .kpi-grid .kpi-value {
+    font-size: 0.86rem;
+    margin-top: 1px;
+  }
+
+  .reports-screen .kpi-grid .kpi-sub {
+    margin-top: 0;
+  }
+}
+
+@media (max-height: 880px) {
+  .milk-edit-screen .card,
+  .milk-entry-screen .card {
+    padding: 9px 11px;
+    border-radius: 16px;
+  }
+
+  .milk-edit-screen .field,
+  .milk-entry-screen .field {
+    margin-bottom: 6px;
+  }
+
+  .milk-edit-screen .field > label,
+  .milk-entry-screen .field > label {
+    font-size: 0.74rem;
+    margin-bottom: 2px;
+  }
+
+  .milk-edit-screen .field input,
+  .milk-edit-screen .field select,
+  .milk-entry-screen .field input,
+  .milk-entry-screen .field select {
+    min-height: 36px;
+    padding: 4px 9px;
+    font-size: 0.92rem;
+  }
+
+  .milk-edit-screen .segmented button,
+  .milk-entry-screen .segmented button {
+    min-height: 32px;
+    font-size: 0.84rem;
+  }
+
+  .milk-edit-screen .btn.primary,
+  .milk-entry-screen .btn.primary {
+    min-height: 38px;
+    padding: 5px 12px;
+    font-size: 0.88rem;
+  }
+
+  .milk-edit-screen .danger-zone {
+    margin-top: 5px;
+  }
+
+  .milk-edit-screen .danger-zone .btn {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.84rem;
+  }
+
+  .milk-edit-screen .danger-note {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) {
+  .screen > .form-group .form-group-body .field {
+    margin-bottom: 2px;
+  }
+
+  .screen > .form-group .form-group-body .field > label {
+    margin-bottom: 0;
+  }
+
+  .screen > .card.more .more-head {
+    min-height: 28px;
+    padding: 1px 8px;
+  }
+
+  .screen > .card.more {
+    margin-top: 2px !important;
+  }
+
+  .screen > .form-group {
+    margin-bottom: 3px;
+  }
+
+  .screen > .form-group .form-group-body .field-hint {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) {
+  .milk-edit-screen .card,
+  .milk-entry-screen .card {
+    padding: 5px 8px;
+    border-radius: 12px;
+  }
+
+  .milk-edit-screen .field,
+  .milk-entry-screen .field {
+    margin-bottom: 3px;
+  }
+
+  .milk-edit-screen .field > label,
+  .milk-entry-screen .field > label {
+    font-size: 0.66rem;
+  }
+
+  .milk-edit-screen .field input,
+  .milk-edit-screen .field select,
+  .milk-entry-screen .field input,
+  .milk-entry-screen .field select {
+    min-height: 28px;
+    padding: 2px 8px;
+    font-size: 0.82rem;
+  }
+
+  .milk-edit-screen .segmented button,
+  .milk-entry-screen .segmented button {
+    min-height: 26px;
+    font-size: 0.76rem;
+  }
+
+  .milk-edit-screen .btn.primary,
+  .milk-entry-screen .btn.primary {
+    min-height: 30px;
+    padding: 3px 10px;
+    font-size: 0.82rem;
+  }
+
+  .milk-edit-screen .danger-zone {
+    margin-top: 3px;
+  }
+
+  .milk-edit-screen .danger-zone .btn {
+    min-height: 28px;
+    font-size: 0.76rem;
   }
 }
