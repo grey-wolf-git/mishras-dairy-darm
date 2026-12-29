@@ -6947,6 +6947,13 @@ button.btn:active {
   }
 }
 
+/* The tall Home tier needs 6 more px of room than the taller nav reserved. */
+@media (min-height: 881px) {
+  .dashboard-screen {
+    gap: clamp(6px, 1dvh, 9px);
+  }
+}
+
 /* Short phones (≤700px tall): one step down; the needs-care list keeps at
    least a one-row height and scrolls the rest. */
 @media (max-height: 700px) {
@@ -8186,5 +8193,35 @@ button.btn:active {
   .milk-edit-screen .field,
   .milk-entry-screen .field {
     margin-bottom: 2px;
+  }
+}
+
+/* ---------- Bottom nav: opaque pill and a clear gap above it ----------
+   The pill keeps its height, but the page reserves extra clearance so the
+   last block never sits against (or under) it, and the glass is nearly
+   opaque so scrolling content never shows through the bar. */
+.bottom-nav {
+  background: rgba(255, 254, 250, 0.97);
+}
+
+.app-main {
+  padding-bottom: calc(108px + var(--safe-bottom));
+}
+
+@media (max-height: 880px) {
+  .app-main {
+    padding-bottom: calc(92px + var(--safe-bottom));
+  }
+}
+
+@media (max-height: 660px) {
+  .app-main {
+    padding-bottom: calc(76px + var(--safe-bottom));
+  }
+}
+
+@media (max-height: 620px) {
+  .app-main {
+    padding-bottom: calc(70px + var(--safe-bottom));
   }
 }
