@@ -7,8 +7,10 @@
 // downscaled on the phone before it is kept, so a 4 MB camera shot never
 // reaches storage.
 
-const MAX_PX = 256
-const QUALITY = 0.7
+// The crop dialog exports a square 384px JPEG; MAX_PX keeps that square
+// intact (a 512px source downscales to 256, anything smaller stays as is).
+const MAX_PX = 384
+const QUALITY = 0.78
 // A phone photo is a few MB; reject anything silly before decoding it.
 const MAX_INPUT_BYTES = 12 * 1024 * 1024
 
@@ -48,4 +50,21 @@ export async function photoFromFile(file) {
   } finally {
     URL.revokeObjectURL(objectUrl)
   }
+}
+
+/**
+ * A cropped square data URL is already the final shape; this only enforces
+ * the size ceiling (e.g. if a camera produced an oversized canvas).
+ */
+export async function photoFromCropped(dataUrl) {
+  const img = await loadImage(dataUrl)
+  const scale = Math.min(1, MAX_PX / Math.max(img.width, img.height))
+  if (scale === 1) return dataUrl
+  const w = Math.max(1, Math.round(img.width * scale))
+  const h = Math.max(1, Math.round(img.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  canvas.getContext('2d').drawImage(img, 0, 0, w, h)
+  return canvas.toDataURL('image/jpeg', QUALITY)
 }

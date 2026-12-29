@@ -12,7 +12,8 @@ import {
   nextHeatDate,
   predictCalvingDate,
 } from '../lib/animalState'
-import { photoFromFile } from '../lib/photo'
+import { photoFromCropped } from '../lib/photo'
+import PhotoCrop from '../components/PhotoCrop'
 import {
   BackButton,
   Carousel,
@@ -325,18 +326,30 @@ function AnimalEditor({ animal, allAnimals }) {
   // on tap - there is nothing to wait for on Save.
   const photoInputRef = useRef(null)
   const [photoBusy, setPhotoBusy] = useState(false)
+  const [cropSrc, setCropSrc] = useState('')
   const onPickPhoto = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    if (file.type && !file.type.startsWith('image/')) return
+    if (file.size > 12 * 1024 * 1024) return
+    setCropSrc(URL.createObjectURL(file))
+  }
+  const onCropCancel = () => {
+    if (cropSrc && cropSrc.startsWith('blob:')) URL.revokeObjectURL(cropSrc)
+    setCropSrc('')
+  }
+  const onCropDone = async (dataUrl) => {
+    const src = cropSrc
+    setCropSrc('')
+    if (src && src.startsWith('blob:')) URL.revokeObjectURL(src)
     setPhotoBusy(true)
     try {
-      const dataUrl = await photoFromFile(file)
-      setForm((f) => ({ ...f, photo: dataUrl }))
-      if (isEdit) await repo.update('animals', id, { photo: dataUrl })
+      const finalUrl = await photoFromCropped(dataUrl)
+      setForm((f) => ({ ...f, photo: finalUrl }))
+      if (isEdit) await repo.update('animals', id, { photo: finalUrl })
     } catch (err) {
       console.error('[animal] photo failed', err)
-      setSaveError(t('saveFailed'))
     } finally {
       setPhotoBusy(false)
     }
@@ -667,6 +680,7 @@ function AnimalEditor({ animal, allAnimals }) {
         {calvingGroup}
 
         <div className="animal-save">{saveButton}</div>
+        {cropSrc && <PhotoCrop src={cropSrc} onCancel={onCropCancel} onDone={onCropDone} />}
       </div>
     )
   }
@@ -1137,6 +1151,7 @@ function AnimalEditor({ animal, allAnimals }) {
       {/* Save belongs to the editable slides. Slide one is read-only, so a Save
           button there would look like it had nothing to do. */}
       {slide > 0 && <div className="screen-actions">{saveButton}</div>}
+      {cropSrc && <PhotoCrop src={cropSrc} onCancel={onCropCancel} onDone={onCropDone} />}
     </div>
   )
 }
