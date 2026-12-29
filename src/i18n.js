@@ -19,6 +19,7 @@ export const strings = {
   cancel: { hi: 'रद्द करें', en: 'Cancel' },
   delete: { hi: 'हटाएँ', en: 'Delete' },
   back: { hi: 'वापस', en: 'Back' },
+  close: { hi: 'बंद करें', en: 'Close' },
   today: { hi: 'आज', en: 'Today' },
   date: { hi: 'तारीख', en: 'Date' },
   note: { hi: 'टिप्पणी', en: 'Note' },

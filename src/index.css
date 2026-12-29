@@ -2248,88 +2248,191 @@ a {
 /* ---------- animal card grid ----------
    Three cards per row, nine per page: a fixed 3-column grid at every phone
    width, so a page is always three whole rows and the pager moves by whole
-   screens. Cards are narrow (~90px on a 320px phone), so their badges are
-   smaller and allowed to wrap rather than overflowing the card. */
+   screens. Each card is a photo card - a square picture band on top (the real
+   photo, or the animal's glyph on a soft green tile) with the identity and
+   status beneath - and tapping one opens the detail popup (AnimalPopup). */
 
 .animal-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  /* Three fixed, equal rows that share whatever height the screen has left
+     over after the title, filters, total and pager. That is what keeps a
+     whole page of nine cards - three rows of three - on one screen with no
+     vertical scroll; a partial last page keeps the same row height. */
+  /* Rows never collapse below a readable card height: on a very short phone
+     the page scrolls a little instead of squeezing the photo band to a sliver. */
+  grid-template-rows: repeat(3, minmax(104px, 1fr));
+  gap: 10px;
   /* Vertical swipes scroll the page normally; horizontal ones page the grid
      (see Animals.jsx). */
   touch-action: pan-y;
+}
+
+/* The grid is the one flexible child of the Animals screen: it takes all the
+   height left below the pager and never grows past it. */
+.screen > .animal-grid {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .animal-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
   min-width: 0;
+  padding: 0;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 9px 8px 9px;
-  box-shadow: var(--shadow-xs);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   color: inherit;
-  text-decoration: none;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, border-color 0.14s ease;
 }
 
 .animal-card:active {
-  background: var(--surface-sunk);
+  transform: scale(0.975);
+  box-shadow: var(--shadow-xs);
   border-color: var(--border-strong);
 }
 
-/* First row of a card: who the animal is - emoji, name, then age and type
-   on the line just beneath, before any status badges. */
-.animal-card-identity {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
+/* The picture band: square, so every card in a row lines up whatever the
+   animal's photo proportions are. */
+.animal-card-photo {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--green-50), var(--green-100));
+}
+
+.animal-card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .animal-card-emoji {
-  font-size: 1.5rem;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.3rem;
   line-height: 1;
-  flex: 0 0 auto;
 }
 
-/* A real photo replaces the type emoji in the card's first row, at the same
-   size so the card's line heights do not move. */
-.animal-card-photo {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  object-fit: cover;
+/* A small health dot in the corner of the picture band, so a sick or
+   needs-care animal stands out before the badge below is read. */
+.animal-card-status {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  background: var(--green-500);
+  box-shadow: 0 1px 3px rgba(28, 42, 26, 0.25);
+}
+
+.animal-card-status.is-ill {
+  background: var(--red-600);
+}
+.animal-card-status.is-needs_care {
+  background: var(--amber-500);
+}
+.animal-card-status.is-sold,
+.animal-card-status.is-died {
+  background: #8f8b7e;
+}
+
+.animal-card-body {
   flex: 0 0 auto;
-  border: 1px solid var(--green-100);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 8px 7px;
+}
+
+/* State chips laid over the bottom-left of the picture band: milking, in calf
+   and the derived reminders. They live on the photo rather than in the body
+   so every card's text block is the same three lines and the picture bands
+   line up across a row. */
+.animal-card-tags {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-height: 2.9em;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.animal-card-tags:empty {
+  display: none;
+}
+
+.card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--green-800);
+  font-size: 0.56rem;
+  font-weight: 750;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(28, 42, 26, 0.16);
+}
+
+.card-tag.pregnant {
+  color: #7e22ce;
+}
+
+.card-tag.flag {
+  color: var(--amber-700);
 }
 
 .animal-card-name {
-  font-weight: 700;
+  font-weight: 750;
   font-size: 0.9rem;
-  line-height: 1.3;
+  line-height: 1.25;
   color: var(--text);
   overflow-wrap: anywhere;
   min-width: 0;
-  /* Two lines at most; a very long name is cut with an ellipsis rather than
-     pushing the badges down and making the row ragged. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .animal-card-facts {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0 4px;
-  font-size: 0.72rem;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.7rem;
   color: var(--text-soft);
   line-height: 1.35;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+
+.animal-card-facts > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .animal-card-facts > span + span::before {
@@ -2338,49 +2441,81 @@ a {
   color: var(--text-faint);
 }
 
+/* One line: the health status. Every card carries it, so the body height is
+   identical across a row and the picture bands align. */
 .animal-card-badges {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 3px;
-  margin-top: 2px;
+  margin-top: 1px;
+  min-height: 18px;
+  overflow: hidden;
 }
 
 .animal-card .badge {
-  font-size: 0.62rem;
-  padding: 2px 5px;
+  font-size: 0.6rem;
+  padding: 1px 6px;
   gap: 3px;
-  white-space: normal;
-  line-height: 1.25;
-  max-width: 100%;
+  white-space: nowrap;
+  line-height: 1.35;
+  flex: 0 0 auto;
 }
 
-.animal-card-mother {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 0.68rem;
-  color: var(--text-faint);
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+/* Short phones (640-700px tall): the grid shares the height left below the
+   pager, so the card gives up its secondary lines to keep a real photo band
+   and all three rows on screen. The name and health badge stay. */
+@media (max-height: 700px) {
+  .animal-grid {
+    gap: 7px;
+    grid-template-rows: repeat(3, minmax(86px, 1fr));
+  }
+
+  .animal-card-body {
+    padding: 4px 7px 5px;
+    gap: 1px;
+  }
+
+  .animal-card-facts {
+    display: none;
+  }
+
+  .animal-card-name {
+    font-size: 0.82rem;
+  }
+
+  .animal-card-badges {
+    min-height: 16px;
+  }
+}
+
+/* On the shortest phones the photo band is only ~40px tall, so the state
+   chips over it would bury the animal itself. The card keeps the health badge
+   and the popup carries the full state. */
+@media (max-height: 640px) {
+  .animal-card-tags {
+    display: none;
+  }
 }
 
 @media (max-width: 359px) {
   .animal-grid {
-    gap: 6px;
-  }
-
-  .animal-card {
-    padding: 8px 6px;
+    gap: 7px;
   }
 
   .animal-card-emoji {
-    font-size: 1.3rem;
+    font-size: 1.85rem;
   }
 
-  .animal-card-photo {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
+  .animal-card-body {
+    padding: 5px 6px 6px;
+  }
+
+  .animal-card-name {
+    font-size: 0.82rem;
+  }
+
+  .animal-card-facts {
+    font-size: 0.64rem;
   }
 }
 
@@ -5613,5 +5748,234 @@ a {
 @media (max-height: 700px) {
   .dashboard-screen .day-matrix-readout {
     margin-top: 3px;
+  }
+}
+
+/* ---------- animal detail popup ----------
+   Opened by tapping a card on the Animals screen. A full-height sheet over a
+   dimmed page: the photo fills the top band (a big square when there is a
+   real picture, a soft green tile with the type glyph otherwise), then the
+   animal's state, numbers and facts. The sheet scrolls inside itself on short
+   phones so the action row stays put. */
+
+.animal-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(20, 30, 18, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  padding-top: calc(12px + var(--safe-top));
+  padding-bottom: calc(12px + var(--safe-bottom));
+  animation: fade-in 0.16s ease-out;
+}
+
+.animal-popup {
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.animal-popup-photo {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: clamp(150px, 30vh, 230px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--green-50), var(--green-100));
+}
+
+.animal-popup-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.animal-popup-emoji {
+  font-size: 5.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(1, 60, 25, 0.18));
+}
+
+.animal-popup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 30, 18, 0.62);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.animal-popup-close:active {
+  background: rgba(20, 30, 18, 0.82);
+}
+
+.animal-popup-ribbon {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 30, 18, 0.72);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.animal-popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 11px 14px 4px;
+  scrollbar-width: none;
+}
+
+.animal-popup-body::-webkit-scrollbar {
+  display: none;
+}
+
+.animal-popup-head {
+  min-width: 0;
+}
+
+.animal-popup-name {
+  font-size: 1.3rem;
+  font-weight: 750;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+  color: var(--green-900);
+  overflow-wrap: anywhere;
+}
+
+.animal-popup-sub {
+  margin-top: 1px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--green-800);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.animal-popup-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 8px;
+  min-height: 4px;
+}
+
+.animal-popup-body .animal-note {
+  margin-bottom: 8px;
+}
+
+.animal-popup-body .animal-status-strip {
+  margin-bottom: 7px;
+}
+
+/* A pregnant animal gets a third tile for the predicted calving date. */
+.animal-popup-body .animal-status-strip.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.animal-popup-body .animal-status-strip.is-three .status-tile {
+  padding: 6px 8px 7px;
+}
+
+.animal-popup-body .animal-status-strip.is-three .status-tile-value {
+  font-size: 0.78rem;
+}
+
+.animal-popup-body .stat-grid {
+  gap: 7px;
+}
+
+.animal-popup-body .stat {
+  padding: 7px 10px;
+}
+
+.animal-popup-body .stat-label {
+  font-size: 0.7rem;
+  gap: 4px;
+}
+
+.animal-popup-body .stat-value {
+  font-size: 1.15rem;
+}
+
+.animal-popup-body .overview-card {
+  margin-top: 8px;
+  padding: 8px 10px;
+}
+
+.animal-popup-actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+  padding: 9px 14px;
+  padding-bottom: calc(11px + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.animal-popup-actions .btn {
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 359px) {
+  .animal-popup-body {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .animal-popup-emoji {
+    font-size: 4.2rem;
+  }
+
+  .animal-popup-actions {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .animal-popup-actions .btn {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-height: 560px) {
+  .animal-popup-photo {
+    height: 110px;
+  }
+
+  .animal-popup-emoji {
+    font-size: 3.4rem;
   }
 }

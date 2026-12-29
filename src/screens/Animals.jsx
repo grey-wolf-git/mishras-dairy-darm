@@ -5,14 +5,9 @@ import { useCollection } from '../hooks/useCollection'
 import { formatMoney, todayISO } from '../db'
 import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
-import { MilkIcon, MotherIcon, PlusIcon, SearchIcon } from '../components/icons'
-import {
-  Empty,
-  Pager,
-  Spinner,
-  StateFlagBadges,
-  StatusBadge,
-} from '../components/UI'
+import { MilkIcon, PlusIcon, SearchIcon } from '../components/icons'
+import AnimalPopup from '../components/AnimalPopup'
+import { Empty, Pager, Spinner, StatusBadge } from '../components/UI'
 
 export default function Animals() {
   const { t } = useApp()
@@ -20,7 +15,17 @@ export default function Animals() {
   const [filter, setFilter] = useState('active')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
+  // The card whose detail popup is open, or null.
+  const [selectedId, setSelectedId] = useState(null)
   const today = todayISO()
+
+  const selected = selectedId ? animals.find((a) => a.id === selectedId) : null
+
+  // Milk and expenses only for the animal being looked at in the popup - the
+  // list itself never needs them.
+  const scope = [['animalId', '==', selected?.id ?? '__none__']]
+  const { rows: popupMilk } = useCollection('milk', { where: scope })
+  const { rows: popupExpenses } = useCollection('expenses', { where: scope })
 
   // Nine cards per page: three rows of three at every phone width, so the
   // grid never reflows into a ragged half-row and the pager always moves by
@@ -178,55 +183,78 @@ export default function Animals() {
           {pageRows.map((a) => {
             const state = animalState(a, today)
             const age = ageFromDob(a.dob, today)
-            const mother = a.parentId ? animals.find((x) => x.id === a.parentId) : null
             const ageText = age ? t('ageYearsMonths', { y: age.years, m: age.months }) : ''
+            const name = a.name || `#${a.tagNo || '—'}`
 
             return (
-              <Link
+              <button
                 key={a.id}
-                to={`/animals/${a.id}`}
+                type="button"
                 className="animal-card"
-                title={a.name || `#${a.tagNo || '—'}`}
+                title={name}
+                onClick={() => setSelectedId(a.id)}
               >
-                {/* First row: who the animal is — name, age and type. */}
-                <div className="animal-card-identity">
+                {/* Photo band: the real picture when there is one, the type's
+                    glyph on a soft green tile otherwise. */}
+                <span className={`animal-card-photo${a.photo ? ' has-photo' : ''}`}>
                   {a.photo ? (
-                    <img className="animal-card-photo" src={a.photo} alt="" />
+                    <img src={a.photo} alt="" />
                   ) : (
                     <span className="animal-card-emoji" aria-hidden="true">
                       {typeEmoji(a)}
                     </span>
                   )}
-                  <span className="animal-card-name">{a.name || `#${a.tagNo || '—'}`}</span>
-                </div>
-                <div className="animal-card-facts">
-                  {ageText && <span>{ageText}</span>}
-                  <span>{t(typeLabelKey(a))}</span>
-                </div>
-
-                {/* Second row onward: where it stands right now. */}
-                <div className="animal-card-badges">
-                  <StatusBadge status={a.status} />
-                  {state.lactating && (
-                    <span className="badge lactating">
-                      <MilkIcon size={12} />
-                      {t('lactating')}
+                  <span
+                    className={`animal-card-status is-${a.status || 'healthy'}`}
+                    aria-hidden="true"
+                  />
+                  {(state.lactating || state.pregnant || state.flags.length > 0) && (
+                    <span className="animal-card-tags">
+                      {state.lactating && (
+                        <span className="card-tag">
+                          <MilkIcon size={9} />
+                          {t('lactating')}
+                        </span>
+                      )}
+                      {state.pregnant && (
+                        <span className="card-tag pregnant">{t('pregnant')}</span>
+                      )}
+                      {state.flags.includes('calving_soon') && (
+                        <span className="card-tag flag">{t('closeToCalving')}</span>
+                      )}
+                      {state.flags.includes('dry_off_due') && (
+                        <span className="card-tag flag">{t('dueForDryOff')}</span>
+                      )}
                     </span>
                   )}
-                  {state.pregnant && <span className="badge pregnant">{t('pregnant')}</span>}
-                  <StateFlagBadges flags={state.flags} />
-                </div>
+                </span>
 
-                {mother && (
-                  <div className="animal-card-mother">
-                    <MotherIcon size={12} />
-                    {mother.name || `#${mother.tagNo}`}
-                  </div>
-                )}
-              </Link>
+                <span className="animal-card-body">
+                  <span className="animal-card-name">{name}</span>
+                  <span className="animal-card-facts">
+                    <span>{ageText || t(typeLabelKey(a))}</span>
+                    {ageText && <span>{t(typeLabelKey(a))}</span>}
+                  </span>
+
+                  <span className="animal-card-badges">
+                    <StatusBadge status={a.status} />
+                  </span>
+                </span>
+              </button>
             )
           })}
         </div>
+      )}
+
+      {selected && (
+        <AnimalPopup
+          key={selected.id}
+          animal={selected}
+          animals={animals}
+          milkRows={popupMilk}
+          expenseRows={popupExpenses}
+          onClose={() => setSelectedId(null)}
+        />
       )}
     </div>
   )
