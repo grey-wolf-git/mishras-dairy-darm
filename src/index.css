@@ -6656,20 +6656,20 @@ button.btn:active {
 
 /* ---------- Home dashboard: one-screen responsive layout ----------
    The Home screen is a single flex column: title, profit hero, today's
-   tiles, milk trend, quick actions, needs-care. Every block's natural size
-   is its minimum, the column's gap is one fluid value, the milk-trend card
-   grows into spare height on a tall phone, and the needs-care list absorbs
-   whatever height is left (its rows scroll inside the card if there are
-   more than fit). That way the page itself never scrolls: the column always
-   ends exactly at the bottom of the screen, above the floating nav.
+   tiles, milk trend, quick actions, needs-care. Every block keeps its full
+   designed size, the column's gap is one small fluid value, and the
+   milk-trend card is what grows into any spare height on a tall phone (its
+   bars stretch, the month grid rows stretch with them). The needs-care list
+   takes its natural height and only scrolls its own rows if they overflow.
+   That keeps every component at its normal size with no dead space between
+   blocks, while the page itself never scrolls.
 
    This block sits at the end of the file on purpose: the visual-polish
    layer above is written later than the original max-height tiers and would
    otherwise win equal-specificity battles against them. */
 
 .dashboard-screen {
-  gap: clamp(6px, 1dvh, 9px);
-  justify-content: space-between;
+  gap: clamp(6px, 1.1dvh, 10px);
   animation: none;
 }
 
@@ -6678,21 +6678,18 @@ button.btn:active {
   min-width: 0;
 }
 
-/* The Home column owns its own vertical rhythm (the fluid gap above), so the
+/* The Home column owns its own vertical rhythm (the gap above), so the
    section-title's own bottom margin adds nothing and only pushes the column
    past the fold on short phones. */
 .dashboard-screen > .section-title {
   margin: 0 !important;
 }
 
-/* The milk-trend card takes its natural height (set by its tallest slide,
-   the month matrix) and may grow a little into spare height, up to the
-   per-tier cap below, so the bar area stays a sensible size and the big
-   action buttons keep their room. */
+/* The milk-trend card grows into spare height on a tall phone; it never
+   shrinks below its natural size, so every component keeps its full height. */
 .dashboard-screen > .dashboard-trend-card {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   min-height: 0;
-  max-height: 196px;
   display: flex;
   flex-direction: column;
 }
@@ -6750,8 +6747,8 @@ button.btn:active {
 
 /* The month grid takes the same vertical space the week chart's bars do:
    the matrix flexes to fill the slide, and its rows split that height
-   evenly, so the squares are as tall as the bar area rather than tiny
-   fixed-height chips. The readout sits under it like the chart legend. */
+   evenly, so the date boxes match the chart carousel's size. The readout
+   sits under it like the chart legend. */
 .dashboard-screen .day-matrix {
   flex: 1 1 auto;
   min-height: 0;
@@ -6778,9 +6775,8 @@ button.btn:active {
   margin-top: 4px;
 }
 
-/* The needs-care list absorbs all leftover height on tall phones - it grows
-   (flex-grow) to fill the column and scrolls its own rows inside the card
-   when there are more than fit, so the screen never scrolls as a whole. */
+/* The needs-care list keeps its natural height and only shrinks (scrolling
+   its own rows) if the column is too tight to hold it. */
 .screen.dashboard-screen > .list-card {
   flex: 0 1 auto;
   min-height: 0;
@@ -6793,19 +6789,17 @@ button.btn:active {
   display: none;
 }
 
-/* The needs-care rows are a little tighter than the app default so one row
+/* The needs-care rows are a little tighter than the app default so the row
    fits the space the column leaves on a 900px-tall phone without scrolling. */
 .dashboard-screen .list-card .row {
   padding-top: 5px;
   padding-bottom: 5px;
 }
 
-/* Short and mid-height phones (≤880px tall): the tall layout above needs
-   about 900px of viewport for its roomy polish sizes. Below that, the
-   polish layer's roomier sizes are written later in the file than the
-   original compact tiers, so they win equal-specificity; re-assert the
-   compact sizes here so the one-screen fit holds on 640-880px-tall
-   devices. The tall-phone layout above is untouched. */
+/* Mid-height phones (≤880px tall): the polish layer's roomiest sizes are
+   written later in the file than the original compact tiers, so they win
+   equal-specificity; these rules re-assert comfortable, compact sizes so the
+   whole column still fits one screen without crushing any component. */
 @media (max-height: 880px) {
   .app-main {
     padding-bottom: calc(74px + var(--safe-bottom));
@@ -6889,16 +6883,8 @@ button.btn:active {
     margin-bottom: 0 !important;
   }
 
-  .dashboard-screen > .dashboard-trend-card {
-    max-height: 180px;
-  }
-
   .dashboard-screen .day-box {
     min-height: 14px;
-  }
-
-  .action-btn {
-    min-height: 54px;
   }
 
   .dashboard-screen .day-matrix {
@@ -6927,19 +6913,19 @@ button.btn:active {
   }
 
   .action-btn {
-    min-height: 56px;
+    min-height: 52px;
     padding: 6px 10px;
     border-radius: 17px;
   }
 
   .dashboard-screen .action-btn {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
   }
 
   .action-btn .emoji {
-    width: 28px;
-    height: 28px;
-    border-radius: 9px;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
   }
 
   .dashboard-screen .section-title h2 {
@@ -6951,38 +6937,87 @@ button.btn:active {
   }
 
   .dashboard-screen .section-title .btn.add {
-    min-height: 28px;
-    padding: 3px 9px;
-    font-size: 0.74rem;
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 0.76rem;
   }
 
   .dashboard-screen .list-card .row {
-    padding: 6px 0;
+    padding: 5px 0;
   }
 }
 
-/* Very short phones (≤660px tall): one more step down. The needs-care list
-   keeps a minimum one-row height and scrolls the rest. */
-@media (max-height: 660px) {
-  .app-main {
-    padding-bottom: calc(68px + var(--safe-bottom));
-  }
-
-  .bottom-nav {
-    bottom: calc(4px + var(--safe-bottom));
-  }
-
-  .bottom-nav a {
-    min-height: 44px;
-  }
-
+/* Short phones (≤700px tall): one step down; the needs-care list keeps at
+   least a one-row height and scrolls the rest. */
+@media (max-height: 700px) {
   .dashboard-screen {
-    gap: 3px;
+    gap: 5px;
+  }
+
+  .profit-card {
+    padding: 6px 12px 7px;
+    border-radius: 18px;
+  }
+
+  .dashboard-screen .stat {
+    padding: 5px 8px;
+    border-radius: 13px;
+  }
+
+  .card.dashboard-trend-card {
+    padding: 5px 8px;
+    border-radius: 14px;
+  }
+
+  .action-btn {
+    min-height: 42px;
+    padding: 4px 9px;
+    border-radius: 15px;
+  }
+
+  .action-btn .emoji {
+    width: 26px;
+    height: 26px;
+  }
+
+  .dashboard-screen .day-box {
+    min-height: 12px;
+    border-radius: 4px;
+  }
+
+  .dashboard-screen .day-matrix {
+    gap: 2px;
+  }
+
+  .dashboard-screen .day-box-num {
+    font-size: 0.6rem;
+  }
+
+  .dashboard-screen .day-matrix-readout {
+    margin-top: 2px;
+    font-size: 0.64rem;
+  }
+
+  .dashboard-screen .chart-legend {
+    font-size: 0.66rem;
+  }
+
+  .dashboard-screen .list-card .row {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+
+/* Short phones (≤660px tall): a small trim so the needs-care list keeps a
+   full readable row above the nav - the buttons stay comfortably tall. */
+@media (max-height: 660px) {
+  .dashboard-screen {
+    gap: 4px;
   }
 
   .profit-card {
     padding: 5px 11px 6px;
-    border-radius: 18px;
+    border-radius: 17px;
   }
 
   .dashboard-screen .stat {
@@ -6996,20 +7031,11 @@ button.btn:active {
   }
 
   .dashboard-trend-card .chart-bars {
-    min-height: 34px;
-  }
-
-  .dashboard-screen .day-box {
-    min-height: 10px;
-    border-radius: 4px;
-  }
-
-  .dashboard-screen > .dashboard-trend-card {
-    max-height: none;
+    min-height: 36px;
   }
 
   .action-btn {
-    min-height: 36px;
+    min-height: 38px;
     padding: 3px 8px;
   }
 
@@ -7018,28 +7044,33 @@ button.btn:active {
     height: 24px;
   }
 
+  .dashboard-screen .day-box {
+    min-height: 10px;
+    border-radius: 4px;
+  }
+
   .dashboard-screen .day-matrix {
     gap: 2px;
   }
 
   .dashboard-screen .day-box-num {
-    font-size: 0.58rem;
+    font-size: 0.56rem;
   }
 
   .dashboard-screen .day-matrix-readout {
-    margin-top: 2px;
+    margin-top: 1px;
     font-size: 0.6rem;
   }
 
   .dashboard-screen .chart-legend {
-    font-size: 0.66rem;
+    font-size: 0.64rem;
   }
 
   .screen.dashboard-screen > .list-card {
-    min-height: 42px;
+    min-height: 46px;
   }
 
-  .dashboard-screen > .list-card .row {
+  .dashboard-screen .list-card .row {
     padding-top: 4px;
     padding-bottom: 4px;
   }
@@ -7052,9 +7083,8 @@ button.btn:active {
 }
 
 /* Very short phones (≤620px tall, e.g. 360x640 with a large status bar or a
-   568px iPhone SE): the Home column gives up one more step so the last block
-   still lands above the nav. These are the compact sizes the original 620px
-   tier set before the polish layer overrode them. */
+   568px iPhone SE): the last compact step so the needs-care row lands above
+   the nav. Every block stays readable - only paddings and type trim. */
 @media (max-height: 620px) {
   .app-main {
     padding-bottom: calc(64px + var(--safe-bottom));
@@ -7071,7 +7101,7 @@ button.btn:active {
   }
 
   .dashboard-screen {
-    gap: 2px;
+    gap: 3px;
   }
 
   .screen.dashboard-screen {
@@ -7087,7 +7117,7 @@ button.btn:active {
   }
 
   .profit-card {
-    padding: 3px 10px 4px;
+    padding: 4px 10px 5px;
     border-radius: 16px;
   }
 
@@ -7164,7 +7194,7 @@ button.btn:active {
   }
 
   .dashboard-trend-card .chart-bars {
-    min-height: 28px;
+    min-height: 30px;
   }
 
   .dashboard-screen .day-box {
@@ -7216,7 +7246,7 @@ button.btn:active {
   }
 
   .action-btn {
-    min-height: 32px;
+    min-height: 34px;
     padding: 2px 7px;
     border-radius: 12px;
   }
