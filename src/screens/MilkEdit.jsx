@@ -6,7 +6,7 @@ import { useCollection, useMilkInRange } from '../hooks/useCollection'
 import { SESSIONS } from '../constants'
 import { milkingAnimals } from '../lib/animalState'
 import { repo, formatDate, monthBounds } from '../db'
-import { Field, Segmented, Spinner } from '../components/UI'
+import { BackButton, Field, Segmented, SkeletonForm, useToast } from '../components/UI'
 
 /**
  * Edit or delete one milk entry.
@@ -21,6 +21,7 @@ import { Field, Segmented, Spinner } from '../components/UI'
 export default function MilkEdit() {
   const { t, lang } = useApp()
   const { isOwner } = useAuth()
+  const { show } = useToast()
   const nav = useNavigate()
   const { id } = useParams()
 
@@ -62,7 +63,13 @@ export default function MilkEdit() {
     )
   }
 
-  if (loading && !entry) return <Spinner />
+  if (loading && !entry) {
+    return (
+      <div className="screen">
+        <SkeletonForm groups={1} fields={4} />
+      </div>
+    )
+  }
   if (!entry) {
     return (
       <div className="screen">
@@ -95,6 +102,7 @@ export default function MilkEdit() {
         animalId: value.animalId || null,
         soldTo: String(value.soldTo).trim(),
       })
+      show(t('milkUpdated'))
       nav('/milk')
     } finally {
       setBusy(false)
@@ -105,6 +113,7 @@ export default function MilkEdit() {
     const when = formatDate(entry.date, lang)
     if (!window.confirm(t('confirmDeleteMilk', { litres: entry.litres, when }))) return
     await repo.remove('milk', id)
+    show(t('milkDeleted'))
     nav('/milk')
   }
 
@@ -113,7 +122,10 @@ export default function MilkEdit() {
   return (
     <div className="screen milk-edit-screen">
       <div className="section-title">
-        <h2>{t('editMilk')}</h2>
+        <h2>
+          <BackButton fallback="/milk" />
+          {t('editMilk')}
+        </h2>
         <span className="hint">{formatDate(entry.date, lang)}</span>
       </div>
 

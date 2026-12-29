@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import {
   CalendarIcon,
@@ -59,22 +60,99 @@ export function YesNo({ value, onChange, label }) {
   )
 }
 
-/** Toast that auto-hides. Pass `show(msg)` in. */
-export function useToast() {
-  const [msg, setMsg] = useState(null)
+/**
+ * Snackbar host (Material 3 style).
+ *
+ * One snackbar for the whole app, mounted once in the shell above the bottom
+ * navigation, so a save on one screen survives the route change that follows
+ * it. Screens call `show(text)` from useToast(); the old per-screen
+ * `toastNode` render is kept as a harmless null so existing call sites need
+ * no change. An optional action button ("Undo", "View") is supported.
+ */
+const SnackbarContext = createContext(null)
 
-  const show = (text) => {
-    setMsg(text)
-    window.clearTimeout(show._t)
-    show._t = window.setTimeout(() => setMsg(null), 2200)
-  }
+export function SnackbarProvider({ children }) {
+  const [snack, setSnack] = useState(null) // { id, text, actionLabel, onAction } | null
+  const timerRef = useRef(null)
 
-  const node = msg ? (
-    <div className="toast" role="status" aria-live="polite">
-      <CheckIcon size={16} />
-      <span>{msg}</span>
+  const hide = useCallback(() => {
+    window.clearTimeout(timerRef.current)
+    setSnack(null)
+  }, [])
+
+  const show = useCallback((text, opts = {}) => {
+    if (!text) return
+    window.clearTimeout(timerRef.current)
+    setSnack({
+      id: Date.now(),
+      text,
+      actionLabel: opts.actionLabel ?? null,
+      onAction: opts.onAction ?? null,
+      tone: opts.tone ?? 'default',
+    })
+    timerRef.current = window.setTimeout(() => setSnack(null), opts.duration ?? 2600)
+  }, [])
+
+  const value = useMemo(() => ({ show, hide }), [show, hide])
+
+  const node = snack ? (
+    <div className="snackbar-layer" aria-live="polite" aria-atomic="true">
+      <div key={snack.id} className={`snackbar${snack.tone === 'error' ? ' is-error' : ''}`} role="status">
+        <span className="snackbar-icon" aria-hidden="true">
+          {snack.tone === 'error' ? <CloseIcon size={16} /> : <CheckIcon size={16} />}
+        </span>
+        <span className="snackbar-text">{snack.text}</span>
+        {snack.actionLabel && (
+          <button
+            type="button"
+            className="snackbar-action"
+            onClick={() => {
+              snack.onAction?.()
+              hide()
+            }}
+          >
+            {snack.actionLabel}
+          </button>
+        )}
+      </div>
     </div>
   ) : null
+
+  return (
+    <SnackbarContext.Provider value={value}>
+      {children}
+      {node}
+    </SnackbarContext.Provider>
+  )
+}
+
+/** Snackbar that auto-hides. Pass `show(msg, opts?)` in. */
+export function useToast() {
+  const ctx = useContext(SnackbarContext)
+  const [msg, setMsg] = useState(null)
+  const localTimer = useRef(null)
+
+  const showLocal = useCallback((text) => {
+    setMsg(text)
+    window.clearTimeout(localTimer.current)
+    localTimer.current = window.setTimeout(() => setMsg(null), 2200)
+  }, [])
+
+  // Inside the provider every screen shares the one shell snackbar; the
+  // standalone fallback keeps the hook safe to use outside it (tests, stories).
+  const show = ctx ? ctx.show : showLocal
+
+  const node =
+    !ctx && msg ? (
+      <div className="snackbar-layer" role="status" aria-live="polite">
+        <div className="snackbar">
+          <span className="snackbar-icon" aria-hidden="true">
+            <CheckIcon size={16} />
+          </span>
+          <span className="snackbar-text">{msg}</span>
+        </div>
+      </div>
+    ) : null
 
   return { show, toastNode: node }
 }
@@ -99,6 +177,104 @@ export function Empty({ icon: Icon = SproutIcon, emoji, text }) {
 
 export function Spinner() {
   return <div className="spinner" role="status" aria-label="loading" />
+}
+
+/** One shimmering placeholder block. */
+export function Skeleton({ w = '100%', h = 14, r = 8, className = '', style }) {
+  return (
+    <span
+      className={`skeleton${className ? ` ${className}` : ''}`}
+      style={{ width: w, height: h, borderRadius: r, ...style }}
+      aria-hidden="true"
+    />
+  )
+}
+
+/**
+ * List-row skeleton: avatar block, two text lines, an amount on the right -
+ * the same shape as a real .row, so the layout does not jump when data lands.
+ */
+export function SkeletonRows({ count = 4 }) {
+  return (
+    <div className="list-card skeleton-card" role="status" aria-label="loading">
+      {Array.from({ length: count }, (_, i) => (
+        <div className="row skeleton-row" key={i}>
+          <Skeleton w={44} h={44} r={14} />
+          <div className="row-main">
+            <Skeleton w={`${55 + ((i * 13) % 30)}%`} h={14} r={7} />
+            <div style={{ marginTop: 8 }}>
+              <Skeleton w={`${35 + ((i * 17) % 25)}%`} h={11} r={6} />
+            </div>
+          </div>
+          <Skeleton w={64} h={18} r={9} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Stat tiles + list, for the Money-style screens. */
+export function SkeletonTiles({ count = 2 }) {
+  return (
+    <div className="stat-grid" role="status" aria-label="loading">
+      {Array.from({ length: count }, (_, i) => (
+        <div className="stat skeleton-tile" key={i}>
+          <Skeleton w="45%" h={12} r={6} />
+          <div style={{ marginTop: 10 }}>
+            <Skeleton w="70%" h={22} r={8} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Animal grid skeleton: nine photo cards in the 3x3 layout. */
+export function SkeletonAnimalGrid() {
+  return (
+    <div className="animal-grid skeleton-grid" role="status" aria-label="loading">
+      {Array.from({ length: 9 }, (_, i) => (
+        <div className="animal-card skeleton-animal-card" key={i}>
+          <span className="animal-card-photo skeleton-block" />
+          <span className="animal-card-body">
+            <Skeleton w={`${55 + ((i * 11) % 30)}%`} h={13} r={6} />
+            <div style={{ marginTop: 6 }}>
+              <Skeleton w="45%" h={10} r={5} />
+            </div>
+            <div style={{ marginTop: 7 }}>
+              <Skeleton w="62%" h={16} r={8} />
+            </div>
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Form skeleton: grouped card with label/input pairs. */
+export function SkeletonForm({ groups = 2, fields = 3 }) {
+  return (
+    <div className="skeleton-form" role="status" aria-label="loading">
+      {Array.from({ length: groups }, (_, g) => (
+        <div className="form-group skeleton-group" key={g}>
+          <div className="form-group-head">
+            <Skeleton w={24} h={24} r={8} />
+            <Skeleton w={120} h={14} r={7} />
+          </div>
+          <div className="form-group-body">
+            {Array.from({ length: fields }, (_, f) => (
+              <div key={f} style={{ marginBottom: 10 }}>
+                <Skeleton w={`${30 + ((f * 17) % 25)}%`} h={11} r={6} />
+                <div style={{ marginTop: 6 }}>
+                  <Skeleton w="100%" h={40} r={14} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function Field({ label, hint, children }) {
@@ -574,5 +750,32 @@ export function PagedTabs({ pages, value, onChange, label }) {
         </button>
       ))}
     </div>
+  )
+}
+
+
+/**
+ * Material-style back arrow for pushed screens (forms, editors, People).
+ *
+ * Uses real history so it returns to wherever the user came from - the
+ * Animals list, a popup, Reports - and falls back to the screen's own parent
+ * when the page was opened directly from a link or notification.
+ */
+export function BackButton({ fallback = '/', label }) {
+  const { t } = useApp()
+  const nav = useNavigate()
+  return (
+    <button
+      type="button"
+      className="back-btn"
+      aria-label={label ?? t('back')}
+      title={label ?? t('back')}
+      onClick={() => {
+        if (window.history.length > 1) nav(-1)
+        else nav(fallback, { replace: true })
+      }}
+    >
+      <ChevronLeftIcon size={22} />
+    </button>
   )
 }

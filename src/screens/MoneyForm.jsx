@@ -4,11 +4,12 @@ import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INACTIVE_STATUSES, INCOME_SOURCES } from '../constants'
 import { repo, todayISO } from '../db'
-import { Field, FormGroup, Segmented } from '../components/UI'
+import { BackButton, Field, FormGroup, Segmented, useToast } from '../components/UI'
 import { ExpenseIcon, IncomeIcon } from '../components/icons'
 
 export default function MoneyForm({ kind }) {
   const { t } = useApp()
+  const { show } = useToast()
   const nav = useNavigate()
   const isExpense = kind === 'expense'
 
@@ -53,6 +54,7 @@ export default function MoneyForm({ kind }) {
           note: note.trim(),
         })
       }
+      show(t('moneySaved'))
       nav(isExpense ? '/money' : '/money?tab=income')
     } catch (err) {
       console.error('[money] save failed', err)
@@ -66,7 +68,10 @@ export default function MoneyForm({ kind }) {
   return (
     <div className="screen money-form-screen">
       <div className="section-title">
-        <h2>{isExpense ? t('addExpense') : t('addIncome')}</h2>
+        <h2>
+          <BackButton fallback="/money" />
+          {isExpense ? t('addExpense') : t('addIncome')}
+        </h2>
       </div>
 
       <FormGroup

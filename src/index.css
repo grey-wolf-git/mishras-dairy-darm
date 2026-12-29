@@ -296,7 +296,7 @@ a {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   /* A phone held sideways leaves very little column to share - about 330px
      once the header and nav have taken theirs - and a pane that short turns
      every field into a scroll hunt. Below this floor the screen stops being a
@@ -4420,7 +4420,7 @@ a {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   /* Bleed a little to the card edge so a row's hover/press tint is not cut
      off mid-padding, then restore the padding inside the scroll pane. */
   margin: 0 -4px;
@@ -6447,4 +6447,209 @@ a {
 a.btn:active,
 button.btn:active {
   filter: brightness(0.97);
+}
+
+/* ---------- Material-style snackbar ----------
+   One shell-level snackbar sits above the floating bottom navigation. It
+   slides up with a small overshoot, carries a check (or ✕ on error) in a
+   tonal disc, and never blocks the content underneath. */
+.snackbar-layer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(86px + var(--safe-bottom));
+  z-index: 90;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+
+.snackbar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 11px 16px 11px 11px;
+  border-radius: 16px;
+  background: #1f2b20;
+  color: #f6f4ea;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow:
+    0 2px 4px rgba(10, 25, 12, 0.18),
+    0 12px 28px rgba(10, 30, 15, 0.32);
+  animation: snackbar-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.08);
+}
+
+.snackbar.is-error {
+  background: #3a1c19;
+}
+
+@keyframes snackbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.snackbar-icon {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  color: #9df0b4;
+}
+
+.snackbar.is-error .snackbar-icon {
+  color: #ffb4aa;
+}
+
+.snackbar-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.snackbar-action {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #9df0b4;
+  font: inherit;
+  font-weight: 750;
+  padding: 4px 6px;
+  margin-left: 2px;
+  border-radius: 8px;
+}
+
+.snackbar-action:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- skeleton loaders ----------
+   Shimmering blocks shaped like the content they stand in for. A soft
+   highlight sweeps across so the screen reads as "loading", not "empty". */
+.skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #ece7d8 0%, #f6f2e6 50%, #ece7d8 100%);
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.35s ease-in-out infinite;
+}
+
+@keyframes skeleton-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-card {
+  padding: 2px 12px;
+}
+
+.skeleton-row {
+  gap: 12px;
+}
+
+.skeleton-row .row-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeleton-tile {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.skeleton-grid {
+  pointer-events: none;
+}
+
+.skeleton-animal-card {
+  border-color: var(--border);
+}
+
+.skeleton-block {
+  background: linear-gradient(90deg, #e6e1d1 0%, #f3efe2 50%, #e6e1d1 100%);
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.35s ease-in-out infinite;
+}
+
+.skeleton-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.skeleton-group .form-group-body {
+  padding: 10px 12px 2px;
+}
+
+.route-fallback {
+  padding-top: 8px;
+}
+
+/* ---------- swipe-back affordance ----------
+   Screens that are pushed on top of a tab (forms, editors, People) get a
+   left-edge shadow that hints they can be swiped back to the right. */
+.screen:not(.is-fitted)::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(90deg, rgba(20, 40, 25, 0.06), transparent);
+  opacity: 0;
+}
+
+/* ---------- back button (pushed screens) ----------
+   A round, tonal icon button that leads the title, the way Material 3 top
+   app bars place the navigation icon before the headline. */
+.back-btn {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  margin: -4px 4px -4px -6px;
+  border: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  background: var(--green-50);
+  color: var(--green-800);
+  padding: 0;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+}
+
+.back-btn:active {
+  background: var(--green-100);
+  transform: scale(0.92);
+}
+
+.screen > .section-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.report-card-fill .report-scroll::-webkit-scrollbar,
+.carousel.is-fit .carousel-track::-webkit-scrollbar {
+  display: none;
 }

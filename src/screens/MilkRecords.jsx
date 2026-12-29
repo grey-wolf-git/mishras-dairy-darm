@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkInRange } from '../hooks/useCollection'
 import { formatDate, formatMoney } from '../db'
-import { Empty, Pager, Spinner } from '../components/UI'
+import { BackButton, Empty, Pager, SkeletonRows } from '../components/UI'
 import { MilkIcon, PencilIcon, PlusIcon, SearchIcon } from '../components/icons'
 import DateRange from '../components/DateRange'
 
@@ -103,7 +103,10 @@ export default function MilkRecords() {
   return (
     <div className="screen records-screen">
       <div className="section-title">
-        <h2>{t('milkRecords')}</h2>
+        <h2>
+          <BackButton fallback="/milk" />
+          {t('milkRecords')}
+        </h2>
         <Link to="/milk" className="btn add">
           <PlusIcon size={15} /> {t('quickAddMilk')}
         </Link>
@@ -155,7 +158,7 @@ export default function MilkRecords() {
       <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('milkRecords')} />
 
       {loading ? (
-        <Spinner />
+        <SkeletonRows count={4} />
       ) : shown.length === 0 ? (
         <Empty icon={MilkIcon} text={q || animalFilter !== 'all' ? t('noMatch') : t('noData')} />
       ) : (

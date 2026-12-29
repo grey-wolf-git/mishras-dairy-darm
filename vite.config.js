@@ -4,6 +4,23 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  build: {
+    // Split the big, rarely-changing libraries into their own long-cached
+    // chunks. The app shell then downloads in parallel with Firebase instead
+    // of waiting behind it, and a code change only invalidates the small app
+    // chunk - not the whole vendor bundle.
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('@firebase') || id.includes('/firebase/')) return 'vendor-firebase'
+          if (id.includes('react-router')) return 'vendor-router'
+          if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react'
+          return 'vendor'
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({

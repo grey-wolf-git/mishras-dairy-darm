@@ -7,7 +7,7 @@ import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../con
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
 import { MilkIcon, PlusIcon, SearchIcon } from '../components/icons'
 import AnimalPopup from '../components/AnimalPopup'
-import { Empty, Pager, Spinner, StatusBadge } from '../components/UI'
+import { Empty, Pager, SkeletonAnimalGrid, StatusBadge } from '../components/UI'
 
 export default function Animals() {
   const { t } = useApp()
@@ -164,7 +164,7 @@ export default function Animals() {
       <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('animals')} />
 
       {loading ? (
-        <Spinner />
+        <SkeletonAnimalGrid />
       ) : shown.length === 0 ? (
         <>
           <Empty emoji="🐄" text={q ? t('noMatch') : t('noData')} />

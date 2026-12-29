@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection } from '../hooks/useCollection'
-import { Field, Spinner, TrashIcon, useToast } from '../components/UI'
+import { BackButton, Field, SkeletonRows, TrashIcon, useToast } from '../components/UI'
 import { EMPTY, createPerson, deletePerson, isValidLogin } from '../lib/people'
 import { BRAND_NAME } from '../components/Logo'
 import { PlusIcon, StarIcon } from '../components/icons'
@@ -17,7 +17,7 @@ export default function Users() {
   const { t } = useApp()
   const { isOwner, user, saveProfile } = useAuth()
   const { rows: profiles, loading } = useCollection('profiles')
-  const { show, toastNode } = useToast()
+  const { show } = useToast()
 
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState(EMPTY)
@@ -107,13 +107,21 @@ export default function Users() {
     show(t('personRemoved'))
   }
 
-  if (loading) return <Spinner />
+  if (loading) {
+    return (
+      <div className="screen">
+        <SkeletonRows count={3} />
+      </div>
+    )
+  }
 
   return (
     <div className="screen">
-      {toastNode}
       <div className="section-title">
-        <h2>{t('users')}</h2>
+        <h2>
+          <BackButton fallback="/settings" />
+          {t('users')}
+        </h2>
         <button type="button" className="btn add" onClick={() => setOpen((v) => !v)}>
           {open ? t('cancel') : <><PlusIcon size={15} /> {t('addPerson')}</>}
         </button>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
-import { Field, Spinner, useToast } from '../components/UI'
+import { Field, SkeletonForm, useToast } from '../components/UI'
 import { LANGUAGES } from '../i18n'
 import { signOutUser } from './Login'
 import { BRAND_NAME } from '../components/Logo'
@@ -23,7 +23,7 @@ import {
 export default function Settings() {
   const { t, lang, setLang } = useApp()
   const { profile, profileLoading, saveProfile, user } = useAuth()
-  const { show, toastNode } = useToast()
+  const { show } = useToast()
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -52,14 +52,19 @@ export default function Settings() {
     }
   }
 
-  if (profileLoading) return <Spinner />
+  if (profileLoading) {
+    return (
+      <div className="screen">
+        <SkeletonForm groups={2} fields={2} />
+      </div>
+    )
+  }
 
   const displayName = profile?.displayName || user?.email || ''
   const initial = String(displayName).trim().charAt(0).toUpperCase() || '?'
 
   return (
     <div className="screen settings-screen">
-      {toastNode}
       <div className="section-title">
         <h2>{t('settings')}</h2>
       </div>

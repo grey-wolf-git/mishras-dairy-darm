@@ -10,7 +10,7 @@ import { ClipboardIcon } from '../components/icons'
 
 export default function Milk() {
   const { t, lang } = useApp()
-  const { show, toastNode } = useToast()
+  const { show } = useToast()
 
   const { rows: animals } = useCollection('animals')
 
@@ -66,7 +66,6 @@ export default function Milk() {
 
   return (
     <div className="screen milk-entry-screen">
-      {toastNode}
       <div className="section-title">
         <h2>{t('milkEntry')}</h2>
         <span className="hint">{formatDate(todayISO(), lang)}</span>

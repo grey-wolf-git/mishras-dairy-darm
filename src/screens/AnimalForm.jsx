@@ -14,14 +14,17 @@ import {
 } from '../lib/animalState'
 import { photoFromFile } from '../lib/photo'
 import {
+  BackButton,
   Carousel,
   Field,
   FormGroup,
   MoreDetails,
   Segmented,
+  SkeletonForm,
   Spinner,
   StateFlagBadges,
   YesNo,
+  useToast,
 } from '../components/UI'
 import { ChevronRightIcon, ExpenseIcon, HealthIcon, MilkIcon } from '../components/icons'
 
@@ -175,7 +178,13 @@ export default function AnimalForm() {
 
   if (!id) return <AnimalEditor animal={null} allAnimals={animals} />
 
-  if (loading && !animals.length) return <Spinner />
+  if (loading && !animals.length) {
+    return (
+      <div className="screen">
+        <SkeletonForm groups={2} fields={3} />
+      </div>
+    )
+  }
 
   const animal = animals.find((a) => a.id === id)
   if (!animal && !loading) {
@@ -199,6 +208,7 @@ export default function AnimalForm() {
  */
 function AnimalEditor({ animal, allAnimals }) {
   const { t, lang } = useApp()
+  const { show } = useToast()
   const nav = useNavigate()
   const id = animal?.id
   const isEdit = Boolean(id)
@@ -283,6 +293,7 @@ function AnimalEditor({ animal, allAnimals }) {
     try {
       if (isEdit) await repo.update('animals', id, data)
       else await repo.add('animals', data)
+      show(t('animalSaved'))
       nav('/animals')
     } finally {
       savingRef.current = false
@@ -339,6 +350,7 @@ function AnimalEditor({ animal, allAnimals }) {
     const label = form.name || `#${form.tagNo}`
     if (!window.confirm(t('confirmDeleteAnimal', { name: label }))) return
     await repo.remove('animals', id)
+    show(t('animalDeleted'))
     nav('/animals')
   }
 
@@ -632,6 +644,12 @@ function AnimalEditor({ animal, allAnimals }) {
   if (!isEdit) {
     return (
       <div className="screen">
+        <div className="section-title">
+          <h2>
+            <BackButton fallback="/animals" />
+            {t('addAnimal')}
+          </h2>
+        </div>
         {identityGroup}
 
         {/* Breed and parent are useful but not needed every time. */}
@@ -1079,7 +1097,10 @@ function AnimalEditor({ animal, allAnimals }) {
       {/* The title lives here once. For a new animal the form heading is the
           title instead, so this row only appears when editing. */}
       <div className="section-title">
-        <h2>{form.name || `#${form.tagNo}`}</h2>
+        <h2>
+          <BackButton fallback="/animals" />
+          {form.name || `#${form.tagNo}`}
+        </h2>
       </div>
 
       {/* Stated once, above every slide: a rejected write belongs to the record,

@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext'
 import { useExpensesInRange, useIncomeInRange, useMilkInRange, useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
 import { todayISO, formatDate, formatMoney, repo } from '../db'
-import { Empty, Pager, Spinner, TrashIcon, useToast } from '../components/UI'
+import { Empty, Pager, SkeletonRows, TrashIcon, useToast } from '../components/UI'
 import { ExpenseIcon, IncomeIcon, PencilIcon, PlusIcon } from '../components/icons'
 import DateRange from '../components/DateRange'
 
@@ -12,7 +12,7 @@ const sum = (rows) => rows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
 
 export default function Money() {
   const { t, lang } = useApp()
-  const { toastNode } = useToast()
+  const { show } = useToast()
 
   // One date-range value drives the whole page: presets, months, years and
   // custom ranges all resolve to [from, to].
@@ -55,6 +55,7 @@ export default function Money() {
     try {
       await repo.remove(confirming.collection, confirming.row.id)
       setConfirming(null)
+      show(t('moneyDeleted'))
     } catch (err) {
       console.error('[money] delete failed', err)
       setDeleteError(t('saveFailed'))
@@ -104,7 +105,6 @@ export default function Money() {
 
   return (
     <div className="screen money-screen">
-      {toastNode}
       <div className="section-title">
         <h2>{t('money')}</h2>
       </div>
@@ -149,7 +149,7 @@ export default function Money() {
       <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('money')} />
 
       {(tab === 'expense' ? l1 : l2 || l3) ? (
-        <Spinner />
+        <SkeletonRows count={4} />
       ) : allRows.length === 0 ? (
         <Empty
           icon={tab === 'expense' ? ExpenseIcon : IncomeIcon}
