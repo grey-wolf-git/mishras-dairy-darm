@@ -10310,3 +10310,206 @@ body,
     padding-bottom: 3px;
   }
 }
+
+/* ---------- No green theme outside the animal cards ----------
+   Primary theme = clean slate / sky / pale grey. Everything that still
+   carried a green fill (settings hero, reports hero, badges, small icons,
+   login card, segmented active states, dividers) is pulled into the new
+   palette here. Animal cards keep their status-tinted arch (green for
+   healthy) as the one deliberate green accent. */
+
+/* Settings hero: sky-blue gradient like the Home profit card */
+.settings-hero {
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 58%),
+    linear-gradient(160deg, #8fd8ee 0%, var(--accent) 45%, var(--accent-deep) 100%);
+  box-shadow: 0 8px 22px rgba(93, 185, 216, 0.28);
+}
+
+.settings-hero::after {
+  display: none;
+}
+
+.settings-tile {
+  background: #eef2f6;
+  border-color: #e2e8f0;
+  color: var(--slate);
+}
+
+.settings-tile-danger {
+  background: #fdeceb;
+  border-color: #f8d7d5;
+  color: #c0392b;
+}
+
+/* Reports hero: sky-blue */
+.reports-screen .report-profit,
+.report-profit {
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 58%),
+    linear-gradient(160deg, #8fd8ee 0%, var(--accent) 45%, var(--accent-deep) 100%) !important;
+  box-shadow: 0 8px 22px rgba(93, 185, 216, 0.28);
+}
+
+/* Headline buttons: slate pills */
+.btn.primary,
+.animal-save .btn.primary,
+.milk-edit-screen .btn.primary,
+.milk-entry-screen .btn.primary,
+.settings-screen .btn.primary,
+.crop-actions .btn.primary {
+  background: linear-gradient(180deg, #667891, var(--slate));
+  box-shadow: 0 2px 6px rgba(31, 41, 55, 0.2);
+  color: #fff;
+}
+
+/* Small tonal surfaces: neutral grey / sky instead of green */
+.tab-bar,
+.stat.green,
+.form-group-icon,
+.status-tile.is-milk,
+.status-tile.is-pregnant,
+.day-box.is-today,
+.overview-card,
+.settings-role,
+.empty .emoji,
+.offline-banner,
+.nav-link,
+.sidebar,
+.avatar,
+.row-avatar {
+  background-color: #eef2f6;
+}
+
+.form-group-icon,
+.settings-tile,
+.status-tile.is-milk {
+  background: #eef2f6;
+  color: var(--slate);
+}
+
+.status-tile.is-pregnant {
+  background: #eaf6fb;
+  color: #2a7fa0;
+}
+
+.row-avatar {
+  background: linear-gradient(160deg, #ffffff, #eef2f6);
+}
+
+/* Badges: neutral tones, status keeps colour only for care/ill */
+.badge.healthy,
+.badge.pregnant,
+.badge.dry {
+  background: #eef2f6;
+  color: var(--ink-soft);
+  border-color: #e2e8f0;
+}
+
+.badge.ill {
+  background: #fdeceb;
+  color: #c0392b;
+  border-color: #f8d7d5;
+}
+
+.badge.needs_care {
+  background: #fef3e2;
+  color: #b45309;
+  border-color: #f9e0bd;
+}
+
+/* Green dividers / links / labels inside cards become slate or ink */
+.overview-card-title,
+.settings-heading,
+.section-title .hint,
+.link,
+a.hint {
+  color: var(--ink-soft);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--accent-deep);
+  box-shadow: 0 0 0 4px rgba(93, 185, 216, 0.16);
+}
+
+/* Login card: white card on pale page, slate button, sky language tile */
+.login-wrap {
+  background: var(--bg);
+}
+
+.login-card {
+  border-color: var(--line);
+  box-shadow: 0 6px 22px rgba(31, 41, 55, 0.08);
+}
+
+.login-card .btn.primary {
+  background: linear-gradient(180deg, #667891, var(--slate));
+  box-shadow: 0 2px 6px rgba(31, 41, 55, 0.2);
+}
+
+/* Consistent focus ring: sky instead of green */
+:focus-visible {
+  outline-color: var(--accent-deep);
+}
+
+/* Offline banner slate, snackbar unchanged */
+.offline-banner {
+  background: var(--slate);
+}
+
+/* Android PWA system chrome: white top status bar, pale bottom gesture bar
+   matching the page background instead of the old green. */
+
+/* Reports KPI tiles: neutral white/grey cards, ink values (no green tint) */
+.reports-screen .kpi,
+.reports-screen .kpi.is-green {
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.reports-screen .kpi-value,
+.reports-screen .kpi.is-green .kpi-value {
+  color: var(--ink);
+}
+
+.reports-screen .kpi-label,
+.reports-screen .kpi-sub {
+  color: var(--ink-soft);
+}
+
+/* The animals "Total purchase cost" strip goes neutral too */
+.animals-screen .total-strip {
+  background: var(--bg-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.animals-screen .total-strip strong {
+  color: var(--ink) !important;
+}
+
+/* Disabled primary buttons read grey-slate rather than faded green */
+.btn.primary:disabled {
+  background: #c3ccd8;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+/* Segmented active text: ink (no green) */
+.segmented button[aria-pressed='true'] {
+  color: var(--ink) !important;
+}
+
+/* PWA / Android system bars: pale page colour for both status and nav bars */
+html {
+  background: var(--bg);
+}
+
+@media (max-height: 680px) {
+  .dashboard-screen > .list-card .row {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
