@@ -9184,3 +9184,274 @@ button.btn:active {
     display: none;
   }
 }
+
+/* ---------- Animal popup: mirrors the card design ----------
+   The popup now echoes the animal card: a green arched top band with the
+   curved bottom-right cut and a white state chip, the round photo (or type
+   glyph) overlapping the arch, then the name, badges and details. The
+   backdrop is a darker, heavier blur so the card is the only focus. */
+.animal-popup-backdrop {
+  background: rgba(14, 30, 18, 0.42);
+  backdrop-filter: blur(6px) saturate(1.08);
+  -webkit-backdrop-filter: blur(6px) saturate(1.08);
+}
+
+.animal-popup {
+  position: relative;
+  border-radius: 26px;
+  background: #ffffff;
+  border: 0;
+  box-shadow:
+    0 2px 6px rgba(10, 25, 12, 0.15),
+    0 30px 70px rgba(10, 30, 15, 0.45);
+  overflow: hidden;
+}
+
+.animal-popup-arch {
+  position: relative;
+  flex: 0 0 auto;
+  height: 120px;
+  border-radius: 26px 26px 72px 0 / 26px 26px 86px 0;
+  background: linear-gradient(155deg, var(--green-600), var(--green-800));
+  overflow: hidden;
+}
+
+.animal-popup-arch::after {
+  content: '';
+  position: absolute;
+  left: 26%;
+  top: 52%;
+  width: 170px;
+  height: 170px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #2fbf57;
+  opacity: 0.55;
+}
+
+.animal-popup-chip {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  z-index: 2;
+  max-width: 65%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 3px 12px 3px 10px;
+  border-radius: 0 9px 9px 0;
+  background: #fff;
+  color: var(--green-800);
+  font-size: 0.68rem;
+  font-weight: 750;
+  line-height: 1.55;
+  box-shadow: 0 1px 4px rgba(10, 30, 15, 0.2);
+}
+
+.animal-popup-corner {
+  top: 12px;
+  right: 12px;
+  gap: 8px;
+}
+
+.animal-popup-avatar {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  z-index: 4;
+  width: 108px;
+  height: 108px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: linear-gradient(160deg, #f6f8f4, #e4eee0);
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  box-shadow: 0 8px 20px rgba(10, 30, 15, 0.28);
+}
+
+.animal-popup-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.animal-popup-avatar .animal-popup-emoji {
+  font-size: 3.2rem;
+  line-height: 1;
+}
+
+.animal-popup-avatar .animal-card-status {
+  right: 4px;
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  border-width: 3px;
+}
+
+.animal-popup-body {
+  padding-top: 78px;
+  text-align: center;
+}
+
+.animal-popup-head {
+  min-width: 0;
+}
+
+.animal-popup-name {
+  font-size: 1.4rem;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  color: #1d1b2e;
+}
+
+.animal-popup-sub {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.animal-popup-badges {
+  justify-content: center;
+}
+
+.animal-popup-body .animal-status-strip,
+.animal-popup-body .stat-grid,
+.animal-popup-body .overview-card {
+  text-align: left;
+}
+
+/* Avatar is positioned against the sheet; the body scrolls below it. */
+.animal-popup {
+  position: relative;
+}
+
+.animal-popup-avatar {
+  position: absolute;
+  left: 50%;
+}
+
+.animal-popup-body {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-height: 640px) {
+  .animal-popup-arch {
+    height: 96px;
+    border-radius: 26px 26px 60px 0 / 26px 26px 72px 0;
+  }
+
+  .animal-popup-avatar {
+    top: 60px;
+    width: 84px;
+    height: 84px;
+  }
+
+  .animal-popup-avatar .animal-popup-emoji {
+    font-size: 2.5rem;
+  }
+
+  .animal-popup-body {
+    padding-top: 60px;
+  }
+}
+
+/* ---------- Animal card: id notch on the arch + text status line ----------
+   The animal's tag is a small white notch circle pinned to the top-right of
+   the green arch, and the health status is a coloured dot + label line
+   (no pill) so the card reads cleaner. The facts line no longer repeats the
+   tag since the notch carries it. */
+.animal-card-id {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 2;
+  min-width: 26px;
+  max-width: 44%;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: #ffffff;
+  color: var(--green-800);
+  font-size: 0.56rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    0 1px 3px rgba(10, 30, 15, 0.22),
+    inset 0 0 0 1px rgba(1, 89, 34, 0.08);
+}
+
+/* Status line: dot + label, coloured per health status. */
+.animal-card-statusline {
+  margin-top: 3px;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  color: var(--green-800);
+  font-size: 0.62rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.animal-card-statusdot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green-500);
+  box-shadow: 0 0 0 2.5px rgba(18, 168, 58, 0.16);
+}
+
+.animal-card-statustext {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.animal-card-statusline.is-needs_care {
+  color: var(--amber-700);
+}
+
+.animal-card-statusline.is-needs_care .animal-card-statusdot {
+  background: var(--amber-500);
+  box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.18);
+}
+
+.animal-card-statusline.is-ill {
+  color: var(--red-600);
+}
+
+.animal-card-statusline.is-ill .animal-card-statusdot {
+  background: var(--red-600);
+  box-shadow: 0 0 0 2.5px rgba(168, 51, 44, 0.18);
+}
+
+.animal-card-statusline.is-sold,
+.animal-card-statusline.is-died {
+  color: var(--text-soft);
+}
+
+.animal-card-statusline.is-sold .animal-card-statusdot,
+.animal-card-statusline.is-died .animal-card-statusdot {
+  background: #8f8b7e;
+  box-shadow: 0 0 0 2.5px rgba(143, 139, 126, 0.2);
+}
+
+/* The old pill wrapper is gone; keep the node hidden if it ever renders. */
+.animal-card-pill {
+  display: none;
+}

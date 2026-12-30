@@ -7,7 +7,7 @@ import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../con
 import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
 import { MilkIcon, PlusIcon, SearchIcon } from '../components/icons'
 import AnimalPopup from '../components/AnimalPopup'
-import { Empty, Pager, SkeletonAnimalGrid, StatusBadge } from '../components/UI'
+import { Empty, Pager, SkeletonAnimalGrid } from '../components/UI'
 
 export default function Animals() {
   const { t } = useApp()
@@ -200,7 +200,8 @@ export default function Animals() {
                 aria-label={name}
                 onClick={() => setSelectedId(a.id)}
               >
-                {/* Coloured top arch with a small corner chip */}
+                {/* Coloured top arch: state chip on the left, the animal's
+                    id (tag) as a small white notch circle on the right. */}
                 <span className="animal-card-top">
                   <span className="animal-card-chip">
                     {state.lactating
@@ -209,6 +210,11 @@ export default function Animals() {
                         ? t('pregnant')
                         : t(typeLabelKey(a))}
                   </span>
+                  {a.tagNo && (
+                    <span className="animal-card-id" aria-label={`#${a.tagNo}`}>
+                      #{a.tagNo}
+                    </span>
+                  )}
                 </span>
 
                 {/* Round photo overlapping the arch, like the reference */}
@@ -229,12 +235,23 @@ export default function Animals() {
                 <span className="animal-card-body">
                   <span className="animal-card-name">{name}</span>
                   <span className="animal-card-facts">
-                    {[a.tagNo ? `#${a.tagNo}` : '', ageText, t(typeLabelKey(a))]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    {[ageText, t(typeLabelKey(a))].filter(Boolean).join(' · ')}
                   </span>
-                  <span className="animal-card-pill">
-                    <StatusBadge status={a.status} />
+                  <span className={`animal-card-statusline is-${a.status || 'healthy'}`}>
+                    <span className="animal-card-statusdot" aria-hidden="true" />
+                    <span className="animal-card-statustext">
+                      {t(
+                        a.status === 'ill'
+                          ? 'statusIll'
+                          : a.status === 'needs_care'
+                            ? 'statusNeedsCare'
+                            : a.status === 'sold'
+                              ? 'statusSold'
+                              : a.status === 'died'
+                                ? 'statusDied'
+                                : 'statusHealthy',
+                      )}
+                    </span>
                   </span>
                   <span className="animal-card-cta">{t('viewDetails')}</span>
                 </span>

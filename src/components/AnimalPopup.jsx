@@ -134,63 +134,76 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
       onClick={onBackdrop}
     >
       <div className="animal-popup">
-        {/* Corner controls: edit (pen, blue) and close (✕, red) at the
-            sheet's top-right, clear of the photo which sits on the left. */}
-        <div className="animal-popup-corner">
-          <Link
-            to={`/animals/${animal.id}`}
-            className="animal-popup-icon-btn is-edit"
-            aria-label={t('editAnimal')}
-            title={t('editAnimal')}
-            onClick={onClose}
-          >
-            <PencilIcon size={17} />
-          </Link>
-          <button
-            type="button"
-            className="animal-popup-icon-btn is-close"
-            aria-label={t('close')}
-            title={t('close')}
-            onClick={onClose}
-          >
-            <CloseIcon size={18} />
-          </button>
+        {/* Top arch: same design language as the animal card - a green band
+            with a curved bottom-right cut, a white state chip, and the blue
+            edit / red close controls at the top-right. */}
+        <div className="animal-popup-arch">
+          <span className="animal-popup-chip">
+            {state.lactating
+              ? t('lactating')
+              : state.pregnant
+                ? t('pregnant')
+                : t(typeLabelKey(animal))}
+          </span>
+          <div className="animal-popup-corner">
+            <Link
+              to={`/animals/${animal.id}`}
+              className="animal-popup-icon-btn is-edit"
+              aria-label={t('editAnimal')}
+              title={t('editAnimal')}
+              onClick={onClose}
+            >
+              <PencilIcon size={17} />
+            </Link>
+            <button
+              type="button"
+              className="animal-popup-icon-btn is-close"
+              aria-label={t('close')}
+              title={t('close')}
+              onClick={onClose}
+            >
+              <CloseIcon size={18} />
+            </button>
+          </div>
         </div>
 
-        <div className="animal-popup-header">
-          <div className={`animal-popup-photo${animal.photo ? ' has-photo' : ''}`}>
-            {animal.photo ? (
-              <img src={animal.photo} alt={name} />
-            ) : (
-              <span className="animal-popup-emoji" aria-hidden="true">
-                {typeEmoji(animal)}
-              </span>
-            )}
-            {INACTIVE_STATUSES.includes(animal.status) && (
-              <span className="animal-popup-ribbon">
-                {t(animal.status === 'sold' ? 'statusSold' : 'statusDied')}
-              </span>
-            )}
-          </div>
+        {/* Round photo / type glyph overlapping the arch, like the card. */}
+        <div className={`animal-popup-avatar${animal.photo ? ' has-photo' : ''}`}>
+          {animal.photo ? (
+            <img src={animal.photo} alt={name} />
+          ) : (
+            <span className="animal-popup-emoji" aria-hidden="true">
+              {typeEmoji(animal)}
+            </span>
+          )}
+          <span
+            className={`animal-card-status is-${animal.status || 'healthy'}`}
+            aria-hidden="true"
+          />
+        </div>
 
+        <div className="animal-popup-body">
           <div className="animal-popup-head">
             <h2 className="animal-popup-name">{name}</h2>
             <div className="animal-popup-sub">
               {[
                 animal.tagNo ? `#${animal.tagNo}` : '',
                 [t(typeLabelKey(animal)), animal.breed].filter(Boolean).join(' · '),
+                ageText,
               ]
                 .filter(Boolean)
                 .join('  ·  ')}
             </div>
           </div>
-        </div>
-
-        <div className="animal-popup-body">
 
           <div className="animal-popup-badges">
             <StatusBadge status={animal.status} />
             <StateFlagBadges flags={state.flags} />
+            {INACTIVE_STATUSES.includes(animal.status) && (
+              <span className="badge sold">
+                {t(animal.status === 'sold' ? 'statusSold' : 'statusDied')}
+              </span>
+            )}
           </div>
 
           {animal.statusNote && (
