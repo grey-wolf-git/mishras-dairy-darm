@@ -129,10 +129,15 @@ export default function PhotoCrop({ src, onCancel, onDone }) {
     if (!imgSize || !frame) return
     setBusy(true)
     try {
-      // Map the frame back into source pixels.
-      const sx = (drawW / 2 - offX) / scale
-      const sy = (drawH / 2 - offY) / scale
+      // Map the frame (centred on the stage) back into source pixels. The
+      // frame's top-left in rendered-image coordinates is its centre minus
+      // half the frame; using the centre here shifted the crop by half a
+      // frame, which is why the saved photo looked off-centre.
       const sw = frame / scale
+      let sx = (drawW / 2 - offX - frame / 2) / scale
+      let sy = (drawH / 2 - offY - frame / 2) / scale
+      sx = clamp(sx, 0, Math.max(0, imgSize.w - sw))
+      sy = clamp(sy, 0, Math.max(0, imgSize.h - sw))
       const img = new Image()
       img.src = src
       await new Promise((res, rej) => {

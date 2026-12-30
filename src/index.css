@@ -11226,3 +11226,149 @@ html {
     height: 30px;
   }
 }
+
+/* ---------- Add expense / income: full-page form (no inner card) ----------
+   The form components are strong enough on their own, so the form group's
+   card shell is stripped on the money form: fields breathe across the whole
+   page width, headers sit directly on the page, and the Save button spans
+   the full width. */
+.money-form-screen .form-group {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  margin-bottom: 0;
+}
+
+.money-form-screen .form-group-head {
+  background: transparent;
+  border-bottom: 0;
+  padding: 0 2px 6px;
+  margin-bottom: 2px;
+}
+
+.money-form-screen .form-group-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #eef2f6;
+  color: var(--slate);
+}
+
+.money-form-screen .form-group-title {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.money-form-screen .form-group-body {
+  padding: 0;
+}
+
+.money-form-screen .field {
+  margin-bottom: 12px;
+}
+
+.money-form-screen .field > label {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+  margin-bottom: 5px;
+}
+
+.money-form-screen .field input,
+.money-form-screen .field select {
+  min-height: 52px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  font-size: 1rem;
+}
+
+.money-form-screen .field input:focus,
+.money-form-screen .field select:focus {
+  border-color: var(--accent-deep);
+  box-shadow: 0 0 0 4px rgba(93, 185, 216, 0.16);
+}
+
+.money-form-screen .segmented {
+  border-radius: 16px;
+  padding: 4px;
+  background: #e8edf3;
+}
+
+.money-form-screen .segmented button {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.money-form-screen .btn.primary {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  margin-top: 4px;
+  font-size: 1rem;
+}
+
+/* Keep the short-phone fit tiers working on top of the roomier fields */
+@media (max-height: 700px) {
+  .money-form-screen .field {
+    margin-bottom: 8px;
+  }
+
+  .money-form-screen .field input,
+  .money-form-screen .field select {
+    min-height: 44px;
+  }
+
+  .money-form-screen .segmented button {
+    min-height: 38px;
+  }
+
+  .money-form-screen .btn.primary {
+    min-height: 44px;
+  }
+}
+
+@media (max-height: 620px) {
+  .money-form-screen .form-group-head {
+    padding-bottom: 3px;
+  }
+
+  .money-form-screen .field {
+    margin-bottom: 5px;
+  }
+
+  .money-form-screen .field > label {
+    margin-bottom: 2px;
+    font-size: 0.72rem;
+  }
+
+  .money-form-screen .field input,
+  .money-form-screen .field select {
+    min-height: 38px;
+    font-size: 0.92rem;
+  }
+
+  .money-form-screen .segmented button {
+    min-height: 34px;
+  }
+
+  .money-form-screen .btn.primary {
+    min-height: 38px;
+  }
+}
+
+/* Full-page money form: the group header is redundant with the page title
+   (both say "Add expense"), so hide the duplicate header row, and give the
+   Save pill a clean slate fill with no leftover green outline. */
+.money-form-screen .form-group-head {
+  display: none;
+}
+
+.money-form-screen .btn.primary {
+  border: 0;
+  box-shadow: 0 3px 10px rgba(31, 41, 55, 0.2);
+}
