@@ -10540,3 +10540,12 @@ html {
 .snackbar-layer {
   bottom: calc(18px + var(--safe-bottom));
 }
+
+/* All four Home quick-action buttons share the same neutral slate-grey. */
+.dashboard-screen .action-btn,
+.dashboard-screen .action-btn.milk,
+.dashboard-screen .action-btn.expense,
+.dashboard-screen .action-btn.income,
+.dashboard-screen .action-btn.animal {
+  background: var(--slate);
+}
