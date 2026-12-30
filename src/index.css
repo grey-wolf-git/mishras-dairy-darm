@@ -8501,3 +8501,21 @@ button.btn:active {
 .animal-popup-photo.has-photo img {
   object-fit: cover;
 }
+
+/* ---------- Taller screens scroll above the docked nav ----------
+   A .screen is an exact-height column (height: 100% of .app-main's content
+   box, which already ends above the bottom nav thanks to the padding on
+   .app-main). When a form grows past that - e.g. Add animal with its
+   "More details" sections expanded - the children used to overflow the
+   fixed-height box and paint into the padding area, ending underneath the
+   fixed nav. Scrolling the screen box itself keeps every last control
+   (Save, Delete, etc.) reachable *above* the bar. */
+.screen:not(.is-fitted):not(.dashboard-screen) {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+
+.screen:not(.is-fitted):not(.dashboard-screen)::-webkit-scrollbar {
+  display: none;
+}

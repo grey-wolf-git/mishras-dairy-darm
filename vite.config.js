@@ -42,6 +42,12 @@ export default defineConfig({
           '**/*.{js,css,html,svg,png,json,woff2}',
           '!**/brand/logo0*.png',
         ],
+        // Large brand source art dropped in public/ is not part of the app
+        // shell; keep it out of the precache manifest (and build).
+        globIgnores: [
+          'Mishra*/**',
+          'mishras_dairy_farm_logo.*',
+        ],
         // Never cache Firebase / Google endpoints - Firestore handles its own
         // offline cache and stale API responses would be worse than no cache.
         navigateFallbackDenylist: [/^\/__/],
