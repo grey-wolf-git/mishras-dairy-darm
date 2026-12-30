@@ -11207,3 +11207,22 @@ html {
   width: 100%;
   border: 0;
 }
+
+/* Sold-to field spans both columns and matches the numeric fields' height */
+.ms-field-wide {
+  grid-column: 1 / -1;
+}
+
+.ms-field-wide input {
+  height: 40px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-align: left;
+  padding: 0 12px;
+}
+
+@media (max-height: 620px) {
+  .ms-field-wide input {
+    height: 30px;
+  }
+}

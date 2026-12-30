@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { SESSIONS, typeEmoji, typeLabelKey } from '../constants'
+import { SESSIONS, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
 import { milkingAnimals } from '../lib/animalState'
 import { repo, todayISO, formatDate, formatMoney } from '../db'
 import { BackButton, Segmented, useToast } from '../components/UI'
@@ -30,10 +30,19 @@ export default function MilkSeparate() {
   // Keyed by animalId: { litres, rate, fat, snf }
   const [entries, setEntries] = useState({})
 
-  const milking = useMemo(() => milkingAnimals(animals), [animals])
+  // Every animal still on the farm (lactating ones first): Separate entry
+  // should never lock the user to the single lactating animal when the herd
+  // flags are incomplete.
+  const milking = useMemo(() => {
+    const active = (animals || []).filter(
+      (a) => !INACTIVE_STATUSES.includes(a.status) && a.type !== 'bull',
+    )
+    const lact = new Set(milkingAnimals(animals).map((a) => a.id))
+    return [...active].sort((a, b) => Number(lact.has(b.id)) - Number(lact.has(a.id)))
+  }, [animals])
   const current = milking[Math.min(index, Math.max(0, milking.length - 1))]
 
-  const entryOf = (id) => entries[id] ?? { litres: '', rate: '', fat: '', snf: '' }
+  const entryOf = (id) => entries[id] ?? { litres: '', rate: '', fat: '', snf: '', soldTo: '' }
   const setField = (id, field, value) =>
     setEntries((e) => ({ ...e, [id]: { ...entryOf(id), [field]: value } }))
 
@@ -66,7 +75,7 @@ export default function MilkSeparate() {
           rate,
           amount: Math.round(litres * rate),
           sold: true,
-          soldTo: '',
+          soldTo: String(e.soldTo || '').trim(),
         })
       }
       setEntries({})
@@ -223,6 +232,17 @@ export default function MilkSeparate() {
               placeholder="—"
               value={e.snf}
               onChange={(ev) => setField(current.id, 'snf', ev.target.value)}
+            />
+          </label>
+          <label className="ms-field ms-field-wide">
+            <span>
+              {t('soldTo')} <em>{t('optional')}</em>
+            </span>
+            <input
+              type="text"
+              placeholder={t('optional')}
+              value={e.soldTo}
+              onChange={(ev) => setField(current.id, 'soldTo', ev.target.value)}
             />
           </label>
         </div>
