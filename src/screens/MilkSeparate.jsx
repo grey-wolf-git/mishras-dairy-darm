@@ -2,21 +2,21 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { SESSIONS } from '../constants'
+import { SESSIONS, typeEmoji, typeLabelKey } from '../constants'
 import { milkingAnimals } from '../lib/animalState'
 import { repo, todayISO, formatDate, formatMoney } from '../db'
-import { BackButton, Pager, Segmented, TrashIcon, useToast } from '../components/UI'
-import { PlusIcon } from '../components/icons'
-
-const ROWS_PER_PAGE = 6
+import { BackButton, Segmented, useToast } from '../components/UI'
+import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
 
 /**
- * Separate (per-animal) milk entry: one clean table of six rows per page.
+ * Separate (per-animal) milk entry - one animal at a time.
  *
- * First pick the session (morning / evening); then fill the table - animal,
- * litres, rate, fat and SNF (rate, fat and SNF are optional). The typed
- * values live in component state keyed by row, so paging back and forth never
- * loses what was entered. Saving bulk-inserts every row with litres > 0.
+ * First pick the session (morning / evening). Then step through the milking
+ * animals one by one: each animal gets a roomy card with big Litres and
+ * Rate inputs and optional Fat / SNF. A strip of animal chips on top shows
+ * progress (filled ones are ticked) and lets you jump to any animal.
+ * Entries are kept in state keyed by animal, so moving back and forth never
+ * loses data. Save bulk-inserts one milk record per filled animal.
  */
 export default function MilkSeparate() {
   const { t, lang } = useApp()
@@ -25,81 +25,51 @@ export default function MilkSeparate() {
   const { rows: animals } = useCollection('animals')
 
   const [session, setSession] = useState(new Date().getHours() < 14 ? 'morning' : 'evening')
-  const [page, setPage] = useState(0)
+  const [index, setIndex] = useState(0)
   const [busy, setBusy] = useState(false)
-  // Rows keyed by a stable row id: { animalId, litres, rate, fat, snf }.
-  const [rows, setRows] = useState({})
-  const [rowKeys, setRowKeys] = useState([])
+  // Keyed by animalId: { litres, rate, fat, snf }
+  const [entries, setEntries] = useState({})
 
   const milking = useMemo(() => milkingAnimals(animals), [animals])
+  const current = milking[Math.min(index, Math.max(0, milking.length - 1))]
 
-  // Build the row list once animals arrive: one row per milking animal,
-  // in list order. Extra blank rows can be appended for animals not listed.
-  const keys = useMemo(() => {
-    if (rowKeys.length) return rowKeys
-    return milking.length ? milking.map((a) => `a:${a.id}`) : []
-  }, [milking, rowKeys])
+  const entryOf = (id) => entries[id] ?? { litres: '', rate: '', fat: '', snf: '' }
+  const setField = (id, field, value) =>
+    setEntries((e) => ({ ...e, [id]: { ...entryOf(id), [field]: value } }))
 
-  const pageCount = Math.max(1, Math.ceil(keys.length / ROWS_PER_PAGE))
-  const safePage = Math.min(page, pageCount - 1)
-  const pageKeys = keys.slice(safePage * ROWS_PER_PAGE, (safePage + 1) * ROWS_PER_PAGE)
-
-  const getRow = (key) => {
-    const initAnimal = key.startsWith('a:') ? key.slice(2) : ''
-    return rows[key] ?? { animalId: initAnimal, litres: '', rate: '', fat: '', snf: '' }
-  }
-
-  const setField = (key, field, value) => {
-    setRows((r) => ({ ...r, [key]: { ...getRow(key), [field]: value } }))
-  }
-
-  const filledRows = Object.entries(rows).filter(
-    ([, r]) => Number(r.litres) > 0 && r.animalId,
-  )
-  const totalLitres = filledRows.reduce((a, [, r]) => a + Number(r.litres || 0), 0)
-  const totalAmount = filledRows.reduce(
-    (a, [, r]) => a + Math.round(Number(r.litres || 0) * Number(r.rate || 0)),
+  const filled = (id) => Number(entryOf(id).litres) > 0
+  const filledList = milking.filter((a) => filled(a.id))
+  const totalLitres = filledList.reduce((s, a) => s + Number(entryOf(a.id).litres || 0), 0)
+  const totalAmount = filledList.reduce(
+    (s, a) =>
+      s +
+      Math.round(Number(entryOf(a.id).litres || 0) * Number(entryOf(a.id).rate || 0)),
     0,
   )
 
-  const addRow = () => {
-    const k = `n:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
-    setRowKeys((ks) => (ks.length ? [...ks, k] : [...keys, k]))
-    if (!rowKeys.length) setRowKeys([...keys, k])
-    setPage(Math.floor(keys.length / ROWS_PER_PAGE))
-  }
-
-  const removeRow = (key) => {
-    setRowKeys((ks) => ks.filter((k) => k !== key))
-    setRows((r) => {
-      const next = { ...r }
-      delete next[key]
-      return next
-    })
-  }
-
   const save = async () => {
-    if (busy || !filledRows.length) return
+    if (busy || !filledList.length) return
     setBusy(true)
     try {
       const date = todayISO()
-      for (const [, r] of filledRows) {
-        const litres = Number(r.litres) || 0
-        const rate = Number(r.rate) || 0
+      for (const a of filledList) {
+        const e = entryOf(a.id)
+        const litres = Number(e.litres) || 0
+        const rate = Number(e.rate) || 0
         await repo.add('milk', {
           date,
           session,
-          animalId: r.animalId,
+          animalId: a.id,
           litres,
-          fat: Number(r.fat) || 0,
-          snf: Number(r.snf) || 0,
+          fat: Number(e.fat) || 0,
+          snf: Number(e.snf) || 0,
           rate,
           amount: Math.round(litres * rate),
           sold: true,
           soldTo: '',
         })
       }
-      setRows({})
+      setEntries({})
       show(t('milkSaved'))
       nav('/milk')
     } catch (err) {
@@ -109,6 +79,31 @@ export default function MilkSeparate() {
       setBusy(false)
     }
   }
+
+  if (!milking.length) {
+    return (
+      <div className="screen milk-separate-screen">
+        <div className="section-title">
+          <h2>
+            <BackButton fallback="/milk" />
+            {t('milkSeparate')}
+          </h2>
+        </div>
+        <div className="card">
+          <p className="muted">{t('noData')}</p>
+        </div>
+      </div>
+    )
+  }
+
+  const e = entryOf(current.id)
+  const isFilled = filled(current.id)
+  const isLast = index >= milking.length - 1
+  const amount =
+    Number(e.litres) > 0 && Number(e.rate) > 0
+      ? Math.round(Number(e.litres) * Number(e.rate))
+      : 0
+  const sessionLabel = session === 'morning' ? t('morning') : t('evening')
 
   return (
     <div className="screen milk-separate-screen">
@@ -120,8 +115,8 @@ export default function MilkSeparate() {
         <span className="hint">{formatDate(todayISO(), lang)}</span>
       </div>
 
-      <div className="card milk-sep-session">
-        <div className="milk-sep-label">{t('session')}</div>
+      {/* Step 1: session */}
+      <div className="card ms-session">
         <Segmented
           value={session}
           options={SESSIONS.map((s) => ({ value: s.value, label: t(s.labelKey) }))}
@@ -130,121 +125,158 @@ export default function MilkSeparate() {
         />
       </div>
 
-      <div className="card milk-sep-card">
-        <div className="milk-table" role="table" aria-label={t('milkSeparate')}>
-          <div className="milk-row milk-head" role="row">
-            <span role="columnheader">{t('animal')}</span>
-            <span role="columnheader">{t('litresShort')}</span>
-            <span role="columnheader">{t('rateShort')}</span>
-            <span role="columnheader">{t('fat')}</span>
-            <span role="columnheader">{t('snf')}</span>
-          </div>
-
-          {pageKeys.length === 0 && (
-            <div className="milk-empty muted">{t('noData')}</div>
-          )}
-
-          {pageKeys.map((key) => {
-            const r = getRow(key)
-            const filled = Number(r.litres) > 0 && r.animalId
-            return (
-              <div
-                key={key}
-                role="row"
-                className={`milk-row${filled ? ' is-filled' : ''}`}
-              >
-                <div className="milk-cell milk-cell-animal" role="cell">
-                  <select
-                    value={r.animalId}
-                    aria-label={t('selectAnimal')}
-                    onChange={(e) => setField(key, 'animalId', e.target.value)}
-                  >
-                    <option value="">—</option>
-                    {milking.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name ? a.name : `#${a.tagNo || '—'}`}
-                      </option>
-                    ))}
-                  </select>
-                  {key.startsWith('n:') && (
-                    <button
-                      type="button"
-                      className="milk-row-del"
-                      aria-label={t('delete')}
-                      onClick={() => removeRow(key)}
-                    >
-                      <TrashIcon size={13} />
-                    </button>
-                  )}
-                </div>
-                <input
-                  className="milk-cell"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.1"
-                  min="0"
-                  placeholder="0"
-                  aria-label={t('litres')}
-                  value={r.litres}
-                  onChange={(e) => setField(key, 'litres', e.target.value)}
-                />
-                <input
-                  className="milk-cell"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.5"
-                  min="0"
-                  placeholder="0"
-                  aria-label={t('rate')}
-                  value={r.rate}
-                  onChange={(e) => setField(key, 'rate', e.target.value)}
-                />
-                <input
-                  className="milk-cell"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.1"
-                  placeholder="—"
-                  aria-label={t('fat')}
-                  value={r.fat}
-                  onChange={(e) => setField(key, 'fat', e.target.value)}
-                />
-                <input
-                  className="milk-cell"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.1"
-                  placeholder="—"
-                  aria-label={t('snf')}
-                  value={r.snf}
-                  onChange={(e) => setField(key, 'snf', e.target.value)}
-                />
-              </div>
-            )
-          })}
+      {/* Animal strip: tap to jump; tick shows which animals have an entry */}
+      {milking.length > 1 && (
+        <div className="ms-strip" role="tablist" aria-label={t('animals')}>
+          {milking.map((a, i) => (
+            <button
+              key={a.id}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              className={`ms-chip${i === index ? ' is-current' : ''}${
+                filled(a.id) ? ' is-done' : ''
+              }`}
+              onClick={() => setIndex(i)}
+            >
+              <span className="ms-chip-emoji" aria-hidden="true">
+                {a.photo ? <img src={a.photo} alt="" /> : typeEmoji(a)}
+              </span>
+              <span className="ms-chip-name">{a.name || `#${a.tagNo || '—'}`}</span>
+              {filled(a.id) && <span className="ms-chip-tick" aria-hidden="true">✓</span>}
+            </button>
+          ))}
         </div>
+      )}
 
-        <div className="milk-sep-foot">
-          <button type="button" className="milk-add-row" onClick={addRow}>
-            <PlusIcon size={14} /> {t('addRow')}
-          </button>
-          <span className="milk-sep-total">
-            {filledRows.length} {t('rows')} · {Math.round(totalLitres * 10) / 10} {t('litresShort')}
-            {totalAmount > 0 ? ` · ₹${formatMoney(totalAmount)}` : ''}
+      {/* Step 2: one animal at a time */}
+      <div className="card ms-card">
+        <div className="ms-head">
+          <span className={`ms-avatar${current.photo ? ' has-photo' : ''}`}>
+            {current.photo ? (
+              <img src={current.photo} alt="" />
+            ) : (
+              <span aria-hidden="true">{typeEmoji(current)}</span>
+            )}
+          </span>
+          <div className="ms-head-main">
+            <div className="ms-name">{current.name || `#${current.tagNo || '—'}`}</div>
+            <div className="ms-sub">
+              {[current.tagNo ? `#${current.tagNo}` : '', t(typeLabelKey(current))]
+                .filter(Boolean)
+                .join(' · ')}
+              {' · '}
+              {sessionLabel}
+            </div>
+          </div>
+          <span className="ms-step">
+            {index + 1}/{milking.length}
           </span>
         </div>
 
-        <Pager
-          page={safePage}
-          pageCount={pageCount}
-          onChange={setPage}
-          label={t('milkSeparate')}
-        />
+        <div className="ms-grid">
+          <label className="ms-field ms-field-main">
+            <span>{t('litres')}</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              min="0"
+              placeholder="0"
+              value={e.litres}
+              onChange={(ev) => setField(current.id, 'litres', ev.target.value)}
+            />
+          </label>
+          <label className="ms-field ms-field-main">
+            <span>{t('rate')}</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.5"
+              min="0"
+              placeholder="0"
+              value={e.rate}
+              onChange={(ev) => setField(current.id, 'rate', ev.target.value)}
+            />
+          </label>
+          <label className="ms-field">
+            <span>
+              {t('fat')} <em>{t('optional')}</em>
+            </span>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              placeholder="—"
+              value={e.fat}
+              onChange={(ev) => setField(current.id, 'fat', ev.target.value)}
+            />
+          </label>
+          <label className="ms-field">
+            <span>
+              {t('snf')} <em>{t('optional')}</em>
+            </span>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              placeholder="—"
+              value={e.snf}
+              onChange={(ev) => setField(current.id, 'snf', ev.target.value)}
+            />
+          </label>
+        </div>
 
+        {amount > 0 && (
+          <div className="ms-amount">
+            <span>{t('amount')}</span>
+            <strong>₹{formatMoney(amount)}</strong>
+          </div>
+        )}
+
+        <div className="ms-nav">
+          <button
+            type="button"
+            className="ms-nav-btn"
+            disabled={index <= 0}
+            onClick={() => setIndex((i) => Math.max(0, i - 1))}
+          >
+            <ChevronLeftIcon size={16} /> {t('back')}
+          </button>
+          {!isLast ? (
+            <button
+              type="button"
+              className="ms-nav-btn ms-nav-next"
+              onClick={() => setIndex((i) => Math.min(milking.length - 1, i + 1))}
+            >
+              {t('next')} <ChevronRightIcon size={16} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="ms-nav-btn ms-nav-next"
+              onClick={() => setIndex(0)}
+              disabled={index <= 0}
+            >
+              {t('back')}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Save all filled entries */}
+      <div className="ms-save-row">
+        <span className="ms-summary">
+          {filledList.length
+            ? `${filledList.length} · ${Math.round(totalLitres * 10) / 10} ${t('litresShort')}${
+                totalAmount > 0 ? ` · ₹${formatMoney(totalAmount)}` : ''
+              }`
+            : t('noEntryYet')}
+        </span>
         <button
           type="button"
-          className="btn primary milk-sep-save"
-          disabled={busy || !filledRows.length}
+          className="btn primary ms-save"
+          disabled={busy || !filledList.length}
           onClick={save}
         >
           {busy ? t('saving') : t('save')}

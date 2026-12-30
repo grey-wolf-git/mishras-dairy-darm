@@ -276,6 +276,7 @@ export const strings = {
   milkRecords: { hi: 'दूध का पूरा रिकॉर्ड', en: 'All milk records' },
   oldRecords: { hi: 'पुराना रिकॉर्ड', en: 'Old records' },
   milkSeparate: { hi: 'दूध अलग-अलग', en: 'Separate milk' },
+  noEntryYet: { hi: 'कोई एंट्री नहीं', en: 'No entries yet' },
   animal: { hi: 'पशु', en: 'Animal' },
   rateShort: { hi: 'भाव', en: 'Rate' },
   addRow: { hi: 'पंक्ति जोड़ें', en: 'Add row' },
