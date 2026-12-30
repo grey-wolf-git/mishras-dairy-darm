@@ -20,11 +20,8 @@ export default function Header() {
   return (
     <header className="header">
       <Link to="/" className="brand-link" aria-label="Mishra's Dairy Farm — home">
-        <img
-          className="brand-logo"
-          src="/brand/navbar-logo.png"
-          alt="Mishra's Dairy Farm"
-        />
+        <img className="brand-logo brand-emblem" src="/logo-mark.png" alt="" aria-hidden="true" />
+        <span className="brand-name">Mishra&rsquo;s Dairy Farm</span>
       </Link>
 
       <nav className="header-nav" aria-label="Main">

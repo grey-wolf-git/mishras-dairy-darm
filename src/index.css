@@ -8613,3 +8613,192 @@ button.btn:active {
 .animal-popup-body {
   padding-top: 10px;
 }
+
+/* ---------- Animal cards: refined photo-card design ----------
+   Each card is a tonal photo card: a full-bleed square picture band (real
+   photo, or the animal's glyph on a soft green gradient), a status dot in
+   the top-left, state chips over the bottom of the photo, then a tidy body
+   with the name, facts and health badge. Cards lift slightly on press and
+   carry a subtle ring, so a grid of them reads as a set of tiles. */
+.animal-card {
+  border-radius: 16px;
+  border: 1px solid rgba(1, 89, 34, 0.1);
+  background: #fffefb;
+  box-shadow:
+    0 1px 2px rgba(20, 40, 20, 0.05),
+    0 5px 14px rgba(20, 50, 25, 0.08);
+}
+
+.animal-card:active {
+  transform: scale(0.965);
+  box-shadow:
+    0 1px 1px rgba(20, 40, 20, 0.08),
+    0 2px 6px rgba(20, 50, 25, 0.12);
+}
+
+.animal-card-photo {
+  background: linear-gradient(160deg, #e8f5e3 0%, #d4ecce 60%, #c3e3bb 100%);
+}
+
+.animal-card-photo.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(8, 24, 12, 0.32) 100%);
+  pointer-events: none;
+}
+
+.animal-card-emoji {
+  font-size: 2rem;
+  filter: drop-shadow(0 4px 8px rgba(1, 60, 25, 0.16));
+  transition: transform 0.18s ease;
+}
+
+.animal-card:active .animal-card-emoji {
+  transform: scale(1.06);
+}
+
+/* Status dot: a white-ringed bead with a soft glow in its status colour. */
+.animal-card-status {
+  top: 7px;
+  left: 7px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(20, 40, 20, 0.35);
+}
+
+.animal-card-status.is-needs_care {
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.28), 0 1px 4px rgba(20, 40, 20, 0.35);
+}
+
+.animal-card-status.is-ill {
+  box-shadow: 0 0 0 3px rgba(168, 51, 44, 0.28), 0 1px 4px rgba(20, 40, 20, 0.35);
+}
+
+.animal-card-tags {
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  gap: 4px;
+}
+
+.card-tag {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 0.58rem;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(20, 40, 20, 0.22);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.animal-card-body {
+  padding: 8px 9px 9px;
+  gap: 3px;
+  background: #fffefb;
+}
+
+.animal-card-name {
+  font-size: 0.95rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.animal-card-facts {
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+
+.animal-card-badges {
+  margin-top: 2px;
+}
+
+.animal-card .badge {
+  font-size: 0.62rem;
+  padding: 2px 7px;
+  font-weight: 700;
+}
+
+@media (max-height: 700px) {
+  .animal-card-body {
+    padding: 5px 8px 6px;
+    gap: 2px;
+  }
+}
+
+/* ---------- Brand: new Mishra's Dairy Farm emblem in header + login ----------
+   The new emblem (cow, barn and wordmark artwork) replaces the old generated
+   logo everywhere the brand appears: header, login card, favicon and the
+   installable app icons (icon-192/512, maskable). The header pairs the
+   transparent emblem with the brand name in cream so it reads at a glance. */
+.brand-link {
+  gap: 8px;
+  align-items: center;
+}
+
+.brand-logo.brand-emblem {
+  height: 38px;
+  width: auto;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 1px 2px rgba(0, 30, 12, 0.35));
+}
+
+.brand-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fffdf3;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.login-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: contain;
+  margin: -8px 0 -6px -8px;
+}
+
+@media (max-width: 559px) {
+  .brand-logo.brand-emblem {
+    height: 34px;
+  }
+
+  .brand-name {
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 379px) {
+  .brand-logo.brand-emblem {
+    height: 30px;
+  }
+
+  .brand-name {
+    font-size: 0.82rem;
+  }
+}
+
+/* The emblem artwork is dark-green on transparent; give it a soft cream
+   rounded chip in the green header so it stays crisp and legible. */
+.brand-logo.brand-emblem {
+  height: 34px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #fffdf3;
+  box-shadow: 0 1px 4px rgba(0, 30, 12, 0.3);
+}
+
+@media (max-width: 559px) {
+  .brand-logo.brand-emblem {
+    height: 32px;
+  }
+}
