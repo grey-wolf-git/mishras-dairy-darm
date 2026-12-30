@@ -9475,3 +9475,43 @@ button.btn:active {
     gap: 3px;
   }
 }
+
+/* ---------- Animal card status colours: arch, chip dot, status line ----------
+   The card's arch tint now follows the animal's health status rather than
+   the species: healthy green (current), needs-care amber/orange, died red,
+   sold blue, ill deep red. Each tone sets the same four custom properties
+   the card already reads, so the layout is unchanged. */
+.animal-card.tone-healthy {
+  --card-band-1: var(--green-600);
+  --card-band-2: var(--green-800);
+  --card-pill: var(--green-700);
+  --card-arch: #2fbf57;
+}
+
+.animal-card.tone-care {
+  --card-band-1: #f59e0b;
+  --card-band-2: #c2410c;
+  --card-pill: #d97706;
+  --card-arch: #fbbf24;
+}
+
+.animal-card.tone-ill {
+  --card-band-1: #e5534b;
+  --card-band-2: #a8332c;
+  --card-pill: #c0392b;
+  --card-arch: #ef7a72;
+}
+
+.animal-card.tone-died {
+  --card-band-1: #ef5350;
+  --card-band-2: #b71c1c;
+  --card-pill: #c62828;
+  --card-arch: #f48580;
+}
+
+.animal-card.tone-sold {
+  --card-band-1: #3b82f6;
+  --card-band-2: #1e40af;
+  --card-pill: #2563eb;
+  --card-arch: #60a5fa;
+}

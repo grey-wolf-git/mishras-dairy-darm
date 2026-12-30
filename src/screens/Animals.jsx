@@ -185,17 +185,24 @@ export default function Animals() {
             const age = ageFromDob(a.dob, today)
             const ageText = age ? t('ageYearsMonths', { y: age.years, m: age.months }) : ''
             const name = a.name || `#${a.tagNo || '—'}`
-            // One tinted band colour per animal type, applied as CSS vars so
-            // every card shares the exact same layout (the reference design):
-            // coloured arch + small corner chip, overlapping round photo,
-            // pill badge, name, facts line, status pill.
-            const tone = a.type === 'buffalo' ? 'buffalo' : 'cow'
+            // The card's band tint follows the animal's health status:
+            // green = healthy, amber = needs care, red = died, blue = sold.
+            const statusTone =
+              a.status === 'needs_care'
+                ? 'care'
+                : a.status === 'died'
+                  ? 'died'
+                  : a.status === 'sold'
+                    ? 'sold'
+                    : a.status === 'ill'
+                      ? 'ill'
+                      : 'healthy'
 
             return (
               <button
                 key={a.id}
                 type="button"
-                className={`animal-card tone-${tone}`}
+                className={`animal-card tone-${statusTone}`}
                 title={name}
                 aria-label={name}
                 onClick={() => setSelectedId(a.id)}
