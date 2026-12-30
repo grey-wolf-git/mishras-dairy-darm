@@ -185,18 +185,34 @@ export default function Animals() {
             const age = ageFromDob(a.dob, today)
             const ageText = age ? t('ageYearsMonths', { y: age.years, m: age.months }) : ''
             const name = a.name || `#${a.tagNo || '—'}`
+            // One tinted band colour per animal type, applied as CSS vars so
+            // every card shares the exact same layout (the reference design):
+            // coloured arch + small corner chip, overlapping round photo,
+            // pill badge, name, facts line, status pill.
+            const tone = a.type === 'buffalo' ? 'buffalo' : 'cow'
 
             return (
               <button
                 key={a.id}
                 type="button"
-                className="animal-card"
+                className={`animal-card tone-${tone}`}
                 title={name}
+                aria-label={name}
                 onClick={() => setSelectedId(a.id)}
               >
-                {/* Photo band: the real picture when there is one, the type's
-                    glyph on a soft green tile otherwise. */}
-                <span className={`animal-card-photo${a.photo ? ' has-photo' : ''}`}>
+                {/* Coloured top arch with a small corner chip */}
+                <span className="animal-card-top">
+                  <span className="animal-card-chip">
+                    {state.lactating
+                      ? t('lactating')
+                      : state.pregnant
+                        ? t('pregnant')
+                        : t(typeLabelKey(a))}
+                  </span>
+                </span>
+
+                {/* Round photo overlapping the arch, like the reference */}
+                <span className={`animal-card-avatar${a.photo ? ' has-photo' : ''}`}>
                   {a.photo ? (
                     <img src={a.photo} alt="" />
                   ) : (
@@ -208,37 +224,19 @@ export default function Animals() {
                     className={`animal-card-status is-${a.status || 'healthy'}`}
                     aria-hidden="true"
                   />
-                  {(state.lactating || state.pregnant || state.flags.length > 0) && (
-                    <span className="animal-card-tags">
-                      {state.lactating && (
-                        <span className="card-tag">
-                          <MilkIcon size={9} />
-                          {t('lactating')}
-                        </span>
-                      )}
-                      {state.pregnant && (
-                        <span className="card-tag pregnant">{t('pregnant')}</span>
-                      )}
-                      {state.flags.includes('calving_soon') && (
-                        <span className="card-tag flag">{t('closeToCalving')}</span>
-                      )}
-                      {state.flags.includes('dry_off_due') && (
-                        <span className="card-tag flag">{t('dueForDryOff')}</span>
-                      )}
-                    </span>
-                  )}
                 </span>
 
                 <span className="animal-card-body">
                   <span className="animal-card-name">{name}</span>
                   <span className="animal-card-facts">
-                    <span>{ageText || t(typeLabelKey(a))}</span>
-                    {ageText && <span>{t(typeLabelKey(a))}</span>}
+                    {[a.tagNo ? `#${a.tagNo}` : '', ageText, t(typeLabelKey(a))]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
-
-                  <span className="animal-card-badges">
+                  <span className="animal-card-pill">
                     <StatusBadge status={a.status} />
                   </span>
+                  <span className="animal-card-cta">{t('viewDetails')}</span>
                 </span>
               </button>
             )

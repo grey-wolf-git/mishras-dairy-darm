@@ -158,6 +158,7 @@ export const strings = {
   countsInProfit: { hi: 'मुनाफ़े में जुड़ेगा', en: 'counted in profit' },
   editAnimal: { hi: 'पशु बदलें', en: 'Edit animal' },
   animalOverview: { hi: 'जानकारी', en: 'Overview' },
+  viewDetails: { hi: 'देखें', en: 'View' },
   editDetails: { hi: 'जानकारी बदलें', en: 'Edit details' },
   swipeToEdit: {
     hi: 'जानकारी बदलने के लिए अगले पेज पर स्वाइप करें।',

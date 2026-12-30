@@ -8824,3 +8824,361 @@ button.btn:active {
     font-size: 0.88rem;
   }
 }
+
+/* ---------- Animal cards: reference design (coloured arch, overlapping photo) ----------
+   Every card uses the exact same layout, modelled on the supplied reference:
+   - a coloured top arch with a small corner chip (one tint per animal type:
+     violet for cows, pink/magenta for buffalo)
+   - a round photo circle overlapping the bottom edge of the arch, with a
+     soft ring and shadow
+   - a pill badge, the animal's name, a single facts line and the birth date
+     / tag line in the tidy body below.
+   The card is a white rounded tile with a soft shadow and a gentle lift on
+   press; the details live in the popup on tap. */
+.animal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(30, 20, 60, 0.06),
+    0 8px 20px rgba(40, 25, 80, 0.1);
+  overflow: hidden;
+  transition: transform 0.14s ease, box-shadow 0.18s ease;
+}
+
+.animal-card:active {
+  transform: scale(0.965);
+  box-shadow: 0 1px 2px rgba(30, 20, 60, 0.08), 0 3px 10px rgba(40, 25, 80, 0.12);
+}
+
+/* Per-type band tints */
+.animal-card.tone-cow {
+  --card-band-1: #8b2fe0;
+  --card-band-2: #6a1bc4;
+  --card-pill: #7c22d6;
+  --card-arch: #9b45ec;
+}
+
+.animal-card.tone-buffalo {
+  --card-band-1: #e028c8;
+  --card-band-2: #c01aa9;
+  --card-pill: #d423bd;
+  --card-arch: #ee4fd8;
+}
+
+/* Coloured arch: rounded top corners, a big soft circle glow inside, and a
+   curved bottom edge that the round photo overlaps. */
+.animal-card-top {
+  position: relative;
+  flex: 0 0 auto;
+  height: 74px;
+  /* Top corners match the card; the bottom-right swings up in a big curve,
+     the cut seen in the reference card. */
+  border-radius: 20px 20px 48px 0 / 20px 20px 58px 0;
+  background: linear-gradient(155deg, var(--card-band-1), var(--card-band-2));
+  overflow: hidden;
+}
+
+/* The inner light disc offset left, like the mock's big circle highlight */
+.animal-card-top::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  top: 46%;
+  width: 104px;
+  height: 104px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--card-arch);
+  opacity: 0.9;
+}
+
+
+
+.animal-card-chip {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  z-index: 2;
+  max-width: 78%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 2px 10px 2px 8px;
+  border-radius: 0 7px 7px 0;
+  background: #ffffff;
+  color: #2c2440;
+  font-size: 0.55rem;
+  font-weight: 750;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 3px rgba(20, 10, 40, 0.16);
+}
+
+/* Round photo, centred and overlapping the arch's bottom edge */
+.animal-card-avatar {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  z-index: 3;
+  width: 72px;
+  height: 72px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: linear-gradient(160deg, #f6f8f4, #e4eee0);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(30, 20, 60, 0.22);
+}
+
+.animal-card-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.animal-card-avatar .animal-card-emoji {
+  position: static;
+  inset: auto;
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(20, 40, 20, 0.14));
+}
+
+.animal-card-status {
+  position: absolute;
+  top: auto;
+  left: auto;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  background: var(--green-500);
+  z-index: 4;
+}
+
+.animal-card-status.is-ill {
+  background: var(--red-600);
+}
+.animal-card-status.is-needs_care {
+  background: var(--amber-500);
+}
+.animal-card-status.is-sold,
+.animal-card-status.is-died {
+  background: #8f8b7e;
+}
+
+/* Body: pill badge, name, facts line */
+.animal-card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 52px 8px 10px;
+  min-width: 0;
+  text-align: center;
+}
+
+.animal-card-badges {
+  display: block;
+  margin: 0 0 2px;
+  align-self: center;
+  min-height: 0;
+  max-width: 100%;
+}
+
+.animal-card .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--card-pill);
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 750;
+  line-height: 1.3;
+  box-shadow: 0 2px 6px rgba(80, 30, 160, 0.28);
+}
+
+.animal-card .badge.ill {
+  background: #c0392b;
+}
+.animal-card .badge.needs_care {
+  background: #d97706;
+}
+
+.animal-card-name {
+  width: 100%;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: #1d1b2e;
+  overflow-wrap: anywhere;
+}
+
+.animal-card-facts {
+  width: 100%;
+  display: block;
+  text-align: center;
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: #6b6880;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Slightly tighter on short phones so the 3x3 grid still fits one screen */
+@media (max-height: 700px) {
+  .animal-card-top {
+    height: 52px;
+  }
+
+  .animal-card-avatar {
+    top: 30px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .animal-card-body {
+    padding: 26px 6px 6px;
+    gap: 1px;
+  }
+
+  .animal-card-name {
+    font-size: 0.8rem;
+  }
+
+  .animal-card-facts {
+    font-size: 0.54rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .animal-card-facts {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .animal-card-body {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
+
+/* Reference layout polish: name first, then the facts line, a centred colour
+   pill (health status) and a small bottom CTA chip, exactly like the mock. */
+.animal-card-body {
+  padding: 34px 8px 10px;
+  gap: 3px;
+  justify-content: flex-start;
+}
+
+.animal-card-badges {
+  display: none;
+}
+
+.animal-card-pill {
+  margin-top: 3px;
+  align-self: center;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.animal-card-pill .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--card-pill);
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 750;
+  line-height: 1.3;
+  box-shadow: 0 2px 6px rgba(80, 30, 160, 0.25);
+}
+
+.animal-card-pill .badge.ill {
+  background: #c0392b;
+}
+
+.animal-card-pill .badge.needs_care {
+  background: #d97706;
+}
+
+.animal-card-cta {
+  margin-top: auto;
+  align-self: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--card-pill);
+  color: #fff;
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  box-shadow: 0 2px 6px rgba(80, 30, 160, 0.22);
+}
+
+@media (max-height: 700px) {
+  .animal-card-body {
+    padding: 42px 6px 6px;
+    gap: 2px;
+  }
+
+  .animal-card-top {
+    height: 58px;
+  }
+
+  .animal-card-avatar {
+    top: 22px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .animal-card-avatar .animal-card-emoji {
+    font-size: 1.6rem;
+  }
+
+  .animal-card-pill {
+    margin-top: 2px;
+  }
+
+  .animal-card-cta {
+    padding: 2px 8px;
+    font-size: 0.48rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .animal-card-cta {
+    display: none;
+  }
+}
