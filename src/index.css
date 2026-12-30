@@ -9455,3 +9455,23 @@ button.btn:active {
 .animal-card-pill {
   display: none;
 }
+
+/* Card body after dropping the facts line and View CTA: just the name and
+   the health-status line, centred with even breathing room so the cards
+   stay compact and tidy. */
+.animal-card-body {
+  padding: 44px 8px 14px;
+  gap: 5px;
+  justify-content: flex-start;
+}
+
+.animal-card-statusline {
+  margin-top: 2px;
+}
+
+@media (max-height: 700px) {
+  .animal-card-body {
+    padding: 36px 6px 8px;
+    gap: 3px;
+  }
+}

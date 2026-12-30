@@ -205,8 +205,8 @@ export default function Animals() {
                 <span className="animal-card-top">
                   <span className="animal-card-chip">{t(typeLabelKey(a))}</span>
                   {a.tagNo && (
-                    <span className="animal-card-id" aria-label={`#${a.tagNo}`}>
-                      #{a.tagNo}
+                    <span className="animal-card-id" aria-label={String(a.tagNo)}>
+                      {a.tagNo}
                     </span>
                   )}
                 </span>
@@ -228,9 +228,6 @@ export default function Animals() {
 
                 <span className="animal-card-body">
                   <span className="animal-card-name">{name}</span>
-                  <span className="animal-card-facts">
-                    {[a.breed, ageText].filter(Boolean).join(' · ')}
-                  </span>
                   <span className={`animal-card-statusline is-${a.status || 'healthy'}`}>
                     <span className="animal-card-statusdot" aria-hidden="true" />
                     <span className="animal-card-statustext">
@@ -247,7 +244,6 @@ export default function Animals() {
                       )}
                     </span>
                   </span>
-                  <span className="animal-card-cta">{t('viewDetails')}</span>
                 </span>
               </button>
             )
