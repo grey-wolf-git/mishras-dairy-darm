@@ -252,29 +252,6 @@ export function HourglassIcon(props) {
   )
 }
 
-/** A calf/suckling marker for a mother link. */
-export function MotherIcon(props) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="8" r="3.6" />
-      <path d="M4.8 20.5a7.2 7.2 0 0 1 14.4 0" />
-    </Svg>
-  )
-}
-
-/** Scale/balance — average rate per litre. */
-export function ScaleIcon(props) {
-  return (
-    <Svg {...props}>
-      <path d="M12 4v16" />
-      <path d="M7 20.5h10" />
-      <path d="M4.5 7.5h15" />
-      <path d="M4.5 7.5 2 14h5L4.5 7.5Z" />
-      <path d="M19.5 7.5 17 14h5l-2.5-6.5Z" />
-    </Svg>
-  )
-}
-
 /** Sun — morning milking. */
 export function SunIcon(props) {
   return (
@@ -357,11 +334,3 @@ export function UserIcon(props) {
   )
 }
 
-/** A small dot, for chart legends. Solid by design. */
-export function Dot({ size = 8, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 8 8" aria-hidden="true" focusable="false">
-      <circle cx="4" cy="4" r="4" fill={color} />
-    </svg>
-  )
-}

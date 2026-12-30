@@ -9,14 +9,6 @@ import { firestoreRepo } from './firestore'
 export const repo = isConfigured ? firestoreRepo : demoRepo
 export const isDemo = !isConfigured
 
-export const COLLECTIONS = {
-  animals: 'animals',
-  milk: 'milk',
-  expenses: 'expenses',
-  income: 'income',
-  settings: 'settings',
-}
-
 // --- date helpers shared by every screen -------------------------------
 // Store dates as 'YYYY-MM-DD' strings: they sort lexicographically, which is
 // exactly what Firestore range queries want, and they are timezone-stable
@@ -34,30 +26,6 @@ export function monthBounds(year, monthIndex) {
   const lastDay = new Date(year, monthIndex + 1, 0).getDate()
   const last = `${year}-${p(monthIndex + 1)}-${p(lastDay)}`
   return [first, last]
-}
-
-export function currentMonthBounds() {
-  const now = new Date()
-  return monthBounds(now.getFullYear(), now.getMonth())
-}
-
-/** Whole calendar year: ['2026-01-01', '2026-12-31']. */
-export function yearBounds(year) {
-  return [`${year}-01-01`, `${year}-12-31`]
-}
-
-/**
- * A period for reporting. `offset` shifts backwards from the current one:
- *   { kind: 'month', offset: 0 }  -> this month
- *   { kind: 'month', offset: -2 } -> two months ago
- *   { kind: 'year',  offset: 0 }  -> this year
- */
-export function boundsFor({ kind, offset }) {
-  const now = new Date()
-  if (kind === 'year') {
-    return yearBounds(now.getFullYear() + offset)
-  }
-  return monthBounds(now.getFullYear(), now.getMonth() + offset)
 }
 
 export function formatDate(iso, lang) {

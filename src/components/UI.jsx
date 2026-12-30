@@ -8,7 +8,6 @@ import {
   ChevronRightIcon,
   CloseIcon,
   HourglassIcon,
-  MilkIcon,
   PlusIcon,
   SproutIcon,
 } from './icons'
@@ -213,22 +212,6 @@ export function SkeletonRows({ count = 4 }) {
   )
 }
 
-/** Stat tiles + list, for the Money-style screens. */
-export function SkeletonTiles({ count = 2 }) {
-  return (
-    <div className="stat-grid" role="status" aria-label="loading">
-      {Array.from({ length: count }, (_, i) => (
-        <div className="stat skeleton-tile" key={i}>
-          <Skeleton w="45%" h={12} r={6} />
-          <div style={{ marginTop: 10 }}>
-            <Skeleton w="70%" h={22} r={8} />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 /** Animal grid skeleton: nine photo cards in the 3x3 layout. */
 export function SkeletonAnimalGrid() {
   return (
@@ -394,27 +377,6 @@ export function StatusBadge({ status }) {
   return (
     <span className={`badge ${status || 'healthy'}`}>
       {t(map[status] ?? 'statusNeedsCare')}
-    </span>
-  )
-}
-
-/** Lactating / dry badge. */
-export function MilkBadge({ lactating }) {
-  const { t } = useApp()
-  return (
-    <span className={`badge ${lactating ? 'lactating' : 'dry'}`}>
-      {lactating && <MilkIcon size={12} />}
-      {lactating ? t('lactating') : t('notLactating')}
-    </span>
-  )
-}
-
-/** Pregnant / open badge. */
-export function PregnancyBadge({ pregnant }) {
-  const { t } = useApp()
-  return (
-    <span className={`badge ${pregnant ? 'pregnant' : 'open'}`}>
-      {pregnant ? t('pregnant') : t('notPregnant')}
     </span>
   )
 }

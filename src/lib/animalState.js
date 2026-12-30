@@ -9,7 +9,7 @@ import { CALVING_SOON_DAYS, DRY_OFF_DAYS_BEFORE_CALVING } from '../constants'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** Whole days from `from` to `to` (both 'YYYY-MM-DD'). Negative if past. */
-export function daysBetween(from, to) {
+function daysBetween(from, to) {
   if (!from || !to) return null
   const [y1, m1, d1] = from.split('-').map(Number)
   const [y2, m2, d2] = to.split('-').map(Number)
@@ -27,7 +27,7 @@ export function minusDays(iso, days) {
 }
 
 /** Add days to a 'YYYY-MM-DD' string. */
-export function plusDays(iso, days) {
+function plusDays(iso, days) {
   if (!iso) return ''
   const [y, m, d] = iso.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d) + days * DAY_MS)
@@ -37,13 +37,13 @@ export function plusDays(iso, days) {
 // A cow carries for about 283 days and a buffalo for about 310. The farm
 // keeps only these two, so the expected calving date is predicted from the
 // pregnancy (service) date with the right one of the two.
-export const GESTATION_DAYS = { cow: 283, buffalo: 310 }
+const GESTATION_DAYS = { cow: 283, buffalo: 310 }
 
 // A cow/buffalo comes back into heat roughly every three weeks, and the farm
 // deworms about every three months. Both are steady rules of thumb, so the
 // next date is derived from the last one the farmer recorded.
-export const HEAT_CYCLE_DAYS = 21
-export const DEWORM_INTERVAL_DAYS = 90
+const HEAT_CYCLE_DAYS = 21
+const DEWORM_INTERVAL_DAYS = 90
 
 /** Next expected heat, about three weeks after the last one recorded. */
 export function nextHeatDate(lastHeat) {

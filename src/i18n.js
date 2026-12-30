@@ -33,10 +33,6 @@ export const strings = {
     hi: 'इंटरनेट नहीं है — जानकारी फ़ोन में सेव हो रही है, बाद में अपने आप भेज दी जाएगी।',
     en: 'No internet — saving on this phone, will sync automatically later.',
   },
-  offlineBannerSimple: {
-    hi: 'इंटरनेट नहीं है — जानकारी फ़ोन में सेव हो रही है, बाद में अपने आप भेज दी जाएगी।',
-    en: 'No internet. Saving on this phone — it will be sent later automatically.',
-  },
 
   // ---- nav ----
   navHome: { hi: 'होम', en: 'Home' },
@@ -73,8 +69,6 @@ export const strings = {
   morning: { hi: 'सुबह', en: 'Morning' },
   evening: { hi: 'शाम', en: 'Evening' },
   needsCare: { hi: 'ध्यान चाहिए', en: 'Needs care' },
-  thisMonthExpense: { hi: 'इस महीने का खर्च', en: 'Spent this month' },
-  thisMonthIncome: { hi: 'इस महीने की आमदनी', en: 'Earned this month' },
   quickAddMilk: { hi: 'दूध दर्ज करें', en: 'Add milk' },
   quickAddExpense: { hi: 'खर्च दर्ज करें', en: 'Add expense' },
   quickAddAnimal: { hi: 'नया पशु', en: 'New animal' },
@@ -107,7 +101,6 @@ export const strings = {
     en: 'No milk recorded this year.',
   },
   yearTotal: { hi: 'इस साल', en: 'This year' },
-  dayShort: { hi: 'दिन', en: 'day' },
   // Short weekday letters for the chart axis. Devanagari initials are used
   // rather than transliterations, so they match the language of the screen.
   wdSun: { hi: 'रवि', en: 'Sun' },
@@ -147,18 +140,12 @@ export const strings = {
   // ---- purchase info (informational, never counted in profit) ----
   groupAnimal: { hi: 'पशु की जानकारी', en: 'Animal' },
   groupMilk: { hi: 'दूध और प्रजनन', en: 'Milk & breeding' },
-  groupMoney: { hi: 'पैसे की जानकारी', en: 'Money' },
   acquiredHow: { hi: 'पशु कैसे आया', en: 'How acquired' },
   acquiredBought: { hi: 'खरीदा', en: 'Bought' },
   acquiredBorn: { hi: 'यहाँ पैदा हुआ', en: 'Born here' },
-  bornHint: {
-    hi: 'यहाँ पैदा हुआ पशु — कोई खरीद खर्च नहीं।',
-    en: 'Born on the farm — no purchase cost.',
-  },
   countsInProfit: { hi: 'मुनाफ़े में जुड़ेगा', en: 'counted in profit' },
   editAnimal: { hi: 'पशु बदलें', en: 'Edit animal' },
   animalOverview: { hi: 'जानकारी', en: 'Overview' },
-  viewDetails: { hi: 'देखें', en: 'View' },
   editDetails: { hi: 'जानकारी बदलें', en: 'Edit details' },
   swipeToEdit: {
     hi: 'जानकारी बदलने के लिए अगले पेज पर स्वाइप करें।',
@@ -166,20 +153,11 @@ export const strings = {
   },
   purchaseCost: { hi: 'पशु खरीद', en: 'Animal purchases' },
   totalPurchaseCost: { hi: 'कुल खरीद लागत', en: 'Total purchase cost' },
-  investmentNote: {
-    hi: 'पशु खरीदने का पैसा लागत में जुड़ा है, इसलिए मुनाफ़ा सही दिखेगा।',
-    en: 'Money spent buying animals is counted as cost, so profit is accurate.',
-  },
   purchaseInfo: { hi: 'खरीद की जानकारी', en: 'Purchase details' },
   calvingDetails: { hi: 'बच्चे की जानकारी', en: 'Calving details' },
   moreInfo: { hi: 'और जानकारी', en: 'More details' },
   purchasePrice: { hi: 'खरीद की कीमत (₹)', en: 'Purchase price (₹)' },
   purchaseDate: { hi: 'खरीद की तारीख', en: 'Purchase date' },
-  notInProfit: { hi: 'मुनाफ़े में नहीं जुड़ेगा', en: 'not counted in profit' },
-  purchaseHint: {
-    hi: 'यह सिर्फ़ जानकारी के लिए है — पशु खरीदने का पैसा महीने के खर्च या मुनाफ़े में नहीं जुड़ेगा।',
-    en: 'This is for information only — the purchase price is never added to monthly expenses or profit.',
-  },
 
   // ---- destructive actions, stated plainly ----
   deleteAnimal: { hi: 'यह पशु हमेशा के लिए हटाएँ', en: 'Delete this animal permanently' },
@@ -219,23 +197,19 @@ export const strings = {
   no: { hi: 'नहीं', en: 'No' },
   pregnantSince: { hi: 'गर्भ ठहरने की तारीख', en: 'Pregnancy date' },
   predictedCalving: { hi: 'अनुमानित बच्चा तारीख', en: 'Predicted delivery' },
-  expectedCalving: { hi: 'बच्चा होने की संभावित तारीख', en: 'Expected calving' },
   daysToCalving: { hi: 'दिन बाकी', en: 'days to go' },
   lastCalving: { hi: 'पिछला बच्चा', en: 'Last calving' },
   lactationNo: { hi: 'कौन-सा बच्चा (लैक्टेशन)', en: 'Lactation number' },
   // ---- AI, heat & deworming (breeding / health record) ----
-  aiDetails: { hi: 'AI की जानकारी', en: 'AI details' },
   aiDate: { hi: 'AI तारीख', en: 'AI date' },
   aiCount: { hi: 'कितनी बार', en: 'Attempts' },
   aiBull: { hi: 'बीज / साँड़', en: 'Bull / semen' },
   aiBullPlaceholder: { hi: 'जैसे HF, मुर्रा', en: 'e.g. HF, Murrah' },
   lastHeat: { hi: 'पिछली गर्मी', en: 'Last heat' },
   nextHeat: { hi: 'अगली गर्मी', en: 'Next heat' },
-  deworming: { hi: 'डीवॉर्मिंग', en: 'Deworming' },
   dewormedOn: { hi: 'डीवॉर्मिंग तारीख', en: 'Dewormed on' },
   nextDeworm: { hi: 'अगली डीवॉर्मिंग', en: 'Next deworming' },
   // ---- photo ----
-  photo: { hi: 'फ़ोटो', en: 'Photo' },
   addPhoto: { hi: 'फ़ोटो जोड़ें', en: 'Add photo' },
   changePhoto: { hi: 'फ़ोटो बदलें', en: 'Change photo' },
   removePhoto: { hi: 'फ़ोटो हटाएँ', en: 'Remove photo' },
@@ -251,7 +225,6 @@ export const strings = {
   lifetimeMilk: { hi: 'कुल दूध', en: 'Total milk' },
   activeAnimals: { hi: 'सक्रिय पशु', en: 'Active animals' },
   filterByStatus: { hi: 'स्थिति से छाँटें', en: 'Filter by status' },
-  markStatus: { hi: 'स्थिति बदलें', en: 'Change status' },
 
   // ---- milk ----
   milk: { hi: 'दूध', en: 'Milk' },
@@ -262,7 +235,6 @@ export const strings = {
   snf: { hi: 'एसएनएफ', en: 'SNF' },
   rate: { hi: 'भाव (₹/ली)', en: 'Rate (₹/L)' },
   amount: { hi: 'रकम', en: 'Amount' },
-  fatRateBuyer: { hi: 'फैट, भाव और खरीदार', en: 'Fat, rate & buyer' },
   soldTo: { hi: 'किसे बेचा', en: 'Sold to' },
   bulkShort: { hi: 'कुल', en: 'Total' },
   perAnimalShort: { hi: 'अलग', en: 'Separate' },
@@ -272,16 +244,11 @@ export const strings = {
   sold: { hi: 'बेचा', en: 'Sold' },
   milkSaved: { hi: 'दूध सेव हो गया', en: 'Milk saved' },
   selectAnimal: { hi: 'पशु चुनें', en: 'Select animal' },
-  noMilkYet: { hi: 'आज का दूध दर्ज नहीं है', en: 'No milk recorded today' },
   milkRecords: { hi: 'दूध का पूरा रिकॉर्ड', en: 'All milk records' },
   oldRecords: { hi: 'पुराना रिकॉर्ड', en: 'Old records' },
   milkSeparate: { hi: 'दूध अलग-अलग', en: 'Separate milk' },
   noEntryYet: { hi: 'कोई एंट्री नहीं', en: 'No entries yet' },
   animal: { hi: 'पशु', en: 'Animal' },
-  rateShort: { hi: 'भाव', en: 'Rate' },
-  addRow: { hi: 'पंक्ति जोड़ें', en: 'Add row' },
-  rows: { hi: 'पंक्तियाँ', en: 'rows' },
-  allRecords: { hi: 'पुराना रिकॉर्ड', en: 'Past records' },
   // date range control
   presetToday: { hi: 'आज', en: 'Today' },
   presetYesterday: { hi: 'कल', en: 'Yesterday' },
@@ -298,7 +265,6 @@ export const strings = {
   to: { hi: 'तक', en: 'To' },
   done: { hi: 'ठीक है', en: 'Done' },
   deleting: { hi: 'हट रहा है…', en: 'Deleting…' },
-  byDay: { hi: 'दिन से', en: 'By day' },
   allAnimals: { hi: 'सभी पशु', en: 'All animals' },
   whichAnimal: { hi: 'किस पशु का दूध', en: 'Which animal' },
   search: { hi: 'खोजें', en: 'Search' },
@@ -359,14 +325,10 @@ export const strings = {
 
   // ---- reports ----
   reports: { hi: 'रिपोर्ट', en: 'Reports' },
-  allTime: { hi: 'अब तक का हिसाब', en: 'All time' },
-  total: { hi: 'कुल', en: 'Total' },
   totalIncome: { hi: 'कुल आमदनी', en: 'Total income' },
   totalExpense: { hi: 'कुल खर्च', en: 'Total expense' },
   thisMonth: { hi: 'इस महीने', en: 'This month' },
   lastMonth: { hi: 'पिछले महीने', en: 'Last month' },
-  byMonth: { hi: 'महीने से', en: 'By month' },
-  byYear: { hi: 'साल से', en: 'By year' },
   thisYear: { hi: 'इस साल', en: 'This year' },
   lastYear: { hi: 'पिछले साल', en: 'Last year' },
   filterByAnimal: { hi: 'किस पशु का हिसाब', en: 'Whose numbers' },
@@ -375,10 +337,6 @@ export const strings = {
   tabMilk: { hi: 'दूध', en: 'Milk' },
   milkIncome: { hi: 'दूध की आमदनी', en: 'Milk income' },
   countedAnimals: { hi: 'कुल पशु', en: 'Animals' },
-  tabExpenses: { hi: 'खर्च', en: 'Expenses' },
-  profitView: { hi: 'मुनाफ़ा कैसे देखें', en: 'Profit view' },
-  overallProfit: { hi: 'कुल मुनाफ़ा', en: 'Overall profit' },
-  byAnimal: { hi: 'पशु के हिसाब से', en: 'By animal' },
   wholeFarm: { hi: 'पूरा फार्म', en: 'Whole farm' },
   milkPeriod: { hi: 'दूध', en: 'Milk' },
   sharedShare: { hi: 'साझा हिस्सा', en: 'shared share' },
@@ -466,8 +424,6 @@ export const strings = {
   milkByAnimal: { hi: 'हर पशु का दूध', en: 'Milk per animal' },
   noAnimalsWithMilk: { hi: 'इस अवधि में किसी पशु का दूध नहीं', en: 'No milk per animal in this period' },
   sortedByProfit: { hi: 'मुनाफ़े के क्रम में', en: 'Sorted by profit' },
-  showAll: { hi: 'सब दिखाएँ', en: 'Show all' },
-  showLess: { hi: 'कम दिखाएँ', en: 'Show less' },
   // Page names inside a Reports tab (the tab has more than one screenful, so
   // its cards are split across pages instead of scrolling).
   pageOverview: { hi: 'सारांश', en: 'Overview' },
@@ -511,16 +467,7 @@ export const strings = {
     en: 'This is the name shown in the app.',
   },
   phone: { hi: 'मोबाइल नंबर', en: 'Phone' },
-  role: { hi: 'भूमिका', en: 'Role' },
-  roleOwner: { hi: 'मालिक', en: 'Owner' },
-  roleWorker: { hi: 'मज़दूर', en: 'Worker' },
-  roleSuperOwnerHint: {
-    hi: 'सुपर मालिक सब कुछ कर सकता है — लोग जोड़ना, भूमिका बदलना और पशु हटाना भी।',
-    en: 'A super owner can do everything, including managing people and deleting animals.',
-  },
   profileSaved: { hi: 'प्रोफ़ाइल सेव हो गई', en: 'Profile saved' },
-  saved: { hi: 'सेव हो गया', en: 'Saved' },
-  deleted: { hi: 'हटा दिया गया', en: 'Deleted' },
   animalSaved: { hi: 'पशु सेव हो गया', en: 'Animal saved' },
   animalDeleted: { hi: 'पशु हटा दिया गया', en: 'Animal deleted' },
   moneySaved: { hi: 'हिसाब सेव हो गया', en: 'Entry saved' },
@@ -537,13 +484,7 @@ export const strings = {
     en: 'Only the owner can add or change people.',
   },
   noUsersYet: { hi: 'अभी कोई और नहीं', en: 'Nobody else yet' },
-  addUserHint: {
-    hi: 'नया व्यक्ति जोड़ें — उसे ऊपर “+ नया व्यक्ति” से जोड़ सकते हैं।',
-    en: 'Add someone with the “+ Add person” button above.',
-  },
   you: { hi: 'आप', en: 'you' },
-  changeRole: { hi: 'भूमिका बदलें', en: 'Change role' },
-  roleChanged: { hi: 'भूमिका बदल गई', en: 'Role changed' },
 
   // ---- people management (owner) ----
   addPerson: { hi: 'नया व्यक्ति', en: 'Add person' },
@@ -574,10 +515,6 @@ export const strings = {
     hi: 'पासवर्ड कम से कम 6 अक्षर का हो।',
     en: 'Password must be at least 6 characters.',
   },
-  errLoginExistsWrongPassword: {
-    hi: 'इस नंबर का लॉग इन पहले से बना है, पर पासवर्ड अलग है। वही पासवर्ड डालें जो पहले दिया था — तब यह व्यक्ति फिर जुड़ जाएगा।',
-    en: 'This number already has a login, but with a different password. Enter the password used before and the person will be re-added.',
-  },
   errProfileBlocked: {
     hi: 'लॉग इन बन गया पर उसकी प्रोफ़ाइल सेव नहीं हो सकी। मालिक से कहें कि Firestore के नियम (rules) अपडेट करें।',
     en: 'The login was created but its profile could not be saved. Ask the owner to update the Firestore rules.',
@@ -604,10 +541,6 @@ export const strings = {
   claimOwnerFailed: {
     hi: 'मालिक नहीं बन सका। दोबारा कोशिश करें या मदद लें।',
     en: 'Could not claim ownership. Try again or get help.',
-  },
-  removeLoginNote: {
-    hi: 'हटाने पर उसका हिसाब सुरक्षित रहता है।',
-    en: 'Their records are kept after removal.',
   },
 }
 

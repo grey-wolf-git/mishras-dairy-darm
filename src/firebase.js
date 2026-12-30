@@ -46,7 +46,7 @@ if (isConfigured) {
   })
 }
 
-export { app, auth, db }
+export { auth, db }
 
 
 /**

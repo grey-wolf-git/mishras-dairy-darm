@@ -44,11 +44,7 @@
 
 :root {
   /* ---- Brand palette ---- */
-  --brand-green: #015922; /* deep forest - primary */
-  --brand-green-mid: #026d23;
-  --brand-green-lite: #088f31;
   --brand-cream: #fcf9ee; /* warm paper cream */
-  --brand-cream-deep: #f4eee0;
   --brand-gold: #b9962f; /* seal gold */
 
   /* Aliases used across the app so one change repaints everything. */
@@ -66,12 +62,10 @@
   --amber-100: #fde8c0;
   --amber-50: #fdf6e6;
 
-  --red-700: #8c2b25;
   --red-600: #a8332c;
   --red-100: #f8d9d6;
   --red-50: #fbeeec;
 
-  --blue-700: #1f4763;
   --blue-600: #2a5c7a;
   --blue-100: #d3e4ef;
   --blue-50: #eef4f8;
@@ -86,10 +80,6 @@
   --text: #1c2a1a;
   --text-soft: #6a6857;
   --text-faint: #9d9883;
-
-  --gold: var(--brand-gold);
-  --header-cream: var(--brand-cream);
-  --bark: #2f2416;
 
   /* Optical type: tight tracking on big numbers, generous line-height on body. */
   --tracking-tight: -0.02em;
@@ -109,8 +99,6 @@
   --shadow-md: 0 2px 4px rgba(48, 42, 25, 0.05), 0 8px 22px rgba(48, 42, 25, 0.075);
   --shadow-lg: 0 12px 36px rgba(28, 42, 26, 0.18);
   --shadow-green: 0 4px 14px rgba(1, 89, 34, 0.22);
-
-  --tap: 48px;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -395,41 +383,6 @@ a {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07), 0 3px 14px rgba(0, 40, 18, 0.22);
 }
 
-.brand-link {
-  display: flex;
-  align-items: center;
-  flex: 0 1 auto;
-  min-width: 0;
-  text-decoration: none;
-}
-
-.brand-logo {
-  height: 38px;
-  width: auto;
-  max-width: 100%;
-  display: block;
-}
-
-.header-nav {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 0 0 auto;
-}
-
-.nav-link {
-  color: rgba(252, 249, 238, 0.8);
-  text-decoration: none;
-  border-radius: var(--radius-xs);
-  width: 40px;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.18s ease, background-color 0.18s ease;
-}
-
 .nav-icon {
   display: inline-flex;
   align-items: center;
@@ -437,45 +390,11 @@ a {
   line-height: 1;
 }
 
-.nav-link:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.nav-link[aria-current='page'] {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.15);
-}
-
 @media (max-width: 559px) {
   .header {
     padding-left: 14px;
     padding-right: 12px;
     gap: 10px;
-  }
-
-  .brand-logo {
-    height: 32px;
-  }
-
-  .nav-link {
-    width: 38px;
-    height: 38px;
-  }
-}
-
-@media (max-width: 379px) {
-  .brand-logo {
-    height: 28px;
-  }
-
-  .header-nav {
-    gap: 0;
-  }
-
-  .nav-link {
-    width: 34px;
-    height: 34px;
   }
 }
 
@@ -2386,38 +2305,6 @@ a {
    and the derived reminders. They live on the photo rather than in the body
    so every card's text block is the same three lines and the picture bands
    line up across a row. */
-.animal-card-tags {
-  position: absolute;
-  left: 5px;
-  right: 5px;
-  bottom: 5px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  max-height: 2.9em;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.animal-card-tags:empty {
-  display: none;
-}
-
-.card-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  flex: 0 0 auto;
-  padding: 1px 5px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--green-800);
-  font-size: 0.56rem;
-  font-weight: 750;
-  line-height: 1.4;
-  white-space: nowrap;
-  box-shadow: 0 1px 3px rgba(28, 42, 26, 0.16);
-}
 
 .card-tag.pregnant {
   color: #7e22ce;
@@ -2439,40 +2326,8 @@ a {
   text-overflow: ellipsis;
 }
 
-.animal-card-facts {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0 4px;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.7rem;
-  color: var(--text-soft);
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.animal-card-facts > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.animal-card-facts > span + span::before {
-  content: '·';
-  margin-right: 4px;
-  color: var(--text-faint);
-}
-
 /* One line: the health status. Every card carries it, so the body height is
    identical across a row and the picture bands align. */
-.animal-card-badges {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 3px;
-  margin-top: 1px;
-  min-height: 18px;
-  overflow: hidden;
-}
 
 .animal-card .badge {
   font-size: 0.6rem;
@@ -2497,27 +2352,14 @@ a {
     gap: 1px;
   }
 
-  .animal-card-facts {
-    display: none;
-  }
-
   .animal-card-name {
     font-size: 0.82rem;
-  }
-
-  .animal-card-badges {
-    min-height: 16px;
   }
 }
 
 /* On the shortest phones the photo band is only ~40px tall, so the state
    chips over it would bury the animal itself. The card keeps the health badge
    and the popup carries the full state. */
-@media (max-height: 640px) {
-  .animal-card-tags {
-    display: none;
-  }
-}
 
 @media (max-width: 359px) {
   .animal-grid {
@@ -2534,10 +2376,6 @@ a {
 
   .animal-card-name {
     font-size: 0.82rem;
-  }
-
-  .animal-card-facts {
-    font-size: 0.64rem;
   }
 }
 
@@ -2654,57 +2492,8 @@ a {
 
 /* ---------- bottom nav ---------- */
 
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  max-width: 620px;
-  margin: 0 auto;
-  background: rgba(255, 253, 248, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding-bottom: var(--safe-bottom);
-}
-
-.bottom-nav a {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: 4px 2px;
-  text-decoration: none;
-  color: var(--text-faint);
-  font-size: 0.68rem;
-  font-weight: 650;
-  transition: color 0.16s ease;
-}
-
-.bottom-nav a .nav-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 24px;
-  border-radius: var(--radius-pill);
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
 /* The active tab gets a soft pill behind the icon rather than only a colour
    change: colour alone is easy to miss on a phone in daylight. */
-.bottom-nav a.active {
-  color: var(--green-800);
-}
-
-.bottom-nav a.active .nav-icon {
-  background: var(--green-50);
-}
 
 /* ---------- empty state ---------- */
 
@@ -4155,13 +3944,6 @@ a {
   font-size: 0.7rem;
   font-weight: 500;
   color: var(--text-faint);
-}
-
-.report-show-all {
-  width: 100%;
-  margin-top: 8px;
-  min-height: 40px;
-  font-size: 0.8rem;
 }
 
 /* Slightly tighter KPI tiles when three are on one row. The grid stays two-up
@@ -5810,24 +5592,6 @@ a {
   animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-.animal-popup-photo {
-  position: relative;
-  flex: 0 0 auto;
-  width: 100%;
-  height: clamp(150px, 30vh, 230px);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: linear-gradient(160deg, var(--green-50), var(--green-100));
-}
-
-.animal-popup-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .animal-popup-emoji {
   font-size: 5.2rem;
   line-height: 1;
@@ -5866,19 +5630,6 @@ a {
 .animal-popup-icon-btn:active {
   background: rgba(20, 30, 18, 0.85);
   transform: scale(0.94);
-}
-
-.animal-popup-ribbon {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(20, 30, 18, 0.72);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.4;
 }
 
 .animal-popup-body {
@@ -5984,9 +5735,6 @@ a {
 }
 
 @media (max-height: 560px) {
-  .animal-popup-photo {
-    height: 110px;
-  }
 
   .animal-popup-emoji {
     font-size: 3.4rem;
@@ -6054,74 +5802,10 @@ a {
   pointer-events: none;
 }
 
-.nav-link {
-  border-radius: var(--radius-pill);
-  width: 42px;
-  height: 42px;
-  transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
-}
-
-.nav-link:active {
-  transform: scale(0.9);
-}
-
-.nav-link[aria-current='page'] {
-  background: rgba(255, 255, 255, 0.2);
-}
-
 /* ---- bottom navigation: floating pill bar (Material 3 navigation bar) ---- */
-.bottom-nav {
-  left: 12px;
-  right: 12px;
-  bottom: calc(10px + var(--safe-bottom));
-  max-width: 596px;
-  border: 1px solid rgba(1, 60, 25, 0.08);
-  border-radius: 26px;
-  background: rgba(255, 254, 250, 0.9);
-  backdrop-filter: blur(20px) saturate(1.35);
-  -webkit-backdrop-filter: blur(20px) saturate(1.35);
-  box-shadow:
-    0 1px 2px rgba(28, 42, 26, 0.06),
-    0 10px 30px rgba(20, 50, 28, 0.16);
-  padding: 6px 6px calc(6px + var(--safe-bottom));
-  gap: 2px;
-}
 
 .app-main {
   padding-bottom: calc(86px + var(--safe-bottom));
-}
-
-.bottom-nav a {
-  min-height: 54px;
-  border-radius: 20px;
-  gap: 1px;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  position: relative;
-  transition: color 0.18s ease, transform 0.12s ease;
-}
-
-.bottom-nav a:active {
-  transform: scale(0.94);
-}
-
-.bottom-nav a .nav-icon {
-  width: 46px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  transition: background-color 0.22s cubic-bezier(0.2, 0.8, 0.3, 1),
-    color 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-
-.bottom-nav a.active {
-  color: var(--green-800);
-}
-
-.bottom-nav a.active .nav-icon {
-  background: linear-gradient(160deg, var(--green-100), var(--green-50));
-  transform: translateY(-1px);
-  box-shadow: inset 0 0 0 1px rgba(1, 89, 34, 0.1);
 }
 
 /* ---- tonal cards ---- */
@@ -6569,11 +6253,6 @@ button.btn:active {
   flex-direction: column;
 }
 
-.skeleton-tile {
-  background: var(--surface);
-  border-color: var(--border);
-}
-
 .skeleton-grid {
   pointer-events: none;
 }
@@ -6803,20 +6482,6 @@ button.btn:active {
 @media (max-height: 880px) {
   .app-main {
     padding-bottom: calc(74px + var(--safe-bottom));
-  }
-
-  .bottom-nav {
-    bottom: calc(6px + var(--safe-bottom));
-    padding-top: 4px;
-    padding-bottom: 4px;
-  }
-
-  .bottom-nav a {
-    min-height: 48px;
-  }
-
-  .bottom-nav a .nav-icon {
-    height: 24px;
   }
 
   .dashboard-screen {
@@ -7095,16 +6760,6 @@ button.btn:active {
 @media (max-height: 620px) {
   .app-main {
     padding-bottom: calc(64px + var(--safe-bottom));
-  }
-
-  .bottom-nav {
-    bottom: calc(2px + var(--safe-bottom));
-    padding-top: 3px;
-    padding-bottom: 3px;
-  }
-
-  .bottom-nav a {
-    min-height: 40px;
   }
 
   .dashboard-screen {
@@ -7961,14 +7616,6 @@ button.btn:active {
    (bottom = gap + safe-bottom), so its own padding must NOT add safe-bottom
    again - doing both made the pill grow taller than the space the page
    reserves for it on phones with a gesture bar, which overlapped content. */
-.bottom-nav {
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-.bottom-nav a {
-  min-height: 60px;
-}
 
 .app-main {
   padding-bottom: calc(94px + var(--safe-bottom));
@@ -7979,14 +7626,6 @@ button.btn:active {
 }
 
 @media (max-height: 880px) {
-  .bottom-nav {
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
-
-  .bottom-nav a {
-    min-height: 54px;
-  }
 
   .app-main {
     padding-bottom: calc(82px + var(--safe-bottom));
@@ -7998,14 +7637,6 @@ button.btn:active {
 }
 
 @media (max-height: 700px) {
-  .bottom-nav {
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
-
-  .bottom-nav a {
-    min-height: 54px;
-  }
 
   .app-main {
     padding-bottom: calc(82px + var(--safe-bottom));
@@ -8013,15 +7644,6 @@ button.btn:active {
 }
 
 @media (max-height: 660px) {
-  .bottom-nav {
-    bottom: calc(4px + var(--safe-bottom));
-    padding-top: 4px;
-    padding-bottom: 4px;
-  }
-
-  .bottom-nav a {
-    min-height: 44px;
-  }
 
   .app-main {
     padding-bottom: calc(66px + var(--safe-bottom));
@@ -8081,21 +7703,6 @@ button.btn:active {
 }
 
 @media (max-height: 620px) {
-  .bottom-nav {
-    bottom: calc(2px + var(--safe-bottom));
-    padding-top: 3px;
-    padding-bottom: 3px;
-  }
-
-  .bottom-nav a {
-    min-height: 38px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-  }
-
-  .bottom-nav a .nav-icon {
-    height: 22px;
-  }
 
   .app-main {
     padding-bottom: calc(62px + var(--safe-bottom));
@@ -8200,9 +7807,6 @@ button.btn:active {
    The pill keeps its height, but the page reserves extra clearance so the
    last block never sits against (or under) it, and the glass is nearly
    opaque so scrolling content never shows through the bar. */
-.bottom-nav {
-  background: rgba(255, 254, 250, 0.97);
-}
 
 .app-main {
   padding-bottom: calc(108px + var(--safe-bottom));
@@ -8348,36 +7952,12 @@ button.btn:active {
    gesture area via safe-bottom padding. Its height is the link height plus
    its padding; .app-main reserves exactly that height (bar height + 8px
    gap) so page content always ends above the bar with a little clearance. */
-.bottom-nav {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-width: 620px;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  background: rgba(255, 254, 250, 0.98);
-  box-shadow: 0 -2px 14px rgba(20, 50, 28, 0.1);
-  padding: 6px 6px calc(6px + var(--safe-bottom));
-}
-
-.bottom-nav a {
-  min-height: 56px;
-  border-radius: 18px;
-}
 
 .app-main {
   padding-bottom: calc(76px + var(--safe-bottom));
 }
 
 @media (max-height: 880px) {
-  .bottom-nav {
-    padding: 5px 6px calc(5px + var(--safe-bottom));
-  }
-
-  .bottom-nav a {
-    min-height: 52px;
-  }
 
   .app-main {
     padding-bottom: calc(70px + var(--safe-bottom));
@@ -8385,13 +7965,6 @@ button.btn:active {
 }
 
 @media (max-height: 700px) {
-  .bottom-nav {
-    padding: 4px 6px calc(4px + var(--safe-bottom));
-  }
-
-  .bottom-nav a {
-    min-height: 48px;
-  }
 
   .app-main {
     padding-bottom: calc(64px + var(--safe-bottom));
@@ -8399,15 +7972,6 @@ button.btn:active {
 }
 
 @media (max-height: 660px) {
-  .bottom-nav {
-    padding: 3px 6px calc(3px + var(--safe-bottom));
-  }
-
-  .bottom-nav a {
-    min-height: 42px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-  }
 
   .app-main {
     padding-bottom: calc(56px + var(--safe-bottom));
@@ -8415,15 +7979,6 @@ button.btn:active {
 }
 
 @media (max-height: 620px) {
-  .bottom-nav {
-    padding: 2px 6px calc(2px + var(--safe-bottom));
-  }
-
-  .bottom-nav a {
-    min-height: 36px;
-    padding-top: 1px;
-    padding-bottom: 1px;
-  }
 
   .app-main {
     padding-bottom: calc(48px + var(--safe-bottom));
@@ -8566,24 +8121,6 @@ button.btn:active {
    The photo (with or without an uploaded picture) sits as a square on the
    left of the sheet's top row, the animal's name beside it, and the blue
    edit / red close buttons stay at the sheet's top-right corner. */
-.animal-popup-header {
-  position: relative;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  padding-right: 104px;
-  min-height: 0;
-}
-
-.animal-popup-header .animal-popup-photo {
-  flex: 0 0 auto;
-  width: clamp(132px, 28vh, 190px);
-  height: auto;
-  aspect-ratio: 1 / 1;
-  margin: 0;
-  border-radius: 0 0 18px 0;
-}
 
 .animal-popup-header .animal-popup-photo:not(.has-photo) {
   background: linear-gradient(160deg, var(--green-50), var(--green-100));
@@ -8676,24 +8213,6 @@ button.btn:active {
   box-shadow: 0 0 0 3px rgba(168, 51, 44, 0.28), 0 1px 4px rgba(20, 40, 20, 0.35);
 }
 
-.animal-card-tags {
-  left: 6px;
-  right: 6px;
-  bottom: 6px;
-  gap: 4px;
-}
-
-.card-tag {
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  font-size: 0.58rem;
-  font-weight: 700;
-  box-shadow: 0 1px 4px rgba(20, 40, 20, 0.22);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-
 .animal-card-body {
   padding: 8px 9px 9px;
   gap: 3px;
@@ -8705,15 +8224,6 @@ button.btn:active {
   font-weight: 750;
   letter-spacing: -0.015em;
   line-height: 1.2;
-}
-
-.animal-card-facts {
-  font-size: 0.7rem;
-  color: var(--text-soft);
-}
-
-.animal-card-badges {
-  margin-top: 2px;
 }
 
 .animal-card .badge {
@@ -8734,29 +8244,6 @@ button.btn:active {
    logo everywhere the brand appears: header, login card, favicon and the
    installable app icons (icon-192/512, maskable). The header pairs the
    transparent emblem with the brand name in cream so it reads at a glance. */
-.brand-link {
-  gap: 8px;
-  align-items: center;
-}
-
-.brand-logo.brand-emblem {
-  height: 38px;
-  width: auto;
-  flex: 0 0 auto;
-  filter: drop-shadow(0 1px 2px rgba(0, 30, 12, 0.35));
-}
-
-.brand-name {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: #fffdf3;
-  font-size: 1.02rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-}
 
 .login-mark {
   width: 72px;
@@ -8767,63 +8254,8 @@ button.btn:active {
   margin: -8px 0 -6px -8px;
 }
 
-@media (max-width: 559px) {
-  .brand-logo.brand-emblem {
-    height: 34px;
-  }
-
-  .brand-name {
-    font-size: 0.92rem;
-  }
-}
-
-@media (max-width: 379px) {
-  .brand-logo.brand-emblem {
-    height: 30px;
-  }
-
-  .brand-name {
-    font-size: 0.82rem;
-  }
-}
-
 /* The emblem artwork is dark-green on transparent; give it a soft cream
    rounded chip in the green header so it stays crisp and legible. */
-.brand-logo.brand-emblem {
-  height: 44px;
-  padding: 3px;
-  border-radius: 12px;
-  background: #fffdf3;
-  box-shadow: 0 1px 4px rgba(0, 30, 12, 0.3);
-}
-
-.brand-link {
-  gap: 10px;
-}
-
-.brand-name {
-  font-size: 1.1rem;
-}
-
-@media (max-width: 559px) {
-  .brand-logo.brand-emblem {
-    height: 40px;
-  }
-
-  .brand-name {
-    font-size: 1rem;
-  }
-}
-
-@media (max-width: 379px) {
-  .brand-logo.brand-emblem {
-    height: 36px;
-  }
-
-  .brand-name {
-    font-size: 0.88rem;
-  }
-}
 
 /* ---------- Animal cards: reference design (coloured arch, overlapping photo) ----------
    Every card uses the exact same layout, modelled on the supplied reference:
@@ -8899,8 +8331,6 @@ button.btn:active {
   background: var(--card-arch);
   opacity: 0.9;
 }
-
-
 
 .animal-card-chip {
   position: absolute;
@@ -8991,14 +8421,6 @@ button.btn:active {
   text-align: center;
 }
 
-.animal-card-badges {
-  display: block;
-  margin: 0 0 2px;
-  align-self: center;
-  min-height: 0;
-  max-width: 100%;
-}
-
 .animal-card .badge {
   display: inline-flex;
   align-items: center;
@@ -9036,19 +8458,6 @@ button.btn:active {
   overflow-wrap: anywhere;
 }
 
-.animal-card-facts {
-  width: 100%;
-  display: block;
-  text-align: center;
-  font-size: 0.6rem;
-  font-weight: 500;
-  color: #6b6880;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* Slightly tighter on short phones so the 3x3 grid still fits one screen */
 @media (max-height: 700px) {
   .animal-card-top {
@@ -9069,16 +8478,6 @@ button.btn:active {
   .animal-card-name {
     font-size: 0.8rem;
   }
-
-  .animal-card-facts {
-    font-size: 0.54rem;
-  }
-}
-
-@media (max-height: 640px) {
-  .animal-card-facts {
-    display: none;
-  }
 }
 
 @media (max-width: 359px) {
@@ -9094,17 +8493,6 @@ button.btn:active {
   padding: 34px 8px 10px;
   gap: 3px;
   justify-content: flex-start;
-}
-
-.animal-card-badges {
-  display: none;
-}
-
-.animal-card-pill {
-  margin-top: 3px;
-  align-self: center;
-  max-width: 100%;
-  min-width: 0;
 }
 
 .animal-card-pill .badge {
@@ -9134,21 +8522,6 @@ button.btn:active {
   background: #d97706;
 }
 
-.animal-card-cta {
-  margin-top: auto;
-  align-self: center;
-  padding: 3px 11px;
-  border-radius: 999px;
-  background: var(--card-pill);
-  color: #fff;
-  font-size: 0.54rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  line-height: 1.35;
-  box-shadow: 0 2px 6px rgba(1, 89, 34, 0.22);
-}
-
 @media (max-height: 700px) {
   .animal-card-body {
     padding: 42px 6px 6px;
@@ -9167,21 +8540,6 @@ button.btn:active {
 
   .animal-card-avatar .animal-card-emoji {
     font-size: 1.6rem;
-  }
-
-  .animal-card-pill {
-    margin-top: 2px;
-  }
-
-  .animal-card-cta {
-    padding: 2px 8px;
-    font-size: 0.48rem;
-  }
-}
-
-@media (max-height: 640px) {
-  .animal-card-cta {
-    display: none;
   }
 }
 
@@ -9452,9 +8810,6 @@ button.btn:active {
 }
 
 /* The old pill wrapper is gone; keep the node hidden if it ever renders. */
-.animal-card-pill {
-  display: none;
-}
 
 /* Card body after dropping the facts line and View CTA: just the name and
    the health-status line, centred with even breathing room so the cards
@@ -9554,85 +8909,9 @@ button.btn:active {
   border: 1px solid rgba(20, 40, 25, 0.06);
 }
 
-.brand-link {
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 8px;
-  padding: 5px 10px 5px 8px;
-  border-radius: 12px;
-  min-height: 44px;
-}
-
-.brand-logo.brand-emblem {
-  height: 32px;
-  padding: 2px;
-  border-radius: 8px;
-  background: #fffdf3;
-  box-shadow: none;
-}
-
-.brand-name {
-  color: #f6f3ea;
-  font-size: 0.92rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-}
-
-.header-nav {
-  flex: 0 0 auto;
-  gap: 2px;
-  padding: 2px 4px;
-}
-
-.nav-link {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  color: #1d1f1e;
-  background: transparent;
-}
-
-.nav-link:hover {
-  background: rgba(16, 20, 18, 0.06);
-  color: #0b0d0c;
-}
-
-.nav-link[aria-current='page'] {
-  background: #101412;
-  color: #ffffff;
-}
-
 @media (max-width: 559px) {
   .header {
     padding: 4px;
-  }
-
-  .brand-logo.brand-emblem {
-    height: 30px;
-  }
-
-  .brand-name {
-    font-size: 0.86rem;
-  }
-
-  .nav-link {
-    width: 36px;
-    height: 36px;
-  }
-}
-
-@media (max-width: 379px) {
-  .brand-logo.brand-emblem {
-    height: 28px;
-  }
-
-  .brand-name {
-    font-size: 0.78rem;
-  }
-
-  .nav-link {
-    width: 32px;
-    height: 32px;
   }
 }
 
@@ -9663,79 +8942,9 @@ button.btn:active {
   padding-top: var(--header-h, 52px);
 }
 
-.brand-link {
-  flex: 0 1 auto;
-  min-width: 0;
-  gap: 7px;
-  padding: 3px 11px 3px 5px;
-  border-radius: 11px;
-  min-height: 36px;
-  background: #0c0e0d;
-  color: #f6f3ea;
-}
-
-.brand-logo.brand-emblem {
-  height: 28px;
-  padding: 2px;
-  border-radius: 8px;
-  background: #fffdf3;
-  box-shadow: none;
-}
-
-.brand-name {
-  color: #f6f3ea;
-  font-size: 0.9rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-}
-
-.header-nav {
-  margin-left: auto;
-  flex: 0 0 auto;
-  gap: 2px;
-  padding: 0 2px;
-}
-
-.nav-link {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  color: #1d1f1e;
-  background: transparent;
-}
-
-.nav-link:hover {
-  background: rgba(16, 20, 18, 0.06);
-  color: #0b0d0c;
-}
-
-.nav-link[aria-current='page'] {
-  background: #101412;
-  color: #ffffff;
-}
-
 @media (max-width: 559px) {
   .header {
     padding: 3px;
-  }
-
-  .brand-logo.brand-emblem {
-    height: 26px;
-  }
-
-  .brand-name {
-    font-size: 0.84rem;
-  }
-}
-
-@media (max-width: 379px) {
-  .brand-name {
-    font-size: 0.76rem;
-  }
-
-  .nav-link {
-    width: 32px;
-    height: 32px;
   }
 }
 
@@ -9845,25 +9054,6 @@ body,
 }
 
 /* ---------- Bottom navigation: white docked bar, slate active pill ---------- */
-.bottom-nav {
-  background: #ffffff;
-  border-top: 1px solid var(--line);
-  box-shadow: 0 -2px 12px rgba(31, 41, 55, 0.06);
-}
-
-.bottom-nav a {
-  color: #9aa5b5;
-}
-
-.bottom-nav a.active {
-  color: var(--slate);
-}
-
-.bottom-nav a.active .nav-icon {
-  background: #e8eff6;
-  box-shadow: none;
-  transform: none;
-}
 
 /* ---------- HOME: sky-blue hero + simple white blocks ----------
    The profit hero becomes the reference app's sky-blue header card: soft
@@ -10364,7 +9554,6 @@ body,
 }
 
 /* Small tonal surfaces: neutral grey / sky instead of green */
-.tab-bar,
 .stat.green,
 .form-group-icon,
 .status-tile.is-milk,
@@ -10374,8 +9563,6 @@ body,
 .settings-role,
 .empty .emoji,
 .offline-banner,
-.nav-link,
-.sidebar,
 .avatar,
 .row-avatar {
   background-color: #eef2f6;
@@ -10526,9 +9713,6 @@ html {
    Every destination now lives in the side drawer, so the docked bottom tab
    bar is gone. The page reclaims its space (small bottom padding only, for
    the gesture inset), and the fixed top bar + drawer are the single nav. */
-.bottom-nav {
-  display: none !important;
-}
 
 .app-main {
   padding-bottom: calc(18px + var(--safe-bottom)) !important;
@@ -10554,106 +9738,10 @@ html {
    Five columns: animal, litres, rate, fat, SNF. Rows are compact pill/field
    cells on white with hairlines; the table scrolls inside the card if it
    needs to, with the pager and Save below. */
-.milk-sep-session {
-  padding: 8px 10px 10px;
-  margin-bottom: 8px;
-}
-
-.milk-sep-label {
-  font-size: 0.72rem;
-  font-weight: 650;
-  color: var(--ink-soft);
-  margin: 0 0 6px 2px;
-}
-
-.milk-sep-card {
-  padding: 8px 8px 10px;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.milk-table {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.milk-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  align-items: center;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.milk-row:last-child {
-  border-bottom: 0;
-}
-
-.milk-head {
-  padding: 2px 0 5px;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  border-bottom: 1px solid var(--line);
-}
-
-.milk-head > span {
-  padding: 0 4px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.milk-cell {
-  min-width: 0;
-  width: 100%;
-  height: 38px;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg-soft);
-  color: var(--ink);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-align: center;
-  padding: 0 4px;
-  font-variant-numeric: tabular-nums;
-}
-
-.milk-cell:focus {
-  outline: none;
-  border-color: var(--accent-deep);
-  box-shadow: 0 0 0 3px rgba(93, 185, 216, 0.16);
-  background: #ffffff;
-}
 
 .milk-row.is-filled .milk-cell {
   background: #eef8fc;
   border-color: #cdeaf4;
-}
-
-.milk-cell-animal {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.milk-cell-animal select {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 38px;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg-soft);
-  color: var(--ink);
-  font-size: 0.78rem;
-  font-weight: 650;
-  padding: 0 4px;
-  text-align: left;
 }
 
 .milk-row.is-filled .milk-cell-animal select {
@@ -10661,146 +9749,7 @@ html {
   border-color: #cdeaf4;
 }
 
-.milk-row-del {
-  flex: 0 0 auto;
-  width: 26px;
-  height: 38px;
-  border: 0;
-  border-radius: 9px;
-  background: #fdeceb;
-  color: #c0392b;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-
-.milk-empty {
-  padding: 18px 4px;
-  text-align: center;
-  font-size: 0.84rem;
-}
-
-.milk-sep-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 2px 4px;
-}
-
-.milk-add-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px dashed var(--line);
-  background: #ffffff;
-  color: var(--slate);
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.milk-add-row:active {
-  background: var(--bg-soft);
-}
-
-.milk-sep-total {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 0.7rem;
-  font-weight: 650;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.milk-sep-save {
-  margin-top: 6px;
-}
-
-@media (max-height: 700px) {
-  .milk-cell,
-  .milk-cell-animal select {
-    height: 34px;
-  }
-
-  .milk-row {
-    padding: 3px 0;
-  }
-}
-
 /* Separate milk table on very short screens: tighter rows so all six fit */
-@media (max-height: 620px) {
-  .milk-sep-session {
-    padding: 6px 8px 8px;
-    margin-bottom: 6px;
-  }
-
-  .milk-cell,
-  .milk-cell-animal select {
-    height: 30px;
-    font-size: 0.74rem;
-  }
-
-  .milk-row-del {
-    height: 30px;
-  }
-
-  .milk-row {
-    padding: 2px 0;
-  }
-
-  .milk-head {
-    padding: 1px 0 3px;
-  }
-
-  .milk-sep-foot {
-    padding: 5px 2px 2px;
-  }
-
-  .milk-sep-save {
-    min-height: 34px;
-  }
-}
-
-@media (max-height: 620px) {
-  .milk-sep-card {
-    padding-top: 5px;
-    padding-bottom: 6px;
-  }
-
-  .milk-sep-label {
-    margin-bottom: 3px;
-    font-size: 0.66rem;
-  }
-
-  .milk-cell,
-  .milk-cell-animal select {
-    height: 27px;
-  }
-
-  .milk-row-del {
-    height: 27px;
-  }
-
-  .milk-add-row {
-    min-height: 26px;
-    padding: 2px 8px;
-    font-size: 0.7rem;
-  }
-
-  .milk-sep-total {
-    font-size: 0.64rem;
-  }
-
-  .milk-sep-save {
-    min-height: 32px;
-    margin-top: 4px;
-  }
-}
 
 /* ---------- Separate milk: one animal at a time (stepper UI) ----------
    A roomy card for the current animal with big Litres/Rate inputs and

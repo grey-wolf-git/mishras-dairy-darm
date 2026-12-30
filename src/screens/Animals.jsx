@@ -4,8 +4,8 @@ import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import { formatMoney, todayISO } from '../db'
 import { ANIMAL_TYPES, INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
-import { animalState, ageFromDob, needsAttention } from '../lib/animalState'
-import { MilkIcon, PlusIcon, SearchIcon } from '../components/icons'
+import { needsAttention } from '../lib/animalState'
+import { PlusIcon, SearchIcon } from '../components/icons'
 import AnimalPopup from '../components/AnimalPopup'
 import { Empty, Pager, SkeletonAnimalGrid } from '../components/UI'
 
@@ -181,9 +181,6 @@ export default function Animals() {
           onTouchEnd={onTouchEnd}
         >
           {pageRows.map((a) => {
-            const state = animalState(a, today)
-            const age = ageFromDob(a.dob, today)
-            const ageText = age ? t('ageYearsMonths', { y: age.years, m: age.months }) : ''
             const name = a.name || `#${a.tagNo || '—'}`
             // The card's band tint follows the animal's health status:
             // green = healthy, amber = needs care, red = died, blue = sold.

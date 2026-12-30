@@ -1,10 +1,5 @@
 // Shared enums. `key` is what goes in Firestore; the label comes from i18n.
 
-// One role for now: super_owner can do everything - add and remove people,
-// edit and delete any record. Other roles will be added here later; keeping it
-// to a single role avoids accidentally locking someone out of their own farm.
-export const ROLES = [{ value: 'super_owner', labelKey: 'roleSuperOwner' }]
-
 // Animal types. Just two: a cow or a buffalo. A young animal is still a cow or
 // a buffalo - its age tells you it is young, and `parentId` links it to its
 // mother. There is no separate "calf" type and no bull (the farm has none).

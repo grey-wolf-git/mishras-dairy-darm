@@ -134,28 +134,18 @@ export function AuthProvider({ children }) {
     [user],
   )
 
-  /** Owner-only: change another user's role. */
-  const setUserRole = useCallback(async (uid, role) => {
-    if (isDemo) return
-    await updateDoc(doc(db, 'profiles', uid), { role })
-  }, [])
-
   const value = useMemo(
     () => ({
       user,
       authReady,
       profile,
       profileLoading,
-      role: profile?.role ?? null,
       // Owner-level access: edit and delete records.
       // Single-role model: every account has full access.
       isOwner: true,
-      isSuperOwner: true,
-      displayName: profile?.displayName || user?.email?.split('@')[0] || '',
       saveProfile,
-      setUserRole,
     }),
-    [user, authReady, profile, profileLoading, saveProfile, setUserRole],
+    [user, authReady, profile, profileLoading, saveProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

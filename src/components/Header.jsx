@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import {
   ChartIcon,
@@ -22,7 +22,6 @@ import {
 export default function Header() {
   const { t } = useApp()
   const loc = useLocation()
-  const nav = useNavigate()
   const [open, setOpen] = useState(false)
 
   // Publish the bar's height so .app-main starts right under it.

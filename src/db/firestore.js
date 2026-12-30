@@ -73,22 +73,6 @@ export const firestoreRepo = {
   },
 
   /**
-   * Total of a numeric field, optionally restricted to specific source values.
-   * Used for purchase cost: animals bought vs. animals born on the farm.
-   */
-  async sumFieldWhere(name, field, clauses = []) {
-    try {
-      const parts = clauses.map(([f, op, v]) => where(f, op, v))
-      const q = query(colRef(name), ...parts)
-      const snap = await getAggregateFromServer(q, { total: sum(field) })
-      return Number(snap.data().total) || 0
-    } catch (err) {
-      console.error(`[firestore] aggregate ${name}.${field} failed`, err)
-      return 0
-    }
-  },
-
-  /**
    * Total of a numeric field across a whole collection, computed by Firestore.
    *
    * This is how "all time" totals stay cheap: one aggregate query is billed as

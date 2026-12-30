@@ -2,7 +2,7 @@
 //
 // Creating a login needs the secondary Firebase app so the signed-in owner is
 // not replaced by the new user.
-import { doc, getDoc, setDoc, deleteDoc, updateDoc } from 'firebase/firestore'
+import { doc, setDoc, deleteDoc } from 'firebase/firestore'
 import { db, createOrAttachAuthUser } from '../firebase'
 import { isDemo, repo } from '../db'
 
@@ -25,10 +25,10 @@ export const EMPTY = {
  * Whatever they type is turned into a single internal address (see
  * toLoginEmail) which is never emailed anywhere - it is only a key.
  */
-export const LOGIN_DOMAIN = 'mishradairyfarm.local'
+const LOGIN_DOMAIN = 'mishradairyfarm.local'
 
 /** Digits only, with the India country code stripped. Accepts +91, 0 prefixes. */
-export function normalisePhone(input) {
+function normalisePhone(input) {
   const digits = String(input || '').replace(/\D/g, '')
   if (!digits) return ''
   // 919876543210 -> 9876543210
@@ -39,7 +39,7 @@ export function normalisePhone(input) {
 }
 
 /** True for any 10-digit Indian mobile number (starting 6-9). */
-export function isValidPhone(input) {
+function isValidPhone(input) {
   return /^[6-9]\d{9}$/.test(normalisePhone(input))
 }
 
@@ -67,25 +67,6 @@ export function isValidLogin(input) {
   if (/^\+?[\d\s-]{10,}$/.test(raw)) return isValidPhone(raw)
   // Otherwise a simple username: letters, digits, dot, underscore, hyphen.
   return /^[a-zA-Z0-9._-]{3,}$/.test(raw.replace(/\s+/g, '')) && digits.length < 10
-}
-
-/** Claim the owner role for the very first account. */
-export async function claimOwnerIfFirst(uid) {
-  if (isDemo) return
-  try {
-    const owners = await getOwnerIndex()
-    if (owners) return
-    await updateDoc(doc(db, 'profiles', uid), { role: 'owner' })
-    // Marker so rules can answer "does an owner exist" cheaply.
-    await setDoc(doc(db, 'roleIndex', 'owner'), { uid, at: new Date().toISOString() })
-  } catch (err) {
-    console.error('[people] claimOwner failed', err)
-  }
-}
-
-async function getOwnerIndex() {
-  const snap = await getDoc(doc(db, 'roleIndex', 'owner'))
-  return snap.exists()
 }
 
 export async function createPerson({ displayName, email, password, phone, role }) {
@@ -123,14 +104,6 @@ export async function createPerson({ displayName, email, password, phone, role }
   return uid
 }
 
-export async function changeRole(uid, role) {
-  if (isDemo) return
-  await updateDoc(doc(db, 'profiles', uid), { role })
-  if (role === 'owner') {
-    await setDoc(doc(db, 'roleIndex', 'owner'), { uid, at: new Date().toISOString() })
-  }
-}
-
 /**
  * Removes the person's profile. The login itself must be removed in the
  * Firebase console - deleting another user's auth account requires the Admin
@@ -141,11 +114,4 @@ export async function changeRole(uid, role) {
 export async function deletePerson(profile) {
   if (isDemo) return
   await deleteDoc(doc(db, 'profiles', profile.id))
-}
-
-/** True when this uid owns the farm. */
-export async function isOwnerUid(uid) {
-  if (isDemo) return true
-  const snap = await getDoc(doc(db, 'profiles', uid))
-  return snap.exists() && snap.data().role === 'owner'
 }

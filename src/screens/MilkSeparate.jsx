@@ -106,7 +106,6 @@ export default function MilkSeparate() {
   }
 
   const e = entryOf(current.id)
-  const isFilled = filled(current.id)
   const isLast = index >= milking.length - 1
   const amount =
     Number(e.litres) > 0 && Number(e.rate) > 0

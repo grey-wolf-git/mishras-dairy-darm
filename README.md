@@ -13,8 +13,8 @@ Spark plan. No server, no Cloud Functions, no credit card.
 ## Branding
 
 - **Name:** Mishra's Dairy Farm (`BRAND_NAME` in `src/components/Logo.jsx`)
-- **Logo:** a cow mark drawn as SVG in `src/components/Logo.jsx`, used in the
-  header and the login screen. It is the same artwork as the app icon.
+- **Logo:** `public/logo-mark.png` (cow tile) on the login screen; app icons are
+  generated from the same artwork by `scripts/make-icons.mjs`.
 - **Icons:** regenerate at any time with `npm run icons` (writes
   `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `favicon.svg`).
 - **Palette:** primary green `#15803d`, deep green `#14532d`, cream `#faf8f4`.
