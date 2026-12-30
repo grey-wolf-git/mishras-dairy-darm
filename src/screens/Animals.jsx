@@ -203,13 +203,7 @@ export default function Animals() {
                 {/* Coloured top arch: state chip on the left, the animal's
                     id (tag) as a small white notch circle on the right. */}
                 <span className="animal-card-top">
-                  <span className="animal-card-chip">
-                    {state.lactating
-                      ? t('lactating')
-                      : state.pregnant
-                        ? t('pregnant')
-                        : t(typeLabelKey(a))}
-                  </span>
+                  <span className="animal-card-chip">{t(typeLabelKey(a))}</span>
                   {a.tagNo && (
                     <span className="animal-card-id" aria-label={`#${a.tagNo}`}>
                       #{a.tagNo}
@@ -235,7 +229,7 @@ export default function Animals() {
                 <span className="animal-card-body">
                   <span className="animal-card-name">{name}</span>
                   <span className="animal-card-facts">
-                    {[ageText, t(typeLabelKey(a))].filter(Boolean).join(' · ')}
+                    {[a.breed, ageText].filter(Boolean).join(' · ')}
                   </span>
                   <span className={`animal-card-statusline is-${a.status || 'healthy'}`}>
                     <span className="animal-card-statusdot" aria-hidden="true" />

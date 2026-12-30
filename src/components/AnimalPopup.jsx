@@ -138,13 +138,7 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
             with a curved bottom-right cut, a white state chip, and the blue
             edit / red close controls at the top-right. */}
         <div className="animal-popup-arch">
-          <span className="animal-popup-chip">
-            {state.lactating
-              ? t('lactating')
-              : state.pregnant
-                ? t('pregnant')
-                : t(typeLabelKey(animal))}
-          </span>
+          <span className="animal-popup-chip">{t(typeLabelKey(animal))}</span>
           <div className="animal-popup-corner">
             <Link
               to={`/animals/${animal.id}`}
