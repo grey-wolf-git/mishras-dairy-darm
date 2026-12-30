@@ -44,8 +44,9 @@ export default function MilkRecords() {
   // records. Seeded from the URL so the filter is already applied on arrival,
   // and the dropdown still lets it be changed.
   const [animalFilter, setAnimalFilter] = useState(() => params.get('animal') || 'all')
-  // Four records per page keeps the list inside one screen.
-  const PAGE_SIZE = 4
+  // Eight compact records per page: the list shares the leftover height and
+  // rows stay one-line, so a full page fits inside one screen.
+  const PAGE_SIZE = 8
   const [page, setPage] = useState(0)
 
   // Any filter or search change starts again from the first page, otherwise
@@ -158,7 +159,7 @@ export default function MilkRecords() {
       <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('milkRecords')} />
 
       {loading ? (
-        <SkeletonRows count={4} />
+        <SkeletonRows count={8} />
       ) : shown.length === 0 ? (
         <Empty icon={MilkIcon} text={q || animalFilter !== 'all' ? t('noMatch') : t('noData')} />
       ) : (
@@ -172,8 +173,8 @@ export default function MilkRecords() {
                 </div>
                 <div className="row-sub">
                   {formatDate(m.date, lang)}
-                  {m.fat ? ` · ${t('fat')} ${m.fat}` : ''}
-                  {m.snf ? ` · ${t('snf')} ${m.snf}` : ''}
+                  {m.fat ? ` · ${t('fat')} ${Number(m.fat).toFixed(1)}` : ''}
+                  {m.snf ? ` · ${t('snf')} ${Number(m.snf).toFixed(1)}` : ''}
                   {m.rate ? ` · ₹${m.rate}/${t('litresShort')}` : ''}
                   {m.soldTo ? ` · ${m.soldTo}` : ''}
                 </div>

@@ -268,8 +268,10 @@ export default function Reports() {
   // over 56 empty years and drawing hundreds of empty months would bury the
   // real records, so for All time the reporting calendar starts at the first
   // record in view (today when there is none yet).
+  // The farm's calendar starts on the day its first record was entered:
+  // day counts and per-day averages never include days before the farm
+  // existed (or before the earliest record in the chosen range).
   const dataStart = (() => {
-    if (span.key !== 'all') return bounds[0]
     let first = bounds[1]
     const consider = (rows, field = 'date') => {
       for (const r of rows) {
@@ -280,6 +282,9 @@ export default function Reports() {
     consider(expenses)
     consider(otherIncome)
     consider(purchasedInRange, 'purchaseDate')
+    // Never count days before the chosen range starts (or, for "all time",
+    // before the very first record on the farm).
+    if (span.key !== 'all' && first < bounds[0]) first = bounds[0]
     return first
   })()
   const days = daysInclusive(dataStart, bounds[1])
