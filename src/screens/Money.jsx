@@ -43,8 +43,9 @@ export default function Money() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
-  // Four rows per page keeps the list inside one screen - no vertical scroll.
-  const PAGE_SIZE = 4
+  // Eight compact rows per page fill the leftover height of the screen, and
+  // the list card shares out any extra room between rows (no scroll).
+  const PAGE_SIZE = 8
   const [page, setPage] = useState(0)
 
   const askDelete = (collection, row) => setConfirming({ collection, row })
@@ -149,7 +150,7 @@ export default function Money() {
       <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('money')} />
 
       {(tab === 'expense' ? l1 : l2 || l3) ? (
-        <SkeletonRows count={4} />
+        <SkeletonRows count={8} />
       ) : allRows.length === 0 ? (
         <Empty
           icon={tab === 'expense' ? ExpenseIcon : IncomeIcon}

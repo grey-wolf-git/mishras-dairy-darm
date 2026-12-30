@@ -11429,3 +11429,102 @@ html {
 .records-screen .pager {
   margin: 4px 0;
 }
+
+/* ---------- Milk records: rows fill the leftover screen height ----------
+   The list card takes all remaining height and its eight rows share it
+   evenly, so the page is filled edge to edge with no dead space at the
+   bottom and no scrolling. */
+.records-screen .list-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.records-screen .list-card .row {
+  flex: 1 1 0;
+  min-height: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.records-screen .list-card .row:last-child {
+  border-bottom: 0;
+}
+
+/* Rows stay single-line; on very short phones the sub line is trimmed so
+   eight rows still share the height without clipping. */
+@media (max-height: 640px) {
+  .records-screen .list-card .row {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .records-screen .row-sub {
+    font-size: 0.6rem;
+  }
+
+  .records-screen .row-title {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .records-screen .row-sub {
+    display: none;
+  }
+
+  .records-screen .list-card .row {
+    padding-top: 1px;
+    padding-bottom: 1px;
+  }
+}
+
+/* The generic `.screen > .list-card` rule outranks `.records-screen .list-card`;
+   target it with the screen class so the list really takes the leftover height. */
+.screen.records-screen > .list-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.screen.records-screen > .list-card .row {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* ---------- Money list: rows fill the leftover height too ----------
+   The list card grows to take all remaining space below the pager and its
+   rows share it evenly, with their delete/edit controls pinned to the
+   right. Matches the milk-records behaviour: full page, no scroll. */
+.screen.money-screen > .list-card,
+.screen > .list-card.money-list-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.screen.money-screen > .list-card .row {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.money-row .row-sub,
+.money-row .row-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Skeleton rows in the records list share the height evenly too, so the
+   loading state doesn't jump when rows replace it. */
+.screen.records-screen > .list-card .skeleton-row,
+.screen.money-screen > .list-card .skeleton-row {
+  flex: 1 1 0;
+  min-height: 0;
+}
