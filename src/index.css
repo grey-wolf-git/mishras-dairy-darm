@@ -9515,3 +9515,220 @@ button.btn:active {
   --card-pill: #2563eb;
   --card-arch: #60a5fa;
 }
+
+/* ---------- Top navbar: segmented pill (reference design) ----------
+   A floating rounded pill bar at the top: the leading brand segment is a
+   dark block with the emblem and the farm name in cream, and the trailing
+   segment is a white area holding the icon links. Matches the supplied
+   navbar reference: dark active segment on the left, light icon area on the
+   right, both inside one rounded white pill. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: calc(7px + var(--safe-top)) 12px 7px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+/* The pill itself: white shell with the dark brand block inside on the left. */
+.header::before {
+  display: none;
+}
+
+.header {
+  /* the pill is the header's own background, drawn with a layered gradient:
+     a dark block on the left and white on the right, all rounded */
+  background:
+    linear-gradient(100deg, #0b0d0c 0%, #101412 31%, #101412 31.5%, #ffffff 32%, #ffffff 100%);
+  border-radius: 16px;
+  margin: calc(7px + var(--safe-top)) 12px 7px;
+  padding: 4px 4px 4px 4px;
+  box-shadow:
+    0 1px 2px rgba(20, 40, 25, 0.08),
+    0 6px 18px rgba(20, 50, 28, 0.14);
+  border: 1px solid rgba(20, 40, 25, 0.06);
+}
+
+.brand-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 8px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 12px;
+  min-height: 44px;
+}
+
+.brand-logo.brand-emblem {
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+  background: #fffdf3;
+  box-shadow: none;
+}
+
+.brand-name {
+  color: #f6f3ea;
+  font-size: 0.92rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.header-nav {
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px 4px;
+}
+
+.nav-link {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #1d1f1e;
+  background: transparent;
+}
+
+.nav-link:hover {
+  background: rgba(16, 20, 18, 0.06);
+  color: #0b0d0c;
+}
+
+.nav-link[aria-current='page'] {
+  background: #101412;
+  color: #ffffff;
+}
+
+@media (max-width: 559px) {
+  .header {
+    padding: 4px;
+  }
+
+  .brand-logo.brand-emblem {
+    height: 30px;
+  }
+
+  .brand-name {
+    font-size: 0.86rem;
+  }
+
+  .nav-link {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 379px) {
+  .brand-logo.brand-emblem {
+    height: 28px;
+  }
+
+  .brand-name {
+    font-size: 0.78rem;
+  }
+
+  .nav-link {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ---------- Top navbar: segmented pill, take two ----------
+   The dark segment is the brand block itself (emblem + farm name in cream),
+   sitting inside a white rounded pill that also holds the icon links on the
+   right. */
+.header {
+  background: #ffffff;
+  margin: calc(7px + var(--safe-top)) 12px 7px;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 16px;
+  border: 1px solid rgba(20, 40, 25, 0.07);
+  box-shadow:
+    0 1px 2px rgba(20, 40, 25, 0.06),
+    0 6px 18px rgba(20, 50, 28, 0.12);
+}
+
+.brand-link {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 12px;
+  min-height: 42px;
+  background: #0c0e0d;
+  color: #f6f3ea;
+}
+
+.brand-logo.brand-emblem {
+  height: 30px;
+  padding: 2px;
+  border-radius: 8px;
+  background: #fffdf3;
+  box-shadow: none;
+}
+
+.brand-name {
+  color: #f6f3ea;
+  font-size: 0.9rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.header-nav {
+  margin-left: auto;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.nav-link {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #1d1f1e;
+  background: transparent;
+}
+
+.nav-link:hover {
+  background: rgba(16, 20, 18, 0.06);
+  color: #0b0d0c;
+}
+
+.nav-link[aria-current='page'] {
+  background: #101412;
+  color: #ffffff;
+}
+
+@media (max-width: 559px) {
+  .header {
+    padding: 4px;
+  }
+
+  .brand-logo.brand-emblem {
+    height: 28px;
+  }
+
+  .brand-name {
+    font-size: 0.84rem;
+  }
+
+  .nav-link {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 379px) {
+  .brand-name {
+    font-size: 0.76rem;
+  }
+
+  .nav-link {
+    width: 32px;
+    height: 32px;
+  }
+}
