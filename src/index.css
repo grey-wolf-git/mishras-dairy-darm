@@ -10513,3 +10513,11 @@ html {
     padding-bottom: 2px;
   }
 }
+
+/* 2px for the 640-680px-tall Home column after the neutral theme */
+@media (max-height: 680px) {
+  .dashboard-screen .stat {
+    padding-top: 2px;
+    padding-bottom: 3px;
+  }
+}
