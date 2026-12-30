@@ -20,6 +20,7 @@ import Money from './screens/Money'
 
 const MilkEdit = lazy(() => import('./screens/MilkEdit'))
 const MilkRecords = lazy(() => import('./screens/MilkRecords'))
+const MilkSeparate = lazy(() => import('./screens/MilkSeparate'))
 const AnimalForm = lazy(() => import('./screens/AnimalForm'))
 const MoneyForm = lazy(() => import('./screens/MoneyForm'))
 const Reports = lazy(() => import('./screens/Reports'))
@@ -135,6 +136,7 @@ function Shell() {
             to show. */}
         <Route path="/milk/new" element={<Milk />} />
         <Route path="/milk/records" element={<MilkRecords />} />
+        <Route path="/milk/separate" element={<MilkSeparate />} />
         <Route path="/milk/:id" element={<MilkEdit />} />
         <Route path="/animals" element={<Animals />} />
         <Route path="/animals/new" element={<AnimalForm />} />

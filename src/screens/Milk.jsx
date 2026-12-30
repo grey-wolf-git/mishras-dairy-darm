@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import { SESSIONS } from '../constants'
@@ -11,6 +11,7 @@ import { ClipboardIcon } from '../components/icons'
 export default function Milk() {
   const { t, lang } = useApp()
   const { show } = useToast()
+  const nav = useNavigate()
 
   const { rows: animals } = useCollection('animals')
 
@@ -91,7 +92,10 @@ export default function Milk() {
               { value: 'bulk', label: t('bulkShort') },
               { value: 'per_animal', label: t('perAnimalShort') },
             ]}
-            onChange={setMode}
+            onChange={(v) => {
+              if (v === 'per_animal') nav('/milk/separate')
+              else setMode(v)
+            }}
             label={t('entryMode')}
           />
         </Field>

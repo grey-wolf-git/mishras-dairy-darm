@@ -275,6 +275,11 @@ export const strings = {
   noMilkYet: { hi: 'आज का दूध दर्ज नहीं है', en: 'No milk recorded today' },
   milkRecords: { hi: 'दूध का पूरा रिकॉर्ड', en: 'All milk records' },
   oldRecords: { hi: 'पुराना रिकॉर्ड', en: 'Old records' },
+  milkSeparate: { hi: 'दूध अलग-अलग', en: 'Separate milk' },
+  animal: { hi: 'पशु', en: 'Animal' },
+  rateShort: { hi: 'भाव', en: 'Rate' },
+  addRow: { hi: 'पंक्ति जोड़ें', en: 'Add row' },
+  rows: { hi: 'पंक्तियाँ', en: 'rows' },
   allRecords: { hi: 'पुराना रिकॉर्ड', en: 'Past records' },
   // date range control
   presetToday: { hi: 'आज', en: 'Today' },

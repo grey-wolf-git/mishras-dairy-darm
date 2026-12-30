@@ -10549,3 +10549,255 @@ html {
 .dashboard-screen .action-btn.animal {
   background: var(--slate);
 }
+
+/* ---------- Separate milk entry: session picker + clean 6-row table ----------
+   Five columns: animal, litres, rate, fat, SNF. Rows are compact pill/field
+   cells on white with hairlines; the table scrolls inside the card if it
+   needs to, with the pager and Save below. */
+.milk-sep-session {
+  padding: 8px 10px 10px;
+  margin-bottom: 8px;
+}
+
+.milk-sep-label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+  margin: 0 0 6px 2px;
+}
+
+.milk-sep-card {
+  padding: 8px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.milk-table {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.milk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.milk-row:last-child {
+  border-bottom: 0;
+}
+
+.milk-head {
+  padding: 2px 0 5px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+}
+
+.milk-head > span {
+  padding: 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.milk-cell {
+  min-width: 0;
+  width: 100%;
+  height: 38px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.milk-cell:focus {
+  outline: none;
+  border-color: var(--accent-deep);
+  box-shadow: 0 0 0 3px rgba(93, 185, 216, 0.16);
+  background: #ffffff;
+}
+
+.milk-row.is-filled .milk-cell {
+  background: #eef8fc;
+  border-color: #cdeaf4;
+}
+
+.milk-cell-animal {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.milk-cell-animal select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 0 4px;
+  text-align: left;
+}
+
+.milk-row.is-filled .milk-cell-animal select {
+  background: #eef8fc;
+  border-color: #cdeaf4;
+}
+
+.milk-row-del {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: #fdeceb;
+  color: #c0392b;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.milk-empty {
+  padding: 18px 4px;
+  text-align: center;
+  font-size: 0.84rem;
+}
+
+.milk-sep-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 2px 4px;
+}
+
+.milk-add-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--line);
+  background: #ffffff;
+  color: var(--slate);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.milk-add-row:active {
+  background: var(--bg-soft);
+}
+
+.milk-sep-total {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.7rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.milk-sep-save {
+  margin-top: 6px;
+}
+
+@media (max-height: 700px) {
+  .milk-cell,
+  .milk-cell-animal select {
+    height: 34px;
+  }
+
+  .milk-row {
+    padding: 3px 0;
+  }
+}
+
+/* Separate milk table on very short screens: tighter rows so all six fit */
+@media (max-height: 620px) {
+  .milk-sep-session {
+    padding: 6px 8px 8px;
+    margin-bottom: 6px;
+  }
+
+  .milk-cell,
+  .milk-cell-animal select {
+    height: 30px;
+    font-size: 0.74rem;
+  }
+
+  .milk-row-del {
+    height: 30px;
+  }
+
+  .milk-row {
+    padding: 2px 0;
+  }
+
+  .milk-head {
+    padding: 1px 0 3px;
+  }
+
+  .milk-sep-foot {
+    padding: 5px 2px 2px;
+  }
+
+  .milk-sep-save {
+    min-height: 34px;
+  }
+}
+
+@media (max-height: 620px) {
+  .milk-sep-card {
+    padding-top: 5px;
+    padding-bottom: 6px;
+  }
+
+  .milk-sep-label {
+    margin-bottom: 3px;
+    font-size: 0.66rem;
+  }
+
+  .milk-cell,
+  .milk-cell-animal select {
+    height: 27px;
+  }
+
+  .milk-row-del {
+    height: 27px;
+  }
+
+  .milk-add-row {
+    min-height: 26px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+  }
+
+  .milk-sep-total {
+    font-size: 0.64rem;
+  }
+
+  .milk-sep-save {
+    min-height: 32px;
+    margin-top: 4px;
+  }
+}
