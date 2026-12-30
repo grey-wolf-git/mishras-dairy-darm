@@ -9585,9 +9585,9 @@ button.btn:active {
 }
 
 .nav-link {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   color: #1d1f1e;
   background: transparent;
 }
@@ -9641,30 +9641,41 @@ button.btn:active {
    sitting inside a white rounded pill that also holds the icon links on the
    right. */
 .header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  max-width: 620px;
   background: #ffffff;
-  margin: calc(7px + var(--safe-top)) 12px 7px;
-  padding: 4px;
-  gap: 4px;
-  border-radius: 16px;
-  border: 1px solid rgba(20, 40, 25, 0.07);
-  box-shadow:
-    0 1px 2px rgba(20, 40, 25, 0.06),
-    0 6px 18px rgba(20, 50, 28, 0.12);
+  padding: calc(5px + var(--safe-top)) 10px 5px;
+  gap: 8px;
+  border-radius: 0 0 16px 16px;
+  border: 0;
+  border-bottom: 1px solid rgba(20, 40, 25, 0.07);
+  box-shadow: 0 2px 12px rgba(20, 50, 28, 0.14);
+  z-index: 20;
+}
+
+/* The fixed bar takes the header's height out of the page flow, so the
+   content below starts at the same offset the sticky bar used to occupy. */
+.app-main {
+  padding-top: var(--header-h, 52px);
 }
 
 .brand-link {
   flex: 0 1 auto;
   min-width: 0;
-  gap: 8px;
-  padding: 4px 12px 4px 6px;
-  border-radius: 12px;
-  min-height: 42px;
+  gap: 7px;
+  padding: 3px 11px 3px 5px;
+  border-radius: 11px;
+  min-height: 36px;
   background: #0c0e0d;
   color: #f6f3ea;
 }
 
 .brand-logo.brand-emblem {
-  height: 30px;
+  height: 28px;
   padding: 2px;
   border-radius: 8px;
   background: #fffdf3;
@@ -9705,20 +9716,15 @@ button.btn:active {
 
 @media (max-width: 559px) {
   .header {
-    padding: 4px;
+    padding: 3px;
   }
 
   .brand-logo.brand-emblem {
-    height: 28px;
+    height: 26px;
   }
 
   .brand-name {
     font-size: 0.84rem;
-  }
-
-  .nav-link {
-    width: 36px;
-    height: 36px;
   }
 }
 
@@ -9730,5 +9736,326 @@ button.btn:active {
   .nav-link {
     width: 32px;
     height: 32px;
+  }
+}
+
+/* ==========================================================================
+   CLEAN REDESIGN (reference: simple white cards + sky-blue hero + slate pill)
+   --------------------------------------------------------------------------
+   A calm, modern layer: flat pale page, white rounded cards with hairlines,
+   a sky-blue hero card, slate pill buttons, dark-ink type. The illustrated
+   backdrop is retired; colour comes from the hero and small status accents.
+   ========================================================================== */
+
+:root {
+  --bg: #eef2f6;
+  --bg-soft: #f6f8fb;
+  --card: #ffffff;
+  --line: #e6ebf1;
+  --ink: #1f2937;
+  --ink-soft: #7b8798;
+  --accent: #7fcfe9;
+  --accent-deep: #5db9d8;
+  --slate: #5b6b82;
+  --slate-deep: #4a5a70;
+}
+
+html,
+body,
+.app {
+  background: var(--bg);
+}
+
+/* Retire the illustrated meadow backdrop */
+.page-backdrop {
+  display: none;
+}
+
+.app-main {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+/* Cards: white, soft hairline, gentle shadow, generous radius */
+.card,
+.list-card,
+.stat,
+.form-group,
+.animal-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 6px 16px rgba(31, 41, 55, 0.05);
+}
+
+.stat::after {
+  display: none;
+}
+
+.stat.green,
+.stat.blue {
+  background: #eef8fc;
+  border-color: #d5edf5;
+}
+
+.stat.amber {
+  background: #fdf6ea;
+  border-color: #f6e6c8;
+}
+
+/* Typography: calm ink instead of green on white cards */
+.section-title h2 {
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.section-title .hint {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* Primary buttons and "add" pills: slate pill like the reference */
+.btn.primary {
+  background: linear-gradient(180deg, #667891, var(--slate));
+  box-shadow: 0 2px 6px rgba(31, 41, 55, 0.2);
+  color: #fff;
+}
+
+.btn.primary:active {
+  background: var(--slate-deep);
+}
+
+.btn.add {
+  background: var(--slate);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(31, 41, 55, 0.18);
+}
+
+/* Inputs: pale fields with soft round corners */
+.field input,
+.field select,
+.field textarea {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--line);
+}
+
+/* Offline banner: slate */
+.offline-banner {
+  background: var(--slate);
+}
+
+/* ---------- Bottom navigation: white docked bar, slate active pill ---------- */
+.bottom-nav {
+  background: #ffffff;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -2px 12px rgba(31, 41, 55, 0.06);
+}
+
+.bottom-nav a {
+  color: #9aa5b5;
+}
+
+.bottom-nav a.active {
+  color: var(--slate);
+}
+
+.bottom-nav a.active .nav-icon {
+  background: #e8eff6;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ---------- HOME: sky-blue hero + simple white blocks ----------
+   The profit hero becomes the reference app's sky-blue header card: soft
+   rounded blue with white type, the margin as a translucent white chip, and
+   the income/expense pair beneath a faint white rule. The quick actions are
+   slate/sky pills; the whole page sits flat on the pale page colour. */
+.dashboard-screen .profit-card {
+  border-radius: 22px;
+  padding: 16px 18px 14px;
+  color: #ffffff;
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 58%),
+    linear-gradient(160deg, #8fd8ee 0%, var(--accent) 45%, var(--accent-deep) 100%);
+  box-shadow: 0 8px 22px rgba(93, 185, 216, 0.28);
+}
+
+.dashboard-screen .profit-card.is-loss {
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(255, 255, 255, 0.25), transparent 58%),
+    linear-gradient(160deg, #f09080 0%, #e2685c 55%, #c94f44 100%);
+  box-shadow: 0 8px 22px rgba(201, 79, 68, 0.28);
+}
+
+.dashboard-screen .profit-card::after {
+  display: none;
+}
+
+.dashboard-screen .profit-label {
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 650;
+}
+
+.dashboard-screen .profit-chip {
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  color: #fff;
+}
+
+.dashboard-screen .profit-divider {
+  border-top-color: rgba(255, 255, 255, 0.35);
+}
+
+.dashboard-screen .profit-col dt {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dashboard-screen .profit-col dd {
+  color: #ffffff;
+}
+
+/* Today's tiles: plain white cards, values in ink, soft neutral icons */
+.dashboard-screen .stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 6px 16px rgba(31, 41, 55, 0.05);
+}
+
+.dashboard-screen .stat.green,
+.dashboard-screen .stat.blue,
+.dashboard-screen .stat.amber {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+.dashboard-screen .stat .stat-label {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.dashboard-screen .stat.green .stat-value,
+.dashboard-screen .stat.blue .stat-value {
+  color: var(--ink);
+}
+
+.dashboard-screen .stat.amber .stat-value {
+  color: #d97706;
+}
+
+.dashboard-screen .stat .stat-label,
+.dashboard-screen .stat .stat-value {
+  position: static;
+}
+
+/* Milk trend card: clean white card, slate accents, normal type colours */
+.dashboard-screen .card.dashboard-trend-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 6px 16px rgba(31, 41, 55, 0.05);
+}
+
+.dashboard-screen .dashboard-trend-card .hero-head .stat-label {
+  color: var(--ink);
+}
+
+.dashboard-screen .chart-col-fill {
+  background: linear-gradient(180deg, #8fd8ee, var(--accent-deep));
+}
+
+.dashboard-screen .chart-col.is-labelled .chart-col-fill {
+  background: linear-gradient(180deg, #6ec6e2, #3f9fbe);
+}
+
+.dashboard-screen .chart-col.is-labelled {
+  background: #eef8fc;
+}
+
+.dashboard-screen .chart-col.is-labelled .chart-col-label {
+  color: var(--ink);
+}
+
+.dashboard-screen .chart-legend {
+  color: var(--ink-soft);
+}
+
+.dashboard-screen .chart-col-label,
+.dashboard-screen .chart-col-value {
+  color: var(--ink-soft);
+}
+
+.dashboard-screen .chart-col.is-labelled .chart-col-value {
+  color: var(--ink);
+}
+
+/* Quick actions: slate + sky pill buttons with round white icon chips */
+.dashboard-screen .action-btn,
+.dashboard-screen .action-btn.milk,
+.dashboard-screen .action-btn.expense,
+.dashboard-screen .action-btn.income,
+.dashboard-screen .action-btn.animal {
+  background: var(--slate);
+  color: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(31, 41, 55, 0.18);
+}
+
+.dashboard-screen .action-btn.income {
+  background: var(--accent-deep);
+}
+
+.dashboard-screen .action-btn.expense {
+  background: #e9a23b;
+}
+
+.dashboard-screen .action-btn .emoji {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Needs-care list: plain white card with hairline rows */
+.dashboard-screen .list-card .row {
+  border-bottom-color: var(--line);
+}
+
+.dashboard-screen .row-sub {
+  color: var(--ink-soft);
+}
+
+/* Carousel dots: slate active, soft grey rest */
+.dashboard-screen .carousel-dot::before {
+  background: #d3dbe5;
+}
+
+.dashboard-screen .carousel-dot[aria-current='true']::before {
+  background: var(--slate);
+}
+
+/* Clean layer: neutralise the warm brown filter labels and green total strip */
+.animals-screen .field > label,
+.screen .field > label {
+  color: var(--ink-soft);
+}
+
+.animals-screen .total-strip {
+  background: var(--bg-soft);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.animals-screen .total-strip strong {
+  color: var(--ink);
+}
+
+/* 6px of overflow on 640-680px-tall phones with the clean theme */
+@media (max-height: 680px) {
+  .dashboard-screen {
+    gap: 4px;
+  }
+
+  .dashboard-screen .profit-card {
+    padding-top: 12px;
+    padding-bottom: 11px;
   }
 }

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { ChartIcon, SettingsIcon } from './icons'
@@ -17,8 +18,24 @@ export default function Header() {
   const loc = useLocation()
   const onSettings = loc.pathname === '/settings'
 
+  // The bar is fixed (not overlaying the page), so its height is published as
+  // a CSS variable for .app-main's top padding - re-measured on resize and
+  // whenever the safe-area top inset resolves differently.
+  const headerRef = useRef(null)
+  useLayoutEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const apply = () => {
+      document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`)
+    }
+    apply()
+    const ro = new ResizeObserver(apply)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   return (
-    <header className="header">
+    <header className="header" ref={headerRef}>
       <Link to="/" className="brand-link" aria-label="Mishra's Dairy Farm — home">
         <img className="brand-logo brand-emblem" src="/logo-mark.png" alt="" aria-hidden="true" />
         <span className="brand-name">Mishra&rsquo;s Dairy Farm</span>
