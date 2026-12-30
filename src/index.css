@@ -8490,11 +8490,11 @@ button.btn:active {
    (a square), centred in the top band, so a square photo fits exactly with
    no stretching and no cropping. */
 .animal-popup-photo.has-photo {
-  width: auto;
+  width: clamp(150px, 30vh, 230px);
   aspect-ratio: 1 / 1;
-  height: clamp(150px, 30vh, 230px);
-  margin: 0 auto;
-  border-radius: 0 0 18px 18px;
+  height: auto;
+  margin: 0;
+  border-radius: 0 0 18px 0;
   box-shadow: 0 6px 18px rgba(20, 50, 28, 0.16);
 }
 
@@ -8518,4 +8518,98 @@ button.btn:active {
 
 .screen:not(.is-fitted):not(.dashboard-screen)::-webkit-scrollbar {
   display: none;
+}
+
+/* ---------- Animal popup header: photo left, blue edit / red close right ----------
+   The photo sits on the left side of the sheet (square, half the card
+   width). The edit (pen) and close (✕) controls live in the sheet's own
+   top-right corner, tinted blue and red so their roles read at a glance. */
+.animal-popup {
+  position: relative;
+}
+
+.animal-popup-corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+}
+
+.animal-popup-icon-btn {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.animal-popup-icon-btn.is-edit {
+  background: linear-gradient(160deg, #3b82f6, #1d4ed8);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.38);
+}
+
+.animal-popup-icon-btn.is-edit:active {
+  background: linear-gradient(160deg, #2563eb, #1e40af);
+}
+
+.animal-popup-icon-btn.is-close {
+  background: linear-gradient(160deg, #ef4444, #b91c1c);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.38);
+}
+
+.animal-popup-icon-btn.is-close:active {
+  background: linear-gradient(160deg, #dc2626, #991b1b);
+}
+
+/* ---------- Popup header row: square photo on the left, name beside it ----
+   The photo (with or without an uploaded picture) sits as a square on the
+   left of the sheet's top row, the animal's name beside it, and the blue
+   edit / red close buttons stay at the sheet's top-right corner. */
+.animal-popup-header {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding-right: 104px;
+  min-height: 0;
+}
+
+.animal-popup-header .animal-popup-photo {
+  flex: 0 0 auto;
+  width: clamp(132px, 28vh, 190px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  border-radius: 0 0 18px 0;
+}
+
+.animal-popup-header .animal-popup-photo:not(.has-photo) {
+  background: linear-gradient(160deg, var(--green-50), var(--green-100));
+}
+
+.animal-popup-header .animal-popup-emoji {
+  font-size: 4rem;
+}
+
+.animal-popup-header .animal-popup-head {
+  align-self: center;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 28px 0 10px;
+}
+
+.animal-popup-header .animal-popup-name {
+  font-size: 1.45rem;
+}
+
+.animal-popup-header .animal-popup-sub {
+  margin-top: 3px;
+  font-size: 0.88rem;
+}
+
+/* With the header row owning the top padding, the body starts right under. */
+.animal-popup-body {
+  padding-top: 10px;
 }

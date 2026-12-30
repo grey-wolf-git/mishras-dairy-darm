@@ -134,44 +134,45 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
       onClick={onBackdrop}
     >
       <div className="animal-popup">
-        <div className={`animal-popup-photo${animal.photo ? ' has-photo' : ''}`}>
-          {animal.photo ? (
-            <img src={animal.photo} alt={name} />
-          ) : (
-            <span className="animal-popup-emoji" aria-hidden="true">
-              {typeEmoji(animal)}
-            </span>
-          )}
-          {/* Corner controls: edit (pen) and close (✕), both icon buttons so
-              they read at a glance on top of any photo. */}
-          <div className="animal-popup-corner">
-            <Link
-              to={`/animals/${animal.id}`}
-              className="animal-popup-icon-btn"
-              aria-label={t('editAnimal')}
-              title={t('editAnimal')}
-              onClick={onClose}
-            >
-              <PencilIcon size={17} />
-            </Link>
-            <button
-              type="button"
-              className="animal-popup-icon-btn"
-              aria-label={t('close')}
-              title={t('close')}
-              onClick={onClose}
-            >
-              <CloseIcon size={18} />
-            </button>
-          </div>
-          {INACTIVE_STATUSES.includes(animal.status) && (
-            <span className="animal-popup-ribbon">
-              {t(animal.status === 'sold' ? 'statusSold' : 'statusDied')}
-            </span>
-          )}
+        {/* Corner controls: edit (pen, blue) and close (✕, red) at the
+            sheet's top-right, clear of the photo which sits on the left. */}
+        <div className="animal-popup-corner">
+          <Link
+            to={`/animals/${animal.id}`}
+            className="animal-popup-icon-btn is-edit"
+            aria-label={t('editAnimal')}
+            title={t('editAnimal')}
+            onClick={onClose}
+          >
+            <PencilIcon size={17} />
+          </Link>
+          <button
+            type="button"
+            className="animal-popup-icon-btn is-close"
+            aria-label={t('close')}
+            title={t('close')}
+            onClick={onClose}
+          >
+            <CloseIcon size={18} />
+          </button>
         </div>
 
-        <div className="animal-popup-body">
+        <div className="animal-popup-header">
+          <div className={`animal-popup-photo${animal.photo ? ' has-photo' : ''}`}>
+            {animal.photo ? (
+              <img src={animal.photo} alt={name} />
+            ) : (
+              <span className="animal-popup-emoji" aria-hidden="true">
+                {typeEmoji(animal)}
+              </span>
+            )}
+            {INACTIVE_STATUSES.includes(animal.status) && (
+              <span className="animal-popup-ribbon">
+                {t(animal.status === 'sold' ? 'statusSold' : 'statusDied')}
+              </span>
+            )}
+          </div>
+
           <div className="animal-popup-head">
             <h2 className="animal-popup-name">{name}</h2>
             <div className="animal-popup-sub">
@@ -183,6 +184,9 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
                 .join('  ·  ')}
             </div>
           </div>
+        </div>
+
+        <div className="animal-popup-body">
 
           <div className="animal-popup-badges">
             <StatusBadge status={animal.status} />
