@@ -4,7 +4,6 @@ import { AppProvider, useApp } from './context/AppContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Login from './screens/Login'
 import Header from './components/Header'
-import BottomNav from './components/BottomNav'
 import PageBackdrop from './components/PageBackdrop'
 import { Skeleton, SnackbarProvider, Spinner } from './components/UI'
 import { WifiOffIcon } from './components/icons'
@@ -119,7 +118,6 @@ function Chrome({ children }) {
         <main className="app-main">
           <Suspense fallback={<RouteFallback />}>{children}</Suspense>
         </main>
-        <BottomNav />
       </div>
     </SnackbarProvider>
   )

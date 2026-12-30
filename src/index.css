@@ -10521,3 +10521,22 @@ html {
     padding-bottom: 3px;
   }
 }
+
+/* ---------- No bottom navigation: the side drawer is the navigation ----------
+   Every destination now lives in the side drawer, so the docked bottom tab
+   bar is gone. The page reclaims its space (small bottom padding only, for
+   the gesture inset), and the fixed top bar + drawer are the single nav. */
+.bottom-nav {
+  display: none !important;
+}
+
+.app-main {
+  padding-bottom: calc(18px + var(--safe-bottom)) !important;
+}
+
+/* Screens that used to fit exactly above the nav now have the extra height;
+   they can keep their own rhythm. The snackbar still floats above content
+   instead of a nav bar. */
+.snackbar-layer {
+  bottom: calc(18px + var(--safe-bottom));
+}
