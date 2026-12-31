@@ -1,0 +1,181 @@
+/* Rules with !important, kept unlayered and ordered exactly as in the
+   original stylesheet. CSS reverses layer priority for !important
+   declarations, so these cannot live inside the @layer blocks without
+   flipping their order against each other. */
+.dashboard-screen .hero-head .stat-label {
+  font-size: 0.88rem !important;
+}
+.reports-screen .report-card .hero-head {
+  margin-bottom: 4px !important;
+}
+@media (max-height: 700px) {
+.dashboard-screen .row-sub {
+  margin-top: 1px !important;
+}
+}
+@media (max-height: 700px) {
+.dashboard-screen .hero-head {
+  margin-bottom: 0 !important;
+}
+}
+@media (max-height: 700px) {
+.animal-save {
+  margin-top: 8px !important;
+}
+}
+@media (max-height: 700px) {
+.screen > .card.more {
+  margin-top: 5px !important;
+}
+}
+@media (max-height: 700px) {
+.screen > .card.more + .card.more {
+  margin-top: 5px !important;
+}
+}
+@media (max-height: 620px) {
+.dashboard-tiles {
+  margin-top: 4px !important;
+}
+}
+@media (max-height: 620px) {
+.dashboard-trend-card {
+  margin-top: 4px !important;
+}
+}
+@media (max-height: 620px) {
+.dashboard-screen .hero-head .stat-label {
+  font-size: 0.76rem !important;
+}
+}
+@media (max-height: 620px) {
+.screen > .card.more {
+  margin-top: 3px !important;
+}
+}
+@media (max-height: 620px) {
+.animal-save {
+  margin-top: 5px !important;
+}
+}
+@media (max-height: 620px) {
+.reports-screen .report-note-card p {
+  font-size: 0.68rem !important;
+}
+}
+@media (max-height: 660px) {
+.dashboard-screen .stat-grid.dashboard-tiles {
+  margin-top: 3px !important;
+}
+}
+@media (max-height: 660px) {
+.dashboard-screen .card.dashboard-trend-card {
+  margin-top: 3px !important;
+}
+}
+@media (max-height: 660px) {
+.quick-actions {
+  margin-top: 3px !important;
+}
+}
+.dashboard-screen > * {
+  margin: 0 !important;
+}
+.dashboard-screen > .section-title {
+  margin: 0 !important;
+}
+@media (max-height: 880px) {
+.dashboard-screen .row-sub {
+  margin-top: 1px !important;
+}
+}
+@media (max-height: 880px) {
+.dashboard-screen .hero-head {
+  margin-bottom: 0 !important;
+}
+}
+@media (max-height: 620px) {
+.dashboard-screen .hero-head .stat-label {
+  font-size: 0.7rem !important;
+}
+}
+@media (max-height: 880px) {
+.screen > .card.more {
+  margin-top: 5px !important;
+}
+}
+@media (max-height: 880px) {
+.animal-save {
+  margin-top: 8px !important;
+}
+}
+@media (max-height: 660px) {
+.screen > .card.more {
+  margin-top: 3px !important;
+}
+}
+@media (max-height: 660px) {
+.animal-save {
+  margin-top: 5px !important;
+}
+}
+@media (max-height: 660px) {
+.screen > .card.more {
+  margin-top: 2px !important;
+}
+}
+@media (max-height: 620px) {
+.screen > .card.more {
+  margin-top: 2px !important;
+  margin-top: 2px !important;
+}
+}
+@media (max-height: 620px) {
+.animal-save {
+  margin-top: 3px !important;
+}
+}
+.animals-screen .total-strip {
+  background: var(--bg-soft) !important;
+}
+.animals-screen .total-strip {
+  border-color: var(--line) !important;
+}
+.animals-screen .total-strip {
+  color: var(--ink) !important;
+}
+.animals-screen .total-strip strong {
+  color: var(--ink) !important;
+}
+.segmented button[aria-pressed='true'] {
+  color: var(--ink) !important;
+}
+.app-main {
+  padding-bottom: calc(18px + var(--safe-bottom)) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+*,
+*::before,
+*::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+}
+@media (max-height: 700px) {
+.dashboard-tiles,
+.dashboard-trend-card {
+  margin-top: 6px !important;
+}
+}
+.reports-screen .report-profit:not(.is-loss),
+.report-profit:not(.is-loss) {
+  background: radial-gradient(120% 150% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 58%),
+    linear-gradient(160deg, #22a34a 0%, var(--accent) 45%, var(--accent-deep) 100%) !important;
+}
+.reports-screen .report-profit.is-loss,
+.report-profit.is-loss {
+  background: radial-gradient(120% 150% at 100% 0%, rgba(255, 255, 255, 0.25), transparent 58%),
+    linear-gradient(160deg, #f09080 0%, #e2685c 55%, #c94f44 100%) !important;
+  box-shadow: 0 8px 22px rgba(201, 79, 68, 0.28) !important;
+}

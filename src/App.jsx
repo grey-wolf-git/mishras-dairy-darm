@@ -23,6 +23,7 @@ const MilkRecords = lazy(() => import('./screens/MilkRecords'))
 const MilkSeparate = lazy(() => import('./screens/MilkSeparate'))
 const AnimalForm = lazy(() => import('./screens/AnimalForm'))
 const MoneyForm = lazy(() => import('./screens/MoneyForm'))
+const MoneyRecords = lazy(() => import('./screens/MoneyRecords'))
 const Reports = lazy(() => import('./screens/Reports'))
 const Settings = lazy(() => import('./screens/Settings'))
 const Users = lazy(() => import('./screens/Users'))
@@ -143,6 +144,7 @@ function Shell() {
         <Route path="/animals/:id" element={<AnimalForm />} />
         <Route path="/money" element={<Money />} />
         <Route path="/money/:kind/new" element={<MoneyFormRoute />} />
+        <Route path="/money/:kind/records" element={<MoneyRecordsRoute />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/users" element={<Users />} />
@@ -156,6 +158,12 @@ function MoneyFormRoute() {
   const loc = useLocation()
   const kind = loc.pathname.includes('/income/') ? 'income' : 'expense'
   return <MoneyForm kind={kind} />
+}
+
+function MoneyRecordsRoute() {
+  const loc = useLocation()
+  const kind = loc.pathname.includes('/income/') ? 'income' : 'expense'
+  return <MoneyRecords kind={kind} />
 }
 
 export default function App() {

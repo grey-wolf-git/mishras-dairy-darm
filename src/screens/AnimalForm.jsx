@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
-import { ANIMAL_STATUSES, ANIMAL_TYPES, BREED_SUGGESTIONS, typeEmoji } from '../constants'
+import {
+  ANIMAL_GENDERS,
+  ANIMAL_STATUSES,
+  ANIMAL_TYPES,
+  BREED_SUGGESTIONS,
+  genderLabelKey,
+  typeEmoji,
+} from '../constants'
 import { repo, todayISO, formatDate, formatMoney } from '../db'
 import {
   ageFromDob,
@@ -140,6 +147,7 @@ const blankAnimal = () => ({
   tagNo: '',
   name: '',
   type: 'cow',
+  gender: 'female',
   breed: '',
   dob: '',
   status: 'healthy',
@@ -222,6 +230,7 @@ function AnimalEditor({ animal, allAnimals }) {
           tagNo: animal.tagNo ?? '',
           name: animal.name ?? '',
           type: animal.type === 'buffalo' ? 'buffalo' : 'cow',
+          gender: genderLabelKey(animal),
           breed: animal.breed ?? '',
           dob: animal.dob ?? '',
           status: animal.status ?? 'healthy',
@@ -274,6 +283,7 @@ function AnimalEditor({ animal, allAnimals }) {
       ...form,
       tagNo: form.tagNo.trim(),
       name: form.name.trim(),
+      gender: form.gender === 'male' ? 'male' : 'female',
       breed: form.breed.trim(),
       lactating: Boolean(form.lactating),
       pregnant: Boolean(form.pregnant),
@@ -438,14 +448,24 @@ function AnimalEditor({ animal, allAnimals }) {
       icon={<span className="emoji-glyph emoji-glyph-sm">🐄</span>}
       title={t('groupAnimal')}
     >
-      <Field label={t('animalType')}>
-        <Segmented
-          value={form.type}
-          options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
-          onChange={setType}
-          label={t('animalType')}
-        />
-      </Field>
+      <div className="field-row">
+        <Field label={t('animalType')}>
+          <Segmented
+            value={form.type}
+            options={ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) }))}
+            onChange={setType}
+            label={t('animalType')}
+          />
+        </Field>
+        <Field label={t('gender')}>
+          <Segmented
+            value={form.gender}
+            options={ANIMAL_GENDERS.map((g) => ({ value: g.value, label: t(g.labelKey) }))}
+            onChange={(v) => set('gender', v)}
+            label={t('gender')}
+          />
+        </Field>
+      </div>
 
       <div className="field-row">
         <Field label={t('tagNo')}>
@@ -717,6 +737,10 @@ function AnimalEditor({ animal, allAnimals }) {
       label: t('dob'),
       value: form.dob ? formatDate(form.dob, lang) : '—',
     },
+    {
+      label: t('gender'),
+      value: t(genderLabelKey(form)),
+    },
     ...(parentLabel ? [{ label: t('parent'), value: parentLabel }] : []),
     {
       label: t('acquiredHow'),
@@ -962,7 +986,20 @@ function AnimalEditor({ animal, allAnimals }) {
           </Field>
         </div>
 
-        {statusQuickSelect}
+        <div className="field-row">
+          <Field label={t('gender')}>
+            <Segmented
+              value={form.gender}
+              options={ANIMAL_GENDERS.map((g) => ({ value: g.value, label: t(g.labelKey) }))}
+              onChange={(v) => {
+                set('gender', v)
+                if (isEdit) repo.update('animals', id, { gender: v })
+              }}
+              label={t('gender')}
+            />
+          </Field>
+          {statusQuickSelect}
+        </div>
 
         <div className="field-row">
           <Field label={t('lactating')}>

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { formatDate, formatMoney, todayISO } from '../db'
-import { INACTIVE_STATUSES, typeEmoji, typeLabelKey } from '../constants'
+import { INACTIVE_STATUSES, genderLabelKey, typeEmoji, typeLabelKey } from '../constants'
 import {
   ageFromDob,
   animalState,
@@ -74,6 +74,7 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
   const facts = [
     ...(ageText ? [{ label: t('age'), value: ageText }] : []),
     { label: t('dob'), value: animal.dob ? formatDate(animal.dob, lang) : '—' },
+    { label: t('gender'), value: t(genderLabelKey(animal)) },
     ...(parentLabel ? [{ label: t('parent'), value: parentLabel }] : []),
     {
       label: t('acquiredHow'),

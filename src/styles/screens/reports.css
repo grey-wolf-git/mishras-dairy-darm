@@ -382,9 +382,6 @@
 .reports-screen .report-card:first-child {
   margin-top: 6px;
 }
-.reports-screen .report-card .hero-head {
-  margin-bottom: 4px !important;
-}
 .reports-screen .kpi-grid {
   margin-top: 8px;
 }
@@ -669,11 +666,6 @@
   }
 }
 @media (max-height: 620px) {
-.reports-screen .report-note-card p {
-    font-size: 0.68rem !important;
-  }
-}
-@media (max-height: 620px) {
 .reports-screen .report-card {
     margin-top: 4px;
     padding: 5px 9px 6px;
@@ -862,11 +854,8 @@
 .animals-screen .total-strip strong {
   color: var(--ink);
 }
-.reports-screen .report-profit,
-.report-profit {
-  background:
-    radial-gradient(120% 150% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 58%),
-    linear-gradient(160deg, #22a34a 0%, var(--accent) 45%, var(--accent-deep) 100%) !important;
+.reports-screen .report-profit:not(.is-loss),
+.report-profit:not(.is-loss) {
   box-shadow: 0 8px 22px rgba(8, 143, 49, 0.28);
 }
 .reports-screen .kpi,
@@ -882,12 +871,5 @@
 .reports-screen .kpi-sub {
   color: var(--ink-soft);
 }
-.animals-screen .total-strip {
-  background: var(--bg-soft) !important;
-  border-color: var(--line) !important;
-  color: var(--ink) !important;
 }
-.animals-screen .total-strip strong {
-  color: var(--ink) !important;
-}
-}
+

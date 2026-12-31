@@ -8,6 +8,13 @@ export const ANIMAL_TYPES = [
   { value: 'buffalo', labelKey: 'buffalo' },
 ]
 
+// Gender is a separate attribute from type: a cow or buffalo can be male or
+// female, and a calf's gender matters even before it joins the milking herd.
+export const ANIMAL_GENDERS = [
+  { value: 'female', labelKey: 'female' },
+  { value: 'male', labelKey: 'male' },
+]
+
 /** Label key for an animal's type, tolerating older records with type 'calf'. */
 export function typeLabelKey(animal) {
   const t = animal?.type
@@ -16,6 +23,17 @@ export function typeLabelKey(animal) {
   // Legacy records created before the type was simplified.
   if (t === 'calf') return animal?.calfKind === 'buffalo' ? 'buffalo' : 'cow'
   return 'cow'
+}
+
+/**
+ * Label key for an animal's gender. Older records have no gender field, so
+ * infer male for legacy 'bull' rows and otherwise fall back to female (the
+ * farm's working herd is female).
+ */
+export function genderLabelKey(animal) {
+  if (animal?.gender === 'male' || animal?.gender === 'female') return animal.gender
+  if (animal?.type === 'bull') return 'male'
+  return 'female'
 }
 
 /**

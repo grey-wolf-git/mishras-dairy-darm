@@ -42,3 +42,5 @@
 @import "./styles/screens/money.css";
 @import "./styles/screens/reports.css";
 @import "./styles/screens/settings.css";
+
+@import "./styles/important.css";

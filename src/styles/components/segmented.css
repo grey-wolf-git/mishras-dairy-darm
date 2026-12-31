@@ -109,7 +109,5 @@
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(28, 60, 28, 0.12);
 }
-.segmented button[aria-pressed='true'] {
-  color: var(--ink) !important;
 }
-}
+
