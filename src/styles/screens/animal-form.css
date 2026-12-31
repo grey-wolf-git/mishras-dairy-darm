@@ -126,6 +126,51 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
+.animal-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 11px;
+  margin-bottom: 7px;
+  background: var(--green-50);
+  border: 1px solid var(--green-100);
+  border-radius: var(--radius);
+}
+.animal-photo-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: linear-gradient(160deg, #f6f8f4, #e4eee0);
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  box-shadow: 0 3px 8px rgba(10, 30, 15, 0.16);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.animal-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+@media (max-height: 680px) {
+.animal-photo-row {
+    padding: 4px 9px;
+    margin-bottom: 5px;
+  }
+}
+@media (max-height: 680px) {
+.animal-photo-thumb {
+    width: 36px;
+    height: 36px;
+    font-size: 1.25rem;
+  }
+}
 .overview-swipe-hint {
   display: flex;
   align-items: center;
@@ -732,6 +777,7 @@
   }
 }
 .animal-popup-body .animal-status-strip,
+.animal-popup-body .animal-breed-strip,
 .animal-popup-body .stat-grid,
 .animal-popup-body .overview-card {
   text-align: left;
@@ -751,3 +797,27 @@ a.hint {
 }
 }
 
+@layer polish {
+/* Breed gets its own full-width tile above the milk/breeding strip in the
+   popup, so the strip itself stays a clean 2- or 3-column row. */
+.animal-breed-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-bottom: 6px;
+}
+.animal-breed-strip .status-tile.is-breed {
+  background: var(--green-50);
+  border-color: var(--green-100);
+  padding: 5px 10px 6px;
+}
+.animal-breed-strip .status-tile.is-breed .status-tile-label {
+  color: var(--green-700);
+}
+.animal-breed-strip .status-tile.is-breed .status-tile-value {
+  color: var(--green-900);
+  font-size: 0.86rem;
+}
+.animal-popup-body .animal-breed-strip + .animal-status-strip {
+  margin-bottom: 7px;
+}
+}

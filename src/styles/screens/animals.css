@@ -597,3 +597,193 @@
   color: var(--ink-soft);
 }
 }
+@layer polish {
+/* Compact single-row filter controls: this screen is fitted to one phone
+   screen with no vertical scroll, and every extra row of controls steals a
+   row's height from the card grid below. */
+.animal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-bottom: 4px;
+}
+.animal-filter-group {
+  display: contents;
+}
+.animal-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  overflow-x: visible;
+  padding: 0;
+}
+.animal-filter-chips .chip {
+  min-height: 22px;
+  padding: 0 7px;
+  font-size: 0.6rem;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.animal-filters-clear {
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  min-height: 22px;
+  font: inherit;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--green-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.animal-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 6px;
+  align-items: end;
+}
+.animal-search-row .field {
+  margin-bottom: 4px;
+}
+.animal-search-row .field > label {
+  font-size: 0.62rem;
+  margin-bottom: 0;
+  line-height: 1.2;
+}
+.animal-search-row .field input,
+.animal-search-row .field select {
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: 0.8rem;
+  border-radius: var(--radius-sm);
+}
+.animal-search-row .field select {
+  padding-right: 26px;
+  background-position: right 8px center;
+}
+.animal-search-row .input-search input {
+  padding-left: 30px;
+}
+.animal-search-row .input-search .input-search-icon {
+  left: 9px;
+}
+@media (max-height: 700px) {
+.animal-filters {
+    margin-bottom: 2px;
+  }
+}
+@media (max-height: 700px) {
+.animal-filter-chips .chip,
+.animal-filters-clear {
+    min-height: 20px;
+    font-size: 0.56rem;
+  }
+}
+@media (max-height: 700px) {
+.animal-search-row .field {
+    margin-bottom: 2px;
+  }
+}
+@media (max-height: 700px) {
+.animal-search-row .field > label {
+    font-size: 0.56rem;
+  }
+}
+@media (max-height: 700px) {
+.animal-search-row .field input,
+.animal-search-row .field select {
+    min-height: 26px;
+    padding: 2px 8px;
+    font-size: 0.74rem;
+  }
+}
+@media (max-height: 700px) {
+.animal-search-row .field select {
+    padding-right: 22px;
+    background-position: right 7px center;
+  }
+}
+@media (max-height: 700px) {
+.animal-search-row .input-search input {
+    padding-left: 26px;
+  }
+}
+@media (max-height: 700px) {
+.animal-search-row .input-search .input-search-icon {
+    left: 7px;
+  }
+}
+@media (max-height: 700px) {
+.animal-search-row .input-search .input-search-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+@media (max-height: 700px) {
+.animal-grid {
+    grid-template-rows: repeat(3, minmax(92px, 1fr));
+  }
+}
+@media (max-width: 359px) {
+.animal-search-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+}
+@layer polish {
+/* On a short phone the compacted controls free a little height, but the card
+   still needs its three lines (name, status) inside the row. */
+@media (max-height: 700px) {
+.animal-card-body {
+    padding: 30px 6px 4px;
+    gap: 1px;
+  }
+}
+@media (max-height: 700px) {
+.animal-card-name {
+    font-size: 0.78rem;
+    line-height: 1.15;
+  }
+}
+@media (max-height: 700px) {
+.animal-card-statusline {
+    font-size: 0.56rem;
+    line-height: 1.2;
+  }
+}
+@media (max-height: 700px) {
+.animal-card-avatar {
+    top: 20px;
+    width: 50px;
+    height: 50px;
+  }
+}
+@media (max-height: 700px) {
+.animal-card-avatar .animal-card-emoji {
+    font-size: 1.4rem;
+  }
+}
+}
+@layer polish {
+/* On a short phone the filter and search controls sit a touch tighter so the
+   three card rows still fit one screen without clipping the status line. */
+@media (max-height: 700px) {
+.animal-card-body {
+    padding-top: 22px;
+    padding-bottom: 2px;
+  }
+}
+@media (max-height: 700px) {
+.animal-card-statusline {
+    margin-top: 0;
+  }
+}
+@media (max-height: 700px) {
+.animal-grid {
+    grid-template-rows: repeat(3, minmax(108px, 1fr));
+  }
+}
+}

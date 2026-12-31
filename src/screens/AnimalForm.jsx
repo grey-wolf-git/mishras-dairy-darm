@@ -10,10 +10,9 @@ import {
   genderLabelKey,
   typeEmoji,
 } from '../constants'
-import { repo, todayISO, formatDate, formatMoney } from '../db'
+import { repo, todayISO, formatDate } from '../db'
 import {
   ageFromDob,
-  animalState,
   minusDays,
   nextDewormDate,
   nextHeatDate,
@@ -30,11 +29,10 @@ import {
   Segmented,
   SkeletonForm,
   Spinner,
-  StateFlagBadges,
   YesNo,
   useToast,
 } from '../components/UI'
-import { ChevronRightIcon, ExpenseIcon, HealthIcon, MilkIcon } from '../components/icons'
+import { MilkIcon } from '../components/icons'
 
 /**
  * Breed field: a text input with its own suggestion menu, so a breed can be
@@ -113,34 +111,6 @@ function BreedField({
       )}
     </div>
   )
-}
-
-/** A read-only list of label/value facts on the overview slide. */
-function FactList({ facts }) {
-  return (
-    <dl className="fact-list">
-      {facts.map((f) => (
-        <div className="fact-row" key={f.label}>
-          <dt>{f.label}</dt>
-          <dd>{f.value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-/** Label key for a stored status value, tolerating old 'pregnant'/'dry' rows. */
-function statusLabelKey(status) {
-  const map = {
-    healthy: 'statusHealthy',
-    ill: 'statusIll',
-    needs_care: 'statusNeedsCare',
-    sold: 'statusSold',
-    died: 'statusDied',
-    pregnant: 'statusPregnant',
-    dry: 'statusDry',
-  }
-  return map[status] ?? 'statusHealthy'
 }
 
 const blankAnimal = () => ({
@@ -260,17 +230,7 @@ function AnimalEditor({ animal, allAnimals }) {
   }))
   const [busy, setBusy] = useState(false)
   const [breedOpen, setBreedOpen] = useState(false)
-  // Which slide of the record is showing. Slide 0 is the read-only overview;
-  // slides 1 and 2 are the editable form. Save only makes sense on the edit
-  // slides, so its row is tied to this.
-  const [slide, setSlide] = useState(0)
   const savingRef = useRef(false)
-
-  const scope = [['animalId', '==', id ?? '__new__']]
-  // Milk is still read, but only to total this animal's lifetime litres for the
-  // stat on the milk slide - the page no longer lists the individual records.
-  const { rows: milkRows } = useCollection('milk', { where: scope })
-  const { rows: expenseRows } = useCollection('expenses', { where: scope })
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   const canSave = Boolean(form.tagNo.trim() || form.name.trim())
@@ -337,6 +297,7 @@ function AnimalEditor({ animal, allAnimals }) {
   const photoInputRef = useRef(null)
   const [photoBusy, setPhotoBusy] = useState(false)
   const [cropSrc, setCropSrc] = useState('')
+
   const onPickPhoto = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
@@ -377,9 +338,6 @@ function AnimalEditor({ animal, allAnimals }) {
     nav('/animals')
   }
 
-  const totalMilk = milkRows.reduce((a, r) => a + (Number(r.litres) || 0), 0)
-  const ownExpense = expenseRows.reduce((a, r) => a + (Number(r.amount) || 0), 0)
-  const state = animalState(form, today)
   const age = ageFromDob(form.dob, today)
   // Predict the delivery date from the pregnancy date + animal type. Falls
   // back to a manually stored expectedCalvingDate for older records that
@@ -438,10 +396,9 @@ function AnimalEditor({ animal, allAnimals }) {
   //
   // The fields themselves are the same whether this is a new animal or an
   // existing one; only the arrangement differs. A new animal is one short form
-  // and stays stacked. An existing animal is three swipeable slides (overview,
-  // then the editable form split in two), and the same groups are dropped into
-  // them - building them here keeps the two layouts from drifting apart field
-  // by field.
+  // and stays stacked. An existing animal is two swipeable slides (the editable
+  // form split in two), and the same groups are dropped into them - building
+  // them here keeps the two layouts from drifting apart field by field.
 
   const identityGroup = (
     <FormGroup
@@ -700,257 +657,58 @@ function AnimalEditor({ animal, allAnimals }) {
         {calvingGroup}
 
         <div className="animal-save">{saveButton}</div>
-        {cropSrc && <PhotoCrop src={cropSrc} onCancel={onCropCancel} onDone={onCropDone} />}
       </div>
     )
   }
 
-  // ---------- slide 1: the record at a glance ----------
-  //
-  // Read-only on purpose, and every fact appears exactly once:
-  //   - the screen title above the carousel carries the name;
-  //   - the hero strip carries identity (type, breed, tag, age);
-  //   - the four tiles carry today's state (status, milk, breeding, calving);
-  //   - the two stats carry milk given and cost kept;
-  //   - the details card carries the remaining dates, parent and purchase.
-  // Nothing is printed in two places, and the whole page is sized to fit the
-  // carousel without a vertical scroll on a phone.
+  // ---------- slide 1: identity, milk and breeding ----------
 
-  const parentAnimal = form.parentId
-    ? (allAnimals || []).find((x) => x.id === form.parentId)
-    : null
-  const parentLabel = parentAnimal
-    ? parentAnimal.name
-      ? `${parentAnimal.name} (#${parentAnimal.tagNo || '—'})`
-      : `#${parentAnimal.tagNo || '—'}`
-    : ''
-  const daysToCalving = state.daysToCalving
-  const calvingDueText =
-    state.pregnant && effectiveCalvingDate
-      ? formatDate(effectiveCalvingDate, lang)
-      : '—'
-
-  // Only facts that are actually filled in get a row, so a simpler record
-  // leaves a shorter card instead of a wall of dashes.
-  const detailFacts = [
-    {
-      label: t('dob'),
-      value: form.dob ? formatDate(form.dob, lang) : '—',
-    },
-    {
-      label: t('gender'),
-      value: t(genderLabelKey(form)),
-    },
-    ...(parentLabel ? [{ label: t('parent'), value: parentLabel }] : []),
-    {
-      label: t('acquiredHow'),
-      value: form.source === 'born' ? t('acquiredBorn') : t('acquiredBought'),
-    },
-    ...(form.source === 'bought' && form.purchasePrice !== ''
-      ? [
-          {
-            label: t('purchasePrice'),
-            value: `₹${formatMoney(form.purchasePrice)}`,
-          },
-        ]
-      : []),
-    ...(form.source === 'bought' && form.purchaseDate
-      ? [
-          {
-            label: t('purchaseDate'),
-            value: formatDate(form.purchaseDate, lang),
-          },
-        ]
-      : []),
-    ...(state.pregnant && form.pregnantSince
-      ? [
-          {
-            label: t('pregnantSince'),
-            value: formatDate(form.pregnantSince, lang),
-          },
-        ]
-      : []),
-    ...(state.pregnant && dryOffDate
-      ? [
-          {
-            label: t('dueForDryOff'),
-            value: formatDate(dryOffDate, lang),
-          },
-        ]
-      : []),
-    ...(form.lastCalvingDate
-      ? [
-          {
-            label: t('lastCalving'),
-            value: formatDate(form.lastCalvingDate, lang),
-          },
-        ]
-      : []),
-    ...(form.lactationNo !== '' && form.lactationNo != null
-      ? [{ label: t('lactationNo'), value: String(form.lactationNo) }]
-      : []),
-    ...(form.aiDate
-      ? [{ label: t('aiDate'), value: formatDate(form.aiDate, lang) }]
-      : []),
-    ...(form.aiBull
-      ? [{ label: t('aiBull'), value: form.aiBull }]
-      : []),
-    ...(Number(form.aiCount) > 1
-      ? [{ label: t('aiCount'), value: String(form.aiCount) }]
-      : []),
-    ...(form.lastHeatDate
-      ? [
-          { label: t('lastHeat'), value: formatDate(form.lastHeatDate, lang) },
-          ...(nextHeat
-            ? [{ label: t('nextHeat'), value: formatDate(nextHeat, lang) }]
-            : []),
-        ]
-      : []),
-    ...(form.lastDewormDate
-      ? [
-          { label: t('dewormedOn'), value: formatDate(form.lastDewormDate, lang) },
-          ...(nextDeworming
-            ? [{ label: t('nextDeworm'), value: formatDate(nextDeworming, lang) }]
-            : []),
-        ]
-      : []),
-  ]
-
-  const overviewSlide = (
-    <>
-      {/* Identity, and only identity: the name is the page title above the
-          carousel, and the tiles below hold the state - so nothing here is
-          stated twice. */}
-      <div className="animal-hero">
-        <span className="animal-hero-emoji">
-          {form.photo ? (
-            <>
-              <img className="animal-hero-photo" src={form.photo} alt="" />
-              <button
-                type="button"
-                className="animal-photo-remove"
-                aria-label={t('removePhoto')}
-                title={t('removePhoto')}
-                onClick={removePhoto}
-              >
-                ✕
-              </button>
-            </>
-          ) : (
-            <span aria-hidden="true">{typeEmoji(form)}</span>
-          )}
-        </span>
-        <div className="animal-hero-main">
-          <div className="animal-hero-title">
-            {[t(form.type === 'buffalo' ? 'buffalo' : 'cow'), form.breed]
-              .filter(Boolean)
-              .join(' · ')}
-          </div>
-          <div className="animal-hero-sub">
-            {[
-              form.tagNo ? `#${form.tagNo}` : '',
-              age ? t('ageYearsMonths', { y: age.years, m: age.months }) : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </div>
-        </div>
-        <input
-          ref={photoInputRef}
-          type="file"
-          accept="image/*"
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={onPickPhoto}
-        />
-        <button
-          type="button"
-          className="animal-photo-btn"
-          disabled={photoBusy}
-          onClick={() => photoInputRef.current?.click()}
-        >
-          {form.photo ? t('changePhoto') : t('addPhoto')}
-        </button>
-      </div>
-
-      {form.statusNote && (
-        <div className="animal-note">
-          <HealthIcon size={15} />
-          <span>{form.statusNote}</span>
-        </div>
-      )}
-
-      {/* Today's state: the four things checked every day, one tile each. */}
-      <div className="animal-status-strip">
-        <div className={`status-tile is-${form.status || 'healthy'}`}>
-          <span className="status-tile-label">{t('status')}</span>
-          <strong className="status-tile-value">{t(statusLabelKey(form.status))}</strong>
-        </div>
-
-        <div className={`status-tile ${state.lactating ? 'is-milk' : 'is-dry'}`}>
-          <span className="status-tile-label">{t('milkState')}</span>
-          <strong className="status-tile-value">
-            {state.lactating ? t('lactating') : t('notLactating')}
-          </strong>
-        </div>
-
-        <div className={`status-tile ${state.pregnant ? 'is-pregnant' : 'is-open'}`}>
-          <span className="status-tile-label">{t('breedingState')}</span>
-          <strong className="status-tile-value">
-            {state.pregnant ? t('pregnant') : t('notPregnant')}
-          </strong>
-        </div>
-
-        <div className={`status-tile ${state.pregnant ? 'is-pregnant' : 'is-open'}`}>
-          <span className="status-tile-label">{t('predictedCalving')}</span>
-          <strong className="status-tile-value">{calvingDueText}</strong>
-          {state.pregnant && daysToCalving != null && daysToCalving >= 0 && (
-            <span className="status-tile-sub">
-              {daysToCalving} {t('daysToCalving')}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {state.flags.length > 0 && (
-        <div className="overview-flags">
-          <StateFlagBadges flags={state.flags} />
-        </div>
-      )}
-
-      <div className="stat-grid">
-        <div className="stat green">
-          <div className="stat-label">
-            <MilkIcon size={15} /> {t('lifetimeMilk')}
-          </div>
-          <div className="stat-value">
-            {totalMilk.toFixed(1)} <small>{t('litresShort')}</small>
-          </div>
-        </div>
-        <div className="stat amber">
-          <div className="stat-label">
-            <ExpenseIcon size={15} /> {t('costOfKeeping')}
-          </div>
-          <div className="stat-value">₹{formatMoney(ownExpense)}</div>
-        </div>
-      </div>
-
-      <section className="card overview-card">
-        <h3 className="overview-card-title">{t('moreInfo')}</h3>
-        <FactList facts={detailFacts} />
-      </section>
-
-      <p className="overview-swipe-hint">
-        {t('swipeToEdit')} <ChevronRightIcon size={14} />
-      </p>
-    </>
+  // Photo control: the overview slide used to carry the hero photo, and it was
+  // the only place to set, change or remove a picture. Keep a compact version
+  // at the top of the edit form so the picture is still reachable.
+  const photoRow = (
+    <div className="animal-photo-row">
+      <span className="animal-photo-thumb">
+        {form.photo ? (
+          <>
+            <img src={form.photo} alt="" />
+            <button
+              type="button"
+              className="animal-photo-remove"
+              aria-label={t('removePhoto')}
+              title={t('removePhoto')}
+              onClick={removePhoto}
+            >
+              ✕
+            </button>
+          </>
+        ) : (
+          <span aria-hidden="true">{typeEmoji(form)}</span>
+        )}
+      </span>
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={onPickPhoto}
+      />
+      <button
+        type="button"
+        className="animal-photo-btn"
+        disabled={photoBusy}
+        onClick={() => photoInputRef.current?.click()}
+      >
+        {form.photo ? t('changePhoto') : t('addPhoto')}
+      </button>
+    </div>
   )
-
-  // ---------- slide 2: identity, milk and breeding ----------
 
   const editSlide = (
     <>
+      {photoRow}
       <FormGroup icon={<span className="emoji-glyph emoji-glyph-sm">🐄</span>} title={t('groupAnimal')}>
         <div className="field-row">
           <Field label={t('animalName')}>
@@ -1042,7 +800,7 @@ function AnimalEditor({ animal, allAnimals }) {
         </div>
 
         {/* Last heat and deworming: the next dates are derived from these
-            (about 21 days and 90 days later) and shown on the overview. */}
+            (about 21 days and 90 days later) and shown on the animal popup. */}
         <div className="field-row">
           <Field
             label={t('lastHeat')}
@@ -1061,7 +819,7 @@ function AnimalEditor({ animal, allAnimals }) {
     </>
   )
 
-  // ---------- slide 3: dates, parent, purchase and delete ----------
+  // ---------- slide 2: dates, parent, purchase and delete ----------
 
   const moreSlide = (
     <>
@@ -1138,10 +896,9 @@ function AnimalEditor({ animal, allAnimals }) {
     </>
   )
 
-  // Three slides in two carousels' worth of work: the record at a glance, then
-  // the editable form split in two - identity/milk on one page, the optional
-  // dates, parent, purchase and delete on the next. Each page now fits a phone
-  // screen without scrolling vertically inside the carousel.
+  // Two slides: the editable form split in two - identity/milk on one page, the
+  // optional dates, parent, purchase and delete on the next. Each page fits a
+  // phone screen without scrolling vertically inside the carousel.
 
   return (
     <div className="screen is-fitted">
@@ -1159,12 +916,10 @@ function AnimalEditor({ animal, allAnimals }) {
       {saveError && <div className="form-error">{saveError}</div>}
 
       {/*
-        Three slides: the record as it stands (a read-out, not a form, so the
-        animal can be checked at a glance), then the editable form divided in
-        two - identity and milk state on the first page, the optional dates,
-        parent, purchase and delete on the second. Splitting the form keeps each
-        page inside one phone screen without a vertical scroll inside the
-        carousel.
+        Two slides: the editable form divided in two - identity and milk state
+        on the first page, the optional dates, parent, purchase and delete on
+        the second. Splitting the form keeps each page inside one phone screen
+        without a vertical scroll inside the carousel.
 
         All slides stay mounted (see Carousel), so nothing typed on one slide
         is lost by swiping to another, and Save applies to all of them.
@@ -1177,17 +932,13 @@ function AnimalEditor({ animal, allAnimals }) {
       <Carousel
         fit
         label={t('editAnimal')}
-        onIndexChange={setSlide}
         slides={[
-          { key: 'overview', label: t('animalOverview'), node: overviewSlide },
           { key: 'edit', label: t('editDetails'), node: editSlide },
           { key: 'more', label: t('moreInfo'), node: moreSlide },
         ]}
       />
 
-      {/* Save belongs to the editable slides. Slide one is read-only, so a Save
-          button there would look like it had nothing to do. */}
-      {slide > 0 && <div className="screen-actions">{saveButton}</div>}
+      <div className="screen-actions">{saveButton}</div>
       {cropSrc && <PhotoCrop src={cropSrc} onCancel={onCropCancel} onDone={onCropDone} />}
     </div>
   )

@@ -31,20 +31,34 @@ function shiftISO(iso, days) {
 }
 
 /**
- * One square per day of the month, ten to a row, coloured by how much milk
- * that day gave against the month's best day. Tapping a square reads its
- * litres out underneath - the same "pick one bar" gesture MilkChart uses.
+ * One square per day of the month, ten to a row.
+ *
+ * Every day of the month is drawn, including days still to come, so the
+ * month reads as a whole month and a gap is visible rather than the chart
+ * simply ending early. Three states:
+ *   - has milk: green, shaded from light to deep by the day's litres against
+ *     the month's best day, so the strong days stand out at a glance;
+ *   - no milk recorded (a past day): a plain white box with a faint outline -
+ *     a missed day is a blank, not a loud red flag;
+ *   - a day still to come: grey and disabled, because there is nothing to
+ *     record there yet and it is not a missed day.
+ * Tapping a square reads its litres out underneath - the same "pick one bar"
+ * gesture MilkChart uses.
  */
 function DayMatrix({ days, today, emptyText, unit }) {
   const [picked, setPicked] = useState(null)
   const values = days.map((d) => Number(d.value) || 0)
   const peak = Math.max(...values, 0)
-  if (peak <= 0) return <p className="muted">{emptyText}</p>
+  // No milk yet this month: the month is still drawn (all boxes, all grey for
+  // days to come) so the slide keeps its shape, with the empty note in the
+  // readout line instead of replacing the grid.
+  const empty = peak <= 0
 
+  const todayIdx = days.findIndex((d) => d.key === today)
   const selected =
     picked !== null && picked < days.length
       ? picked
-      : Math.max(0, days.findIndex((d) => d.key === today))
+      : Math.max(0, todayIdx)
 
   // Light green to deep green: low days stay readable with dark text, strong
   // days take white text once the fill is dark enough.
@@ -65,17 +79,21 @@ function DayMatrix({ days, today, emptyText, unit }) {
         {days.map((d, i) => {
           const v = values[i]
           const isToday = d.key === today
+          const future = todayIdx >= 0 && i > todayIdx
           return (
             <button
               key={d.key}
               type="button"
-              className={`day-box${v > 0 ? ' has-milk' : ' is-empty'}${
+              className={`day-box${v > 0 ? ' has-milk' : future ? ' is-future' : ' is-empty'}${
                 isToday ? ' is-today' : ''
               }${i === selected ? ' is-picked' : ''}`}
               style={v > 0 ? shade(v) : undefined}
-              aria-label={`${d.label}: ${v} ${unit}`}
-              aria-pressed={picked === i}
-              onClick={() => setPicked((p) => (p === i ? null : i))}
+              disabled={future}
+              aria-label={
+                future ? `${d.label}` : `${d.label}: ${v} ${unit}`
+              }
+              aria-pressed={future ? undefined : picked === i}
+              onClick={() => !future && setPicked((p) => (p === i ? null : i))}
             >
               <span className="day-box-num">{d.label}</span>
             </button>
@@ -84,10 +102,16 @@ function DayMatrix({ days, today, emptyText, unit }) {
       </div>
 
       <div className="day-matrix-readout" aria-live="polite">
-        <strong>{days[selected]?.label}</strong>
-        <span>
-          {values[selected]} {unit}
-        </span>
+        {empty ? (
+          <span>{emptyText}</span>
+        ) : (
+          <>
+            <strong>{days[selected]?.label}</strong>
+            <span>
+              {values[selected]} {unit}
+            </span>
+          </>
+        )}
       </div>
     </div>
   )
@@ -157,9 +181,9 @@ export default function Dashboard() {
   const thisWeek = weekMilk.reduce((a, r) => a + (Number(r.litres) || 0), 0)
 
   // ---- this month's milk, day by day ----
-  // One square per day of the month. Days with no record are kept as zero
-  // rather than skipped, otherwise a missed day looks like a shorter month
-  // instead of a gap. Only days that have happened so far are shown.
+  // One square per day of the month, the whole month including days still to
+  // come. Days with no record are kept as zero rather than skipped, otherwise
+  // a missed day looks like a shorter month instead of a gap.
   const monthStart = `${today.slice(0, 7)}-01`
   const { rows: monthMilk } = useMilkInRange([monthStart, today])
   const monthDayTotals = new Map()
@@ -172,7 +196,9 @@ export default function Dashboard() {
     0,
   ).getDate()
   const daysElapsed = Number(today.slice(8, 10)) || daysInMonth
-  const monthDays = Array.from({ length: daysElapsed }, (_, i) => {
+  // Every day of the month is drawn; days still to come are marked disabled
+  // by the matrix so a not-yet-recorded day is not mistaken for a missed one.
+  const monthDays = Array.from({ length: daysInMonth }, (_, i) => {
     const iso = `${today.slice(0, 7)}-${String(i + 1).padStart(2, '0')}`
     return {
       key: iso,

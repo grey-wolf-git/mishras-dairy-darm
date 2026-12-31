@@ -208,9 +208,11 @@
   padding-top: 10px;
 }
 .animal-popup-backdrop {
-  background: rgba(14, 30, 18, 0.42);
-  backdrop-filter: blur(6px) saturate(1.08);
-  -webkit-backdrop-filter: blur(6px) saturate(1.08);
+  /* Strong blur and a deeper tint so the card grid behind reads as a soft
+     out-of-focus wash and the popup is the only thing in focus. */
+  background: rgba(10, 22, 14, 0.55);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
 }
 .animal-popup {
   position: relative;
@@ -242,22 +244,33 @@
   background: #2fbf57;
   opacity: 0.55;
 }
-.animal-popup-chip {
+.animal-popup-chips {
   position: absolute;
-  top: 14px;
-  left: 0;
+  top: 12px;
+  left: 10px;
   z-index: 2;
-  max-width: 65%;
+  /* Leave the right side clear for the edit / close buttons. */
+  max-width: calc(100% - 122px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 68px;
+  overflow: hidden;
+}
+.animal-popup-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  padding: 3px 12px 3px 10px;
-  border-radius: 0 9px 9px 0;
+  padding: 3px 10px;
+  border-radius: 999px;
   background: #fff;
   color: var(--green-800);
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 750;
-  line-height: 1.55;
+  line-height: 1.5;
   box-shadow: 0 1px 4px rgba(10, 30, 15, 0.2);
 }
 .animal-popup-corner {
@@ -305,12 +318,6 @@
   letter-spacing: -0.02em;
   color: #1d1b2e;
 }
-.animal-popup-sub {
-  margin-top: 2px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-soft);
-}
 .animal-popup-badges {
   justify-content: center;
 }
@@ -346,6 +353,40 @@
 @media (max-height: 640px) {
 .animal-popup-body {
     padding-top: 114px;
+  }
+}
+}
+@layer polish {
+/* The tag sits in a white circle on the avatar's lower-left edge, mirroring
+   the status dot on the lower-right - the same notch idea as on the card. */
+.animal-popup-tag {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  z-index: 5;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: var(--green-800);
+  border: 3px solid #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    0 2px 8px rgba(10, 30, 15, 0.28),
+    inset 0 0 0 1px rgba(1, 89, 34, 0.12);
+}
+@media (max-height: 640px) {
+.animal-popup-tag {
+    min-width: 28px;
+    height: 28px;
+    font-size: 0.64rem;
   }
 }
 }

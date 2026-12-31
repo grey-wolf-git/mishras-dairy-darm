@@ -149,12 +149,7 @@ export const strings = {
   acquiredBorn: { hi: 'यहाँ पैदा हुआ', en: 'Born here' },
   countsInProfit: { hi: 'मुनाफ़े में जुड़ेगा', en: 'counted in profit' },
   editAnimal: { hi: 'पशु बदलें', en: 'Edit animal' },
-  animalOverview: { hi: 'जानकारी', en: 'Overview' },
   editDetails: { hi: 'जानकारी बदलें', en: 'Edit details' },
-  swipeToEdit: {
-    hi: 'जानकारी बदलने के लिए अगले पेज पर स्वाइप करें।',
-    en: 'Swipe to the next page to edit details.',
-  },
   purchaseCost: { hi: 'पशु खरीद', en: 'Animal purchases' },
   totalPurchaseCost: { hi: 'कुल खरीद लागत', en: 'Total purchase cost' },
   purchaseInfo: { hi: 'खरीद की जानकारी', en: 'Purchase details' },
@@ -228,7 +223,15 @@ export const strings = {
   costOfKeeping: { hi: 'इस पशु पर खर्च', en: 'Cost of keeping' },
   lifetimeMilk: { hi: 'कुल दूध', en: 'Total milk' },
   activeAnimals: { hi: 'सक्रिय पशु', en: 'Active animals' },
-  filterByStatus: { hi: 'स्थिति से छाँटें', en: 'Filter by status' },
+  filterLabel: { hi: 'छाँटें', en: 'Filter' },
+  filterClear: { hi: 'छाँट हटाएँ', en: 'Clear filters' },
+  filterAttention: { hi: 'ध्यान चाहिए', en: 'Needs care' },
+  filterInactive: { hi: 'बेचे / मरे', en: 'Sold / Died' },
+  searchBy: { hi: 'किससे खोजें', en: 'Find by' },
+  searchByType: { hi: 'प्रकार', en: 'Type' },
+  searchByGender: { hi: 'लिंग', en: 'Gender' },
+  searchByName: { hi: 'नाम', en: 'Name' },
+  searchByTag: { hi: 'टैग', en: 'Tag' },
 
   // ---- milk ----
   milk: { hi: 'दूध', en: 'Milk' },
@@ -272,7 +275,6 @@ export const strings = {
   allAnimals: { hi: 'सभी पशु', en: 'All animals' },
   whichAnimal: { hi: 'किस पशु का दूध', en: 'Which animal' },
   search: { hi: 'खोजें', en: 'Search' },
-  searchAnimalPlaceholder: { hi: 'नाम, टैग या नस्ल', en: 'Name, tag or breed' },
   searchMilkPlaceholder: {
     hi: 'नाम, टैग, रकम या खरीदार लिखें',
     en: 'Name, tag, amount or buyer',

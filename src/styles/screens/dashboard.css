@@ -99,10 +99,20 @@
   box-shadow: inset 0 0 0 1px rgba(1, 89, 34, 0.12);
 }
 .day-box.is-empty {
-  background: var(--cream-deep);
-  border-color: var(--border);
+  background: #ffffff;
+  border-color: var(--line);
   color: var(--text-faint);
   font-weight: 600;
+}
+.day-box.is-future {
+  background: #e9e9e6;
+  border-color: #dcdcd8;
+  color: #a8a8a2;
+  font-weight: 600;
+  cursor: default;
+}
+.day-box.is-future:active {
+  transform: none;
 }
 .day-box.is-today {
   outline: 2px solid var(--green-700);
@@ -1303,3 +1313,62 @@
 }
 }
 
+@layer polish {
+/* The month grid keeps its 10-per-row shape but each box is smaller and the
+   grid is centred with clear space above and below, so more can sit around
+   it later. Rows are fixed-height (not stretched) so 31 days stay compact. */
+.dashboard-trend-card .carousel-slide > .day-matrix-wrap {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 8px 0;
+}
+.dashboard-screen .day-matrix {
+  flex: 0 0 auto;
+  grid-auto-rows: auto;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+.dashboard-screen .day-box {
+  aspect-ratio: 1 / 1;
+  height: auto;
+  min-height: 0;
+  border-radius: 6px;
+}
+.dashboard-screen .day-box.is-today {
+  outline-offset: 1px;
+}
+.dashboard-screen .day-matrix-readout {
+  justify-content: center;
+  margin-top: 8px;
+  min-height: 1.2em;
+}
+@media (max-height: 700px) {
+.dashboard-trend-card .carousel-slide > .day-matrix-wrap {
+    padding: 4px 0;
+  }
+}
+@media (max-height: 700px) {
+.dashboard-screen .day-matrix {
+    gap: 3px;
+    max-width: 264px;
+  }
+}
+@media (max-height: 700px) {
+.dashboard-screen .day-box {
+    border-radius: 4px;
+  }
+}
+@media (max-height: 700px) {
+.dashboard-screen .day-box-num {
+    font-size: 0.54rem;
+  }
+}
+@media (max-height: 700px) {
+.dashboard-screen .day-matrix-readout {
+    margin-top: 4px;
+  }
+}
+}

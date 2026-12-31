@@ -71,12 +71,20 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
   const totalMilk = (milkRows || []).reduce((a, r) => a + (Number(r.litres) || 0), 0)
   const ownExpense = (expenseRows || []).reduce((a, r) => a + (Number(r.amount) || 0), 0)
 
+  // Small facts ride as white pills on the arch instead of a sub-line under
+  // the name or rows in the facts card, so the body below keeps its room for
+  // the state tiles and numbers. The tag is NOT here - it sits in the round
+  // notch on the photo, the same as on the card, and is not repeated.
+  const pills = [
+    t(typeLabelKey(animal)),
+    t(genderLabelKey(animal)),
+    ageText,
+  ].filter(Boolean)
+
   // Only facts that are actually filled in get a row, the same way the
   // record's overview slide builds them.
   const facts = [
-    ...(ageText ? [{ label: t('age'), value: ageText }] : []),
     { label: t('dob'), value: animal.dob ? formatDate(animal.dob, lang) : '—' },
-    { label: t('gender'), value: t(genderLabelKey(animal)) },
     ...(parentLabel ? [{ label: t('parent'), value: parentLabel }] : []),
     {
       label: t('acquiredHow'),
@@ -142,10 +150,17 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
     >
       <m.div className="animal-popup" variants={sheetVariants} initial="initial" animate="animate" exit="exit">
         {/* Top arch: same design language as the animal card - a green band
-            with a curved bottom-right cut, a white state chip, and the blue
-            edit / red close controls at the top-right. */}
+            with a curved bottom-right cut, the type and other small facts as
+            white pills, and the blue edit / red close controls at the
+            top-right. */}
         <div className="animal-popup-arch">
-          <span className="animal-popup-chip">{t(typeLabelKey(animal))}</span>
+          <div className="animal-popup-chips">
+            {pills.map((p, i) => (
+              <span key={`${p}-${i}`} className="animal-popup-pill">
+                {p}
+              </span>
+            ))}
+          </div>
           <div className="animal-popup-corner">
             <Link
               to={`/animals/${animal.id}`}
@@ -181,20 +196,16 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
             className={`animal-card-status is-${animal.status || 'healthy'}`}
             aria-hidden="true"
           />
+          {animal.tagNo && (
+            <span className="animal-popup-tag" aria-label={String(animal.tagNo)}>
+              {animal.tagNo}
+            </span>
+          )}
         </div>
 
         <div className="animal-popup-body">
           <div className="animal-popup-head">
             <h2 className="animal-popup-name">{name}</h2>
-            <div className="animal-popup-sub">
-              {[
-                animal.tagNo ? `#${animal.tagNo}` : '',
-                [t(typeLabelKey(animal)), animal.breed].filter(Boolean).join(' · '),
-                ageText,
-              ]
-                .filter(Boolean)
-                .join('  ·  ')}
-            </div>
           </div>
 
           <div className="animal-popup-badges">
@@ -211,6 +222,19 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
             <div className="animal-note">
               <HealthIcon size={15} />
               <span>{animal.statusNote}</span>
+            </div>
+          )}
+
+          {/* Today's state, one tile each: milk, breeding and, when the animal
+              is pregnant, the predicted delivery. Breed is a separate fact, so
+              it sits on its own line above rather than in this strip - the
+              strip's grid is 2 or 3 columns and a fourth tile would wrap. */}
+          {animal.breed && (
+            <div className="animal-breed-strip">
+              <div className="status-tile is-breed">
+                <span className="status-tile-label">{t('breed')}</span>
+                <strong className="status-tile-value">{animal.breed}</strong>
+              </div>
             </div>
           )}
 
