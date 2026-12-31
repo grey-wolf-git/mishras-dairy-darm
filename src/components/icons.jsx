@@ -70,9 +70,10 @@ export function MilkIcon(props) {
 export function RupeeIcon(props) {
   return (
     <Svg {...props}>
-      <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" />
-      <path d="M8 9.5h8" />
-      <path d="M9.6 9.5c1.9 0 2.9 1.2 2.9 2.9s-1 2.9-2.9 2.9H8l4.3 4.2" />
+      <path d="M6 3.5h12" />
+      <path d="M6 8h12" />
+      <path d="M9 8h2.2c4.6 0 4.6 5.5 0 5.5H6" />
+      <path d="m9 13.5 7 7" />
     </Svg>
   )
 }

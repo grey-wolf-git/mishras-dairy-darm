@@ -92,7 +92,7 @@ export default function Header() {
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true">
             <path
               d="M3 5.5h14M3 10h14M3 14.5h14"
               stroke="currentColor"
@@ -120,7 +120,7 @@ export default function Header() {
                     {item.emoji}
                   </span>
                 ) : (
-                  <item.Icon size={19} />
+                  <item.Icon size={23} />
                 )}
               </Link>
             )

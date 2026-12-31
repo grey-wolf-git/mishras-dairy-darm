@@ -128,9 +128,11 @@
   gap: 10px;
   /* Full-width green panel that runs from the very top of the screen - behind
      the Android status bar, so the two merge - and rounds off at the bottom.
-     Its content still lines up with the 620px app column on wide screens. */
-  background: linear-gradient(160deg, #0b8a44 0%, #067a3b 48%, #04602e 100%);
-  padding: calc(8px + env(safe-area-inset-top, 0px)) max(14px, calc((100vw - 620px) / 2 + 14px)) 10px;
+     The top edge is a flat #088f31, the same colour as the theme-color /
+     status bar, so the status bar reads as one with the bar. Its content
+     still lines up with the 620px app column on wide screens. */
+  background: linear-gradient(180deg, #088f31 0%, #067a3b 55%, #04602e 100%);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, calc((100vw - 620px) / 2 + 14px)) 12px;
   border-radius: 0 0 24px 24px;
   border: 0;
   box-shadow: 0 8px 22px rgba(0, 60, 28, 0.22);
@@ -152,8 +154,8 @@
 }
 .header-nav-item {
   flex: 1 1 0;
-  max-width: 72px;
-  height: 40px;
+  max-width: 82px;
+  height: 48px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -174,18 +176,18 @@
   box-shadow: 0 2px 8px rgba(0, 40, 18, 0.22);
 }
 .header-nav-emoji {
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 @media (max-width: 359px) {
 .header-nav-item {
-    height: 36px;
+    height: 44px;
   }
 }
 .menu-btn {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
