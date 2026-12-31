@@ -1,0 +1,118 @@
+@layer base {
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  /* Never let a long run of page buttons push the row wider than the screen. */
+  min-width: 0;
+  max-width: 100%;
+}
+.pager-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--green-800);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-shadow: var(--shadow-xs);
+}
+.pager-btn:disabled {
+  opacity: 0.32;
+  box-shadow: none;
+}
+.pager-btn:active:not(:disabled) {
+  background: var(--green-50);
+}
+.pager-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  /* A year of records for one animal is 180+ pages. Scrolled rather than
+     wrapped so the row keeps its shape, and so every page stays reachable by
+     swiping instead of being cut off. */
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding: 2px 0;
+}
+.pager-dots::-webkit-scrollbar {
+  display: none;
+}
+.pager-gap {
+  flex: 0 0 auto;
+  min-width: 18px;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+.pager-dot {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.pager-dot[aria-current='true'] {
+  background: var(--green-800);
+  border-color: var(--green-800);
+  color: #fff;
+}
+}
+@layer polish {
+.pager-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 2px rgba(48, 42, 25, 0.06);
+  transition: transform 0.1s ease, background-color 0.14s ease;
+}
+.pager-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.pager-dot {
+  min-width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  transition: transform 0.1s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.pager-dot:active {
+  transform: scale(0.93);
+}
+.pager-dot[aria-current='true'] {
+  box-shadow: 0 2px 6px rgba(1, 89, 34, 0.3);
+}
+}
+@layer theme {
+.pager-dot {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.pager-dot[aria-current='true'] {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(8, 80, 34, 0.25);
+}
+.pager-btn {
+  background: #ffffff;
+  border-color: var(--line);
+  color: var(--slate);
+}
+}

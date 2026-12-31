@@ -1,0 +1,86 @@
+@layer base {
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.badge.healthy {
+  background: var(--green-50);
+  color: var(--green-800);
+  border: 1px solid var(--green-100);
+}
+.badge.ill {
+  background: var(--red-50);
+  color: var(--red-600);
+  border: 1px solid var(--red-100);
+}
+.badge.needs_care {
+  background: var(--amber-50);
+  color: var(--amber-700);
+  border: 1px solid var(--amber-100);
+}
+.badge.pregnant {
+  background: #faf5ff;
+  color: #7e22ce;
+  border: 1px solid #e9d5ff;
+}
+.badge.dry,
+.badge.sold,
+.badge.died {
+  background: #f5f4f0;
+  color: #57534e;
+  border: 1px solid #e7e5e0;
+}
+.badge.lactating {
+  background: var(--green-50);
+  color: var(--green-800);
+  border: 1px solid var(--green-100);
+}
+.badge.open {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #d9e9d5;
+}
+.badge.flag {
+  background: var(--amber-50);
+  color: var(--amber-700);
+  border: 1px solid var(--amber-100);
+}
+.badge.type {
+  background: #f4f4f1;
+  color: #52525b;
+  border: 1px solid #e4e4e0;
+}
+}
+@layer polish {
+.badge {
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  padding: 3px 9px;
+}
+}
+@layer theme {
+.badge.healthy,
+.badge.pregnant,
+.badge.dry {
+  background: #e9f3e6;
+  color: var(--ink-soft);
+  border-color: #d9e9d5;
+}
+.badge.ill {
+  background: #fdeceb;
+  color: #c0392b;
+  border-color: #f8d7d5;
+}
+.badge.needs_care {
+  background: #fef3e2;
+  color: #b45309;
+  border-color: #f9e0bd;
+}
+}

@@ -1,0 +1,393 @@
+@layer theme {
+.ms-session {
+  padding: 8px 10px 10px;
+  margin-bottom: 8px;
+}
+.ms-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ms-strip::-webkit-scrollbar {
+  display: none;
+}
+.ms-chip {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px 4px 5px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.ms-chip-emoji {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #e9f3e6;
+  font-size: 0.95rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.ms-chip-emoji img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ms-chip.is-current {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: #fff;
+}
+.ms-chip.is-current .ms-chip-emoji {
+  background: rgba(255, 255, 255, 0.2);
+}
+.ms-chip.is-done:not(.is-current) {
+  background: #eef8ee;
+  border-color: #b4dfba;
+  color: #0f7a3d;
+}
+.ms-chip-tick {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent-deep);
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.ms-chip.is-current .ms-chip-tick {
+  background: #ffffff;
+  color: var(--slate);
+}
+.ms-card {
+  padding: 12px 12px 10px;
+}
+.ms-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ms-avatar {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: linear-gradient(160deg, #f6f8fb, #e8f1e4);
+  box-shadow: 0 2px 8px rgba(28, 60, 28, 0.14);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.ms-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ms-head-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ms-name {
+  font-size: 1.08rem;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ms-sub {
+  margin-top: 1px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ms-step {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e9f3e6;
+  color: var(--slate);
+  font-size: 0.7rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.ms-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ms-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ms-field > span {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+  padding-left: 2px;
+}
+.ms-field > span em {
+  font-style: normal;
+  font-weight: 600;
+  color: #a3aebd;
+  font-size: 0.64rem;
+}
+.ms-field input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px;
+}
+.ms-field-main input {
+  height: 56px;
+  font-size: 1.45rem;
+  font-weight: 780;
+  background: #ffffff;
+  border-color: #cfe6cf;
+}
+.ms-field input:focus {
+  outline: none;
+  border-color: var(--accent-deep);
+  box-shadow: 0 0 0 4px rgba(8, 143, 49, 0.16);
+  background: #ffffff;
+}
+.ms-amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eef8ee;
+  border: 1px solid #cfe8cf;
+  font-size: 0.82rem;
+  color: #0f7a3d;
+  font-weight: 650;
+}
+.ms-amount strong {
+  font-size: 0.98rem;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+}
+.ms-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ms-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 42px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  color: var(--slate);
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+.ms-nav-btn:active:not(:disabled) {
+  background: var(--bg-soft);
+}
+.ms-nav-btn:disabled {
+  opacity: 0.45;
+}
+.ms-nav-next:not(:disabled) {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: #fff;
+}
+.ms-save-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ms-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.ms-save {
+  flex: 0 0 auto;
+  min-width: 120px;
+  min-height: 44px;
+  padding: 0 20px;
+}
+@media (max-height: 700px) {
+.ms-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 1.3rem;
+  }
+}
+@media (max-height: 700px) {
+.ms-field-main input {
+    height: 48px;
+  }
+}
+@media (max-height: 700px) {
+.ms-field input {
+    height: 40px;
+  }
+}
+@media (max-height: 700px) {
+.ms-card {
+    padding-top: 9px;
+    padding-bottom: 8px;
+  }
+}
+@media (max-height: 700px) {
+.ms-nav {
+    margin-top: 8px;
+  }
+}
+@media (max-height: 700px) {
+.ms-nav-btn {
+    min-height: 38px;
+  }
+}
+@media (max-height: 700px) {
+.ms-save-row {
+    margin-top: 8px;
+  }
+}
+@media (max-height: 700px) {
+.ms-save {
+    min-height: 40px;
+  }
+}
+@media (max-height: 620px) {
+.ms-session {
+    padding: 5px 8px 7px;
+    margin-bottom: 5px;
+  }
+}
+@media (max-height: 620px) {
+.ms-strip {
+    padding-bottom: 6px;
+  }
+}
+@media (max-height: 620px) {
+.ms-chip {
+    min-height: 30px;
+    font-size: 0.72rem;
+  }
+}
+@media (max-height: 620px) {
+.ms-chip-emoji {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (max-height: 620px) {
+.ms-head {
+    margin-bottom: 6px;
+  }
+}
+@media (max-height: 620px) {
+.ms-field-main input {
+    height: 40px;
+    font-size: 1.25rem;
+  }
+}
+@media (max-height: 620px) {
+.ms-field input {
+    height: 34px;
+    font-size: 0.94rem;
+  }
+}
+@media (max-height: 620px) {
+.ms-amount {
+    margin-top: 6px;
+    padding: 5px 10px;
+  }
+}
+@media (max-height: 620px) {
+.ms-nav {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 620px) {
+.ms-nav-btn {
+    min-height: 34px;
+  }
+}
+@media (max-height: 620px) {
+.ms-save {
+    min-height: 36px;
+  }
+}
+.ms-save-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ms-summary {
+  align-self: flex-start;
+}
+.ms-save {
+  width: 100%;
+  border: 0;
+}
+.ms-field-wide {
+  grid-column: 1 / -1;
+}
+.ms-field-wide input {
+  height: 40px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-align: left;
+  padding: 0 12px;
+}
+@media (max-height: 620px) {
+.ms-field-wide input {
+    height: 30px;
+  }
+}
+}

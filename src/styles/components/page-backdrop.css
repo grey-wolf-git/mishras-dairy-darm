@@ -1,0 +1,40 @@
+@layer base {
+.page-backdrop {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 620px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--cream);
+}
+.page-backdrop picture,
+.page-backdrop-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.page-backdrop-img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+.page-backdrop-wash {
+  position: absolute;
+  inset: 0;
+  background: rgba(250, 249, 240, 0.62);
+}
+@media (prefers-color-scheme: dark) {
+.page-backdrop-wash {
+    background: rgba(250, 249, 240, 0.7);
+  }
+}
+}
+@layer theme {
+.page-backdrop {
+  display: none;
+}
+}

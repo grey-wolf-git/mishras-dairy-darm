@@ -1,0 +1,40 @@
+@layer base {
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(20, 30, 18, 0.48);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  animation: fade-in 0.16s ease-out;
+}
+.confirm-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 20px 18px 18px;
+  box-shadow: var(--shadow-lg);
+  animation: sheet-up 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.confirm-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+}
+@layer polish {
+.confirm-sheet {
+  border-radius: 26px;
+  padding: 22px 20px 20px;
+}
+}

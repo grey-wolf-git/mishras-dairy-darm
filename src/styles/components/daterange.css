@@ -1,0 +1,100 @@
+@layer base {
+.daterange {
+  margin-bottom: 8px;
+}
+.daterange-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  min-height: 42px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--text);
+  text-align: left;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.14s ease;
+}
+.daterange-btn:active {
+  background: var(--surface-sunk);
+}
+.daterange-icon {
+  flex: 0 0 auto;
+  color: var(--green-700);
+  display: grid;
+  place-items: center;
+}
+.daterange-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.daterange-chevron {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--green-50);
+  color: var(--green-800);
+  display: grid;
+  place-items: center;
+}
+.daterange-panel {
+  margin-top: 8px;
+  padding: 13px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: fade 0.18s ease-out;
+}
+.daterange-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.daterange-chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  border-radius: var(--radius-pill);
+  padding: 7px 13px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.daterange-chip[aria-pressed='true'] {
+  background: var(--green-800);
+  border-color: var(--green-800);
+  color: #fff;
+}
+.daterange-custom {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.daterange-custom-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--green-900);
+  margin-bottom: 8px;
+}
+}
+@layer theme {
+.daterange-btn,
+.daterange-panel {
+  background: #ffffff;
+  border-color: var(--line);
+}
+}

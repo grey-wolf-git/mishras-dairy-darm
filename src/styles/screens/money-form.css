@@ -1,0 +1,243 @@
+@layer base {
+@media (max-height: 700px) {
+.money-form-screen .form-group-body .field input {
+    min-height: 38px;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .section-title {
+    margin: 1px 2px 3px;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .form-group-head {
+    padding: 3px 9px 3px;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .form-group-body {
+    padding: 4px 9px 0;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .form-group-body .field {
+    margin-bottom: 4px;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .form-group-body .field > label {
+    font-size: 0.7rem;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .form-group-body .field input,
+.money-form-screen .form-group-body .field select {
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 0.88rem;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .form-group-body .segmented button {
+    min-height: 30px;
+    font-size: 0.78rem;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .form-group-body .btn.primary {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.86rem;
+  }
+}
+}
+@layer theme {
+.money-form-screen .form-group {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  margin-bottom: 0;
+}
+.money-form-screen .form-group-head {
+  background: transparent;
+  border-bottom: 0;
+  padding: 0 2px 6px;
+  margin-bottom: 2px;
+}
+.money-form-screen .form-group-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #e9f3e6;
+  color: var(--slate);
+}
+.money-form-screen .form-group-title {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.money-form-screen .form-group-body {
+  padding: 0;
+}
+.money-form-screen .field {
+  margin-bottom: 12px;
+}
+.money-form-screen .field > label {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+  margin-bottom: 5px;
+}
+.money-form-screen .field input,
+.money-form-screen .field select {
+  min-height: 52px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  font-size: 1rem;
+}
+.money-form-screen .field input:focus,
+.money-form-screen .field select:focus {
+  border-color: var(--accent-deep);
+  box-shadow: 0 0 0 4px rgba(8, 143, 49, 0.16);
+}
+.money-form-screen .segmented {
+  border-radius: 16px;
+  padding: 4px;
+  background: #e9f1e4;
+}
+.money-form-screen .segmented button {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.money-form-screen .btn.primary {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  margin-top: 4px;
+  font-size: 1rem;
+}
+@media (max-height: 700px) {
+.money-form-screen .field {
+    margin-bottom: 8px;
+  }
+}
+@media (max-height: 700px) {
+.money-form-screen .field input,
+.money-form-screen .field select {
+    min-height: 44px;
+  }
+}
+@media (max-height: 700px) {
+.money-form-screen .segmented button {
+    min-height: 38px;
+  }
+}
+@media (max-height: 700px) {
+.money-form-screen .btn.primary {
+    min-height: 44px;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .form-group-head {
+    padding-bottom: 3px;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .field {
+    margin-bottom: 5px;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .field > label {
+    margin-bottom: 2px;
+    font-size: 0.72rem;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .field input,
+.money-form-screen .field select {
+    min-height: 38px;
+    font-size: 0.92rem;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .segmented button {
+    min-height: 34px;
+  }
+}
+@media (max-height: 620px) {
+.money-form-screen .btn.primary {
+    min-height: 38px;
+  }
+}
+.money-form-screen .form-group-head {
+  display: none;
+}
+.money-form-screen .btn.primary {
+  border: 0;
+  box-shadow: 0 3px 10px rgba(8, 80, 34, 0.2);
+}
+.money-form-screen {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.money-form-screen::-webkit-scrollbar {
+  display: none;
+}
+.money-form-screen > * {
+  flex: 0 0 auto;
+}
+.money-records-title {
+  margin-top: 16px;
+}
+.money-records .row {
+  padding: 8px 0;
+  gap: 8px;
+}
+.money-records .row-title {
+  font-size: 0.9rem;
+  gap: 6px;
+  line-height: 1.25;
+}
+.money-records .row-title .badge {
+  font-size: 0.58rem;
+  padding: 1px 7px;
+}
+.money-records .row-sub {
+  margin-top: 0;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.money-records .row-amount {
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+.money-records .row-delete {
+  width: 34px;
+  height: 34px;
+}
+.money-form-screen .pager {
+  margin: 4px 0 6px;
+}
+@media (max-height: 700px) {
+.money-records .row {
+    padding: 5px 0;
+  }
+}
+@media (max-height: 700px) {
+.money-records .row-sub {
+    font-size: 0.62rem;
+  }
+}
+.screen.money-form-screen > .list-card {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+}

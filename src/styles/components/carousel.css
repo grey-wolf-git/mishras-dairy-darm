@@ -1,0 +1,196 @@
+@layer base {
+.screen > .carousel.is-fit {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.carousel.is-fit .carousel-track {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  /* A phone held sideways leaves very little column to share - about 330px
+     once the header and nav have taken theirs - and a pane that short turns
+     every field into a scroll hunt. Below this floor the screen stops being a
+     fixed column and scrolls like any other: height: auto on .is-fitted (see
+     the max-height query at the end of this block) lets the carousel size to
+     its content again. */
+  min-block-size: 230px;
+}
+.carousel.is-fit .carousel-slide {
+  align-self: stretch;
+}
+.carousel.is-fit .carousel-dots {
+  flex: 0 0 auto;
+}
+@media (max-height: 400px) {
+.screen.is-fitted > .carousel.is-fit {
+    flex: 0 0 auto;
+  }
+}
+@media (max-height: 400px) {
+.carousel.is-fit .carousel-track {
+    min-block-size: 0;
+    overflow-y: visible;
+  }
+}
+@media (max-height: 400px) {
+.carousel.is-fit .carousel-slide {
+    align-self: flex-start;
+  }
+}
+.carousel {
+  position: relative;
+}
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* No visible scrollbar: the dots are the affordance, and a bar under a card
+     on Android looks like a rendering bug. */
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.carousel-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  /* Stops a slide's content bleeding into its neighbour's edge mid-swipe. */
+  scroll-snap-stop: always;
+}
+.carousel.is-single .carousel-track {
+  overflow-x: visible;
+  scroll-snap-type: none;
+}
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.carousel-dot {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 6px 3px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  line-height: 0;
+}
+.carousel-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background-color 0.14s ease, width 0.14s ease;
+}
+.carousel-dot[aria-current='true']::before {
+  width: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--green-700);
+}
+.carousel-dot:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 1px;
+  border-radius: var(--radius-xs);
+}
+@media (max-height: 700px) {
+.carousel-slide .stat {
+    padding: 8px 11px;
+  }
+}
+@media (max-height: 700px) {
+.carousel-slide .stat-value {
+    font-size: 1.15rem;
+  }
+}
+@media (max-height: 680px) {
+.carousel-slide .stat-grid {
+    gap: 6px;
+  }
+}
+@media (max-height: 680px) {
+.carousel-slide .stat {
+    padding: 6px 9px;
+  }
+}
+@media (max-height: 680px) {
+.carousel-slide .stat-label {
+    font-size: 0.7rem;
+  }
+}
+@media (max-height: 680px) {
+.carousel-slide .stat-value {
+    font-size: 1.04rem;
+  }
+}
+@media (max-height: 700px) {
+.carousel-dots {
+    margin-top: 1px;
+  }
+}
+@media (max-height: 700px) {
+.carousel-dot {
+    padding: 4px 3px;
+  }
+}
+}
+@layer polish {
+.dashboard-trend-card > .carousel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dashboard-trend-card .carousel-track {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+.dashboard-trend-card .carousel-slide {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.dashboard-trend-card .carousel-slide > * {
+  flex: 0 0 auto;
+}
+.dashboard-trend-card .carousel-slide > .chart {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dashboard-trend-card .carousel-dots {
+  flex: 0 0 auto;
+}
+@media (max-height: 880px) {
+.carousel-dots {
+    margin-top: 1px;
+  }
+}
+@media (max-height: 880px) {
+.carousel-dot {
+    padding: 4px 3px;
+  }
+}
+@media (max-height: 620px) {
+.carousel-dots {
+    margin-top: 0;
+  }
+}
+@media (max-height: 620px) {
+.carousel-dot {
+    padding: 3px 3px;
+  }
+}
+}

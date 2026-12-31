@@ -1,0 +1,25 @@
+@layer base {
+.empty {
+  text-align: center;
+  padding: 34px 20px;
+  color: var(--text-soft);
+}
+.empty .emoji {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--cream-deep);
+  color: var(--text-faint);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  /* Emoji glyphs in an empty state need to be visibly bigger than the SVG
+     icons used elsewhere, or the tile looks empty. */
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.empty p {
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+}

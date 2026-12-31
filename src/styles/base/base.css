@@ -1,0 +1,474 @@
+@layer base {
+:root {
+  /* ---- Brand palette ---- */
+  --brand-cream: #fcf9ee; /* warm paper cream */
+  --brand-gold: #b9962f; /* seal gold */
+
+  /* Aliases used across the app so one change repaints everything. */
+  --green-900: #014a1c;
+  --green-800: #015922;
+  --green-700: #026d23;
+  --green-600: #088f31;
+  --green-500: #12a83a;
+  --green-100: #d7ecdb;
+  --green-50: #eef5ea;
+
+  --amber-700: #92400e;
+  --amber-600: #a9741b;
+  --amber-500: #d97706;
+  --amber-100: #fde8c0;
+  --amber-50: #fdf6e6;
+
+  --red-600: #a8332c;
+  --red-100: #f8d9d6;
+  --red-50: #fbeeec;
+
+  --blue-600: #2a5c7a;
+  --blue-100: #d3e4ef;
+  --blue-50: #eef4f8;
+
+  /* ---- Surfaces: a cream base with white cards that lift off it ---- */
+  --cream: var(--brand-cream);
+  --cream-deep: #f6f1e3;
+  --surface: #ffffff;
+  --surface-sunk: #fbf9f3; /* inside cards: inset fields */
+  --border: #e7e0cd;
+  --border-strong: #d8cfb6;
+  --text: #1c2a1a;
+  --text-soft: #6a6857;
+  --text-faint: #9d9883;
+
+  /* Optical type: tight tracking on big numbers, generous line-height on body. */
+  --tracking-tight: -0.02em;
+  --tracking-tighter: -0.035em;
+
+  /* ---- Radii ---- */
+  --radius-lg: 20px;
+  --radius: 16px;
+  --radius-sm: 11px;
+  --radius-xs: 8px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation: two soft layers, warm-tinted so shadows read as light on
+     cream rather than grey haze. ---- */
+  --shadow-xs: 0 1px 2px rgba(48, 42, 25, 0.05);
+  --shadow: 0 1px 2px rgba(48, 42, 25, 0.05), 0 4px 14px rgba(48, 42, 25, 0.055);
+  --shadow-md: 0 2px 4px rgba(48, 42, 25, 0.05), 0 8px 22px rgba(48, 42, 25, 0.075);
+  --shadow-lg: 0 12px 36px rgba(28, 42, 26, 0.18);
+  --shadow-green: 0 4px 14px rgba(1, 89, 34, 0.22);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* System sans for everything. Android ships Noto Sans Devanagari, so Hindi
+     is crisp with no webfont download. */
+  /* Devanagari face first, so Hindi renders identically on every device.
+     The system stack follows, so Latin text and the no-network case both stay
+     crisp. */
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI',
+    'Noto Sans', Roboto, Arial, sans-serif;
+  color: var(--text);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevents iOS from inflating text in landscape. */
+  -webkit-text-size-adjust: 100%;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--cream);
+  color: var(--text);
+  overscroll-behavior-y: none;
+}
+body {
+  min-height: 100dvh;
+  font-size: 16px;
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  font-feature-settings: 'cv11', 'ss01';
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+}
+h1 {
+  font-size: 1.4rem;
+  letter-spacing: var(--tracking-tighter);
+}
+h2 {
+  font-size: 1.1rem;
+}
+h3 {
+  font-size: 0.95rem;
+}
+p {
+  margin: 0;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  /* Remove the grey tap flash; every control here has its own pressed state. */
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: var(--green-700);
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2.5px solid var(--green-600);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  max-width: 620px;
+  margin: 0 auto;
+  background: var(--cream);
+  /* The bottom nav is fixed; its reserved space lives on .app-main, so the
+     shell itself must not also claim the full viewport or every page would
+     overflow by the nav's height. */
+  min-height: 100svh;
+  height: 100svh;
+  overflow: hidden;
+  /* Positioned so .toast can anchor to the shell, not the viewport. */
+  position: relative;
+}
+.app-main {
+  flex: 1;
+  min-height: 0;
+  padding: 0 14px calc(58px + var(--safe-bottom));
+  /* Every screen is a fitted column (see .screen), so a page normally ends
+     above the nav with nothing to scroll. overflow-y stays as a safety net:
+     if an expanded panel or a very short viewport does overflow, the content
+     is still reachable instead of being silently clipped. */
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.app-main::-webkit-scrollbar {
+  display: none;
+}
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding-top: 8px;
+  animation: fade 0.2s ease-out;
+}
+.screen > * {
+  flex: 0 0 auto;
+}
+.screen.is-fitted {
+  animation: none;
+}
+@media (max-height: 400px) {
+.screen.is-fitted {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+*,
+*::before,
+*::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 14px 0;
+}
+.muted {
+  color: var(--text-soft);
+  font-size: 0.84rem;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.center {
+  text-align: center;
+}
+.app-main {
+  position: relative;
+  z-index: 1;
+}
+@media (max-height: 700px) {
+.app-main {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: calc(54px + var(--safe-bottom));
+  }
+}
+@media (max-height: 700px) {
+.screen {
+    padding-top: 1px;
+  }
+}
+@media (max-height: 700px) {
+.dashboard-tiles,
+.dashboard-trend-card {
+    margin-top: 6px !important;
+  }
+}
+@media (max-height: 700px) {
+.dashboard-trend-card {
+    padding: 6px 9px;
+  }
+}
+@media (max-height: 620px) {
+.app-main {
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-bottom: calc(50px + var(--safe-bottom));
+  }
+}
+@media (max-height: 620px) {
+.screen {
+    padding-top: 2px;
+  }
+}
+@media (max-height: 620px) {
+.dashboard-tiles {
+    margin-top: 4px !important;
+    gap: 6px;
+  }
+}
+@media (max-height: 620px) {
+.dashboard-trend-card {
+    margin-top: 4px !important;
+    padding: 5px 8px;
+  }
+}
+.animal-photo-remove {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 30, 18, 0.72);
+  color: #fff;
+  font-size: 0.6rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.animal-photo-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  border: 1px solid var(--green-100);
+  background: var(--surface);
+  color: var(--green-800);
+  border-radius: var(--radius-pill);
+  padding: 5px 10px;
+  min-height: 30px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.animal-photo-btn:active {
+  background: var(--green-50);
+}
+@media (max-height: 680px) {
+.animal-photo-btn {
+    min-height: 26px;
+    padding: 3px 8px;
+    font-size: 0.66rem;
+  }
+}
+}
+@layer polish {
+.num,
+.profit-value,
+.stat-value,
+.row-amount,
+.pager-dot,
+.day-box-num,
+.chart-col-value,
+.fact-row dd,
+.status-tile-value,
+.calving-prediction-value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum', 'cv11';
+}
+.muted {
+  letter-spacing: -0.005em;
+}
+.app {
+  background: var(--cream);
+}
+.app-main {
+  padding-bottom: calc(86px + var(--safe-bottom));
+}
+.app-main,
+.list-card,
+.animal-popup-body {
+  scrollbar-width: none;
+}
+.app-main::-webkit-scrollbar,
+.list-card::-webkit-scrollbar,
+.animal-popup-body::-webkit-scrollbar {
+  display: none;
+}
+.screen:not(.is-fitted) {
+  animation: screen-rise 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.route-fallback {
+  padding-top: 8px;
+}
+.screen:not(.is-fitted)::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(90deg, rgba(20, 40, 25, 0.06), transparent);
+  opacity: 0;
+}
+@media (max-height: 880px) {
+.app-main {
+    padding-bottom: calc(74px + var(--safe-bottom));
+  }
+}
+@media (max-height: 880px) {
+.dashboard-tiles {
+    gap: 6px;
+  }
+}
+@media (max-height: 620px) {
+.app-main {
+    padding-bottom: calc(64px + var(--safe-bottom));
+  }
+}
+@media (max-height: 620px) {
+.dashboard-tiles {
+    gap: 5px;
+  }
+}
+.app-main {
+  padding-bottom: calc(94px + var(--safe-bottom));
+}
+@media (max-height: 880px) {
+.app-main {
+    padding-bottom: calc(82px + var(--safe-bottom));
+  }
+}
+@media (max-height: 700px) {
+.app-main {
+    padding-bottom: calc(82px + var(--safe-bottom));
+  }
+}
+@media (max-height: 660px) {
+.app-main {
+    padding-bottom: calc(66px + var(--safe-bottom));
+  }
+}
+@media (max-height: 620px) {
+.app-main {
+    padding-bottom: calc(62px + var(--safe-bottom));
+  }
+}
+.app-main {
+  padding-bottom: calc(108px + var(--safe-bottom));
+}
+@media (max-height: 880px) {
+.app-main {
+    padding-bottom: calc(92px + var(--safe-bottom));
+  }
+}
+@media (max-height: 660px) {
+.app-main {
+    padding-bottom: calc(76px + var(--safe-bottom));
+  }
+}
+@media (max-height: 620px) {
+.app-main {
+    padding-bottom: calc(70px + var(--safe-bottom));
+  }
+}
+.app-main {
+  padding-bottom: calc(76px + var(--safe-bottom));
+}
+@media (max-height: 880px) {
+.app-main {
+    padding-bottom: calc(70px + var(--safe-bottom));
+  }
+}
+@media (max-height: 700px) {
+.app-main {
+    padding-bottom: calc(64px + var(--safe-bottom));
+  }
+}
+@media (max-height: 660px) {
+.app-main {
+    padding-bottom: calc(56px + var(--safe-bottom));
+  }
+}
+@media (max-height: 620px) {
+.app-main {
+    padding-bottom: calc(48px + var(--safe-bottom));
+  }
+}
+.app-main {
+  padding-top: var(--header-h, 52px);
+}
+}
+@layer theme {
+:root {
+  --bg: #eef5ea;
+  --bg-soft: #f7fbf5;
+  --card: #ffffff;
+  --line: #dcebd8;
+  --ink: #1c2a1a;
+  --ink-soft: #6a6857;
+  --accent: #4fc15f;
+  --accent-deep: #088f31;
+  --slate: #0f7a3d;
+  --slate-deep: #0b6230;
+}
+html,
+body,
+.app {
+  background: var(--bg);
+}
+.app-main {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+:focus-visible {
+  outline-color: var(--accent-deep);
+}
+html {
+  background: var(--bg);
+}
+.app-main {
+  padding-bottom: calc(18px + var(--safe-bottom)) !important;
+}
+.milk-row.is-filled .milk-cell {
+  background: #eef8ee;
+  border-color: #c9e7cb;
+}
+.milk-row.is-filled .milk-cell-animal select {
+  background: #eef8ee;
+  border-color: #c9e7cb;
+}
+}

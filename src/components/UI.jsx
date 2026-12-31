@@ -514,8 +514,9 @@ export function MilkChart({ data, emptyText, unit = '', labelSeparator = ', ' })
  *
  * `fit` makes the carousel take the height its parent has spare and scroll a
  * long slide inside itself instead of growing past the bottom of the screen -
- * see `.carousel.is-fit` in index.css. Off by default, because a chart slide
- * should be as tall as the chart needs, not as tall as the viewport allows.
+ * see `.carousel.is-fit` in src/styles/components/carousel.css. Off by
+ * default, because a chart slide should be as tall as the chart needs, not as
+ * tall as the viewport allows.
  */
 export function Carousel({ slides, label, fit = false, onIndexChange }) {
   const [index, setIndex] = useState(0)

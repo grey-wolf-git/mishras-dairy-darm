@@ -1,0 +1,105 @@
+@layer theme {
+.records-screen .list-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 12px;
+}
+.records-screen .list-card .row {
+  padding: 5px 0;
+  gap: 8px;
+  min-height: 0;
+}
+.records-screen .row-title {
+  font-size: 0.9rem;
+  gap: 6px;
+  line-height: 1.25;
+}
+.records-screen .row-title .badge {
+  font-size: 0.58rem;
+  padding: 1px 7px;
+}
+.records-screen .row-sub {
+  margin-top: 0;
+  font-size: 0.66rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.records-screen .row-amount {
+  font-size: 0.86rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.records-screen .row-icon {
+  width: 30px;
+  height: 30px;
+}
+.records-screen .records-hint {
+  margin-top: 4px;
+  font-size: 0.66rem;
+}
+.records-screen .pager {
+  margin: 4px 0;
+}
+.records-screen .list-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.records-screen .list-card .row {
+  flex: 1 1 0;
+  min-height: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.records-screen .list-card .row:last-child {
+  border-bottom: 0;
+}
+@media (max-height: 640px) {
+.records-screen .list-card .row {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
+@media (max-height: 640px) {
+.records-screen .row-sub {
+    font-size: 0.6rem;
+  }
+}
+@media (max-height: 640px) {
+.records-screen .row-title {
+    font-size: 0.82rem;
+  }
+}
+@media (max-height: 620px) {
+.records-screen .row-sub {
+    display: none;
+  }
+}
+@media (max-height: 620px) {
+.records-screen .list-card .row {
+    padding-top: 1px;
+    padding-bottom: 1px;
+  }
+}
+.screen.records-screen > .list-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.screen.records-screen > .list-card .row {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.screen.records-screen > .list-card .skeleton-row,
+.screen.money-screen > .list-card .skeleton-row {
+  flex: 1 1 0;
+  min-height: 0;
+}
+}

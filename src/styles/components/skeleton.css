@@ -1,0 +1,32 @@
+@layer polish {
+.skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #ece7d8 0%, #f6f2e6 50%, #ece7d8 100%);
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.35s ease-in-out infinite;
+}
+.skeleton-card {
+  padding: 2px 12px;
+}
+.skeleton-row {
+  gap: 12px;
+}
+.skeleton-grid {
+  pointer-events: none;
+}
+.skeleton-animal-card {
+  border-color: var(--border);
+}
+.skeleton-block {
+  background: linear-gradient(90deg, #e6e1d1 0%, #f3efe2 50%, #e6e1d1 100%);
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.35s ease-in-out infinite;
+}
+.skeleton-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+}

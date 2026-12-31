@@ -1,0 +1,54 @@
+@layer base {
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 1px 0 5px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  min-height: 34px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.chip[aria-pressed='true'] {
+  background: var(--green-800);
+  border-color: var(--green-800);
+  color: #fff;
+  box-shadow: none;
+}
+}
+@layer polish {
+.chip {
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+}
+@layer theme {
+.chip {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.chip[aria-pressed='true'],
+.chip.active {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: #fff;
+}
+}

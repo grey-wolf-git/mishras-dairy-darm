@@ -1,0 +1,111 @@
+@layer base {
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.stat {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 11px;
+  box-shadow: var(--shadow);
+}
+.stat-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stat-value {
+  font-size: 1.34rem;
+  font-weight: 750;
+  letter-spacing: var(--tracking-tight);
+  margin-top: 2px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value small {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-left: 2px;
+}
+.stat.green {
+  background: var(--green-50);
+  border-color: var(--green-100);
+}
+.stat.green .stat-value,
+.stat.green .stat-label {
+  color: var(--green-800);
+}
+.stat.amber {
+  background: var(--amber-50);
+  border-color: var(--amber-100);
+}
+.stat.amber .stat-value {
+  color: var(--amber-600);
+}
+.stat.blue {
+  background: var(--blue-50);
+  border-color: var(--blue-100);
+}
+.stat.blue .stat-value {
+  color: var(--blue-600);
+}
+}
+@layer polish {
+.stat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 10px 13px;
+  box-shadow: 0 1px 1px rgba(48, 42, 25, 0.04), 0 5px 14px rgba(48, 42, 25, 0.05);
+}
+.stat::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 55%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent);
+  pointer-events: none;
+}
+.stat > * {
+  position: relative;
+  z-index: 1;
+}
+.stat-value {
+  letter-spacing: -0.035em;
+  font-weight: 780;
+}
+}
+@layer theme {
+.stat::after {
+  display: none;
+}
+.stat.green,
+.stat.blue {
+  background: #eef8ee;
+  border-color: #d3ecd2;
+}
+.stat.amber {
+  background: #fdf6ea;
+  border-color: #f6e6c8;
+}
+.stat.green,
+.form-group-icon,
+.status-tile.is-milk,
+.status-tile.is-pregnant,
+.day-box.is-today,
+.overview-card,
+.settings-role,
+.empty .emoji,
+.offline-banner,
+.avatar,
+.row-avatar {
+  background-color: #e9f3e6;
+}
+}

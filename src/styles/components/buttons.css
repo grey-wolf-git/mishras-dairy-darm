@@ -1,0 +1,220 @@
+@layer base {
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  min-height: 42px;
+  font-weight: 650;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  /* Some buttons are <a> (navigation) and some are <button> (actions). They
+     must look identical, so the link underline and colour are reset here. */
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+.btn:active {
+  background: var(--cream-deep);
+  transform: scale(0.99);
+}
+.btn.primary {
+  background: linear-gradient(160deg, var(--green-600), var(--green-800));
+  border-color: var(--green-800);
+  color: #fff;
+  width: 100%;
+  box-shadow: var(--shadow-green);
+}
+.btn.primary:active {
+  background: var(--green-900);
+}
+.btn.danger {
+  color: var(--red-600);
+  border-color: var(--red-100);
+  background: var(--red-50);
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--green-700);
+  padding: 8px 10px;
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+.btn.add {
+  background: var(--green-50);
+  border: 1.5px solid var(--green-100);
+  color: var(--green-800);
+  border-radius: var(--radius-pill);
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  gap: 6px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.btn.add:active {
+  background: var(--green-100);
+  border-color: var(--green-600);
+}
+.btn.add-wide {
+  background: var(--surface);
+  border: 1.5px dashed var(--green-100);
+  color: var(--green-800);
+  border-radius: var(--radius);
+  min-height: 42px;
+  width: 100%;
+  font-size: 0.92rem;
+  font-weight: 700;
+  gap: 8px;
+  margin-top: 8px;
+}
+.btn.add-wide:active {
+  background: var(--green-50);
+  border-style: solid;
+}
+.btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+.btn svg,
+.action-btn svg,
+.chip svg,
+.badge svg,
+.more-chevron svg,
+.daterange-chevron svg {
+  flex: 0 0 auto;
+}
+@media (max-height: 700px) {
+.carousel-slide .danger-zone .btn {
+    min-height: 40px;
+  }
+}
+@media (max-height: 680px) {
+.carousel-slide .danger-zone .btn {
+    min-height: 36px;
+    font-size: 0.84rem;
+  }
+}
+@media (max-height: 620px) {
+.screen > .section-title .btn.add {
+    min-height: 30px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+  }
+}
+@media (max-height: 620px) {
+.carousel-slide .danger-zone .btn {
+    min-height: 32px;
+    font-size: 0.8rem;
+  }
+}
+}
+@layer polish {
+.btn {
+  border-radius: var(--radius-pill);
+  min-height: 46px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  transition: transform 0.1s ease, background-color 0.16s ease, box-shadow 0.16s ease,
+    border-color 0.16s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn.primary {
+  border-radius: var(--radius-pill);
+  background: linear-gradient(160deg, #0a9a37 0%, #03702a 55%, #015922 100%);
+  box-shadow: 0 2px 4px rgba(1, 60, 25, 0.18), 0 8px 20px rgba(1, 89, 34, 0.26);
+}
+.btn.primary:active {
+  background: linear-gradient(160deg, #088a31, #01501f);
+  box-shadow: 0 1px 2px rgba(1, 60, 25, 0.2);
+}
+.btn.add {
+  min-height: 38px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 2px rgba(48, 42, 25, 0.04);
+}
+.btn.add-wide {
+  border-radius: 18px;
+}
+a.btn:active,
+button.btn:active {
+  filter: brightness(0.97);
+}
+.back-btn {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  margin: -4px 4px -4px -6px;
+  border: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  background: var(--green-50);
+  color: var(--green-800);
+  padding: 0;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+}
+.back-btn:active {
+  background: var(--green-100);
+  transform: scale(0.92);
+}
+.crop-actions .btn {
+  flex: 1 1 0;
+  min-height: 42px;
+  border-radius: 14px;
+  border: 0;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f6f4ea;
+}
+.crop-actions .btn.primary {
+  background: linear-gradient(160deg, #16b544, #026d23);
+  color: #fff;
+}
+}
+@layer theme {
+.btn.primary {
+  background: linear-gradient(180deg, #18964a, var(--slate));
+  box-shadow: 0 2px 6px rgba(8, 80, 34, 0.2);
+  color: #fff;
+}
+.btn.primary:active {
+  background: var(--slate-deep);
+}
+.btn.add {
+  background: var(--slate);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(8, 80, 34, 0.18);
+}
+.back-btn {
+  background: #e9f3e6;
+  color: var(--slate);
+}
+.back-btn:active {
+  background: #d9e9d5;
+}
+.btn.primary,
+.animal-save .btn.primary,
+.milk-edit-screen .btn.primary,
+.milk-entry-screen .btn.primary,
+.settings-screen .btn.primary,
+.crop-actions .btn.primary {
+  background: linear-gradient(180deg, #18964a, var(--slate));
+  box-shadow: 0 2px 6px rgba(8, 80, 34, 0.2);
+  color: #fff;
+}
+.btn.primary:disabled {
+  background: #b9cbb9;
+  box-shadow: none;
+  color: #ffffff;
+}
+}
