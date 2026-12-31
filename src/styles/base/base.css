@@ -443,6 +443,24 @@ body,
 html {
   background: var(--bg);
 }
+/* Android gesture/navigation bar at the bottom of the screen: the page fills
+   the viewport edge to edge (viewport-fit=cover) and this fixed strip sits in
+   the system's bottom safe-area inset, painted the same green as the top bar
+   so the bottom system bar merges with the app from the bottom the same way
+   the status bar merges at the top. It is pointer-transparent, so nothing
+   underneath is blocked, and where there is no bottom inset (desktop, opaque
+   nav bar) it is zero-height and invisible. */
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--safe-bottom);
+  background: #088f31;
+  pointer-events: none;
+  z-index: 40;
+}
 .milk-row.is-filled .milk-cell {
   background: #eef8ee;
   border-color: #c9e7cb;
