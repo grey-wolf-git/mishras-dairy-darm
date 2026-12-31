@@ -35,6 +35,7 @@ export const strings = {
   },
 
   // ---- nav ----
+  quickNav: { hi: 'जल्दी जाएँ', en: 'Quick links' },
   navHome: { hi: 'होम', en: 'Home' },
   navMilk: { hi: 'दूध', en: 'Milk' },
   navAnimals: { hi: 'पशु', en: 'Animals' },

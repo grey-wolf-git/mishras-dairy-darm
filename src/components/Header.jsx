@@ -62,6 +62,17 @@ export default function Header() {
     { to: '/users', key: 'users', Icon: UsersIcon },
   ]
 
+  // Quick destinations on the top bar itself, so the five screens people
+  // open all day are one tap away without the drawer. Styled as a mint pill
+  // group that echoes the drawer's active mint row.
+  const quickNav = [
+    { to: '/', key: 'navHome', Icon: HomeIcon, end: true },
+    { to: '/money', key: 'navMoney', Icon: RupeeIcon },
+    { to: '/animals', key: 'navAnimals', emoji: '🐄' },
+    { to: '/reports', key: 'navReports', Icon: ChartIcon },
+    { to: '/settings', key: 'settings', Icon: SettingsIcon },
+  ]
+
   // "Mishra's Dairy Farm" -> "Mishra's" / "Dairy Farm" on two lines, as in
   // the drawer artwork. The brand name is never translated.
   const cut = BRAND_NAME.indexOf(' ')
@@ -102,6 +113,29 @@ export default function Header() {
           </svg>
         </button>
         <span className="header-title">{title}</span>
+        <nav className="header-nav" aria-label={t('quickNav')}>
+          {quickNav.map((item) => {
+            const active = isActive(item)
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`header-nav-item${active ? ' is-active' : ''}`}
+                aria-label={t(item.key)}
+                title={t(item.key)}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.emoji ? (
+                  <span className="header-nav-emoji" aria-hidden="true">
+                    {item.emoji}
+                  </span>
+                ) : (
+                  <item.Icon size={19} />
+                )}
+              </Link>
+            )
+          })}
+        </nav>
       </header>
 
       {open && (
