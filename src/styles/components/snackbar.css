@@ -30,6 +30,7 @@
   justify-content: center;
   padding: 0 14px;
   pointer-events: none;
+  /* framer-motion drives the slide-in; no CSS keyframe here. */
 }
 .snackbar {
   pointer-events: auto;
@@ -47,7 +48,6 @@
   box-shadow:
     0 2px 4px rgba(10, 25, 12, 0.18),
     0 12px 28px rgba(10, 30, 15, 0.32);
-  animation: snackbar-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.08);
 }
 .snackbar.is-error {
   background: #3a1c19;

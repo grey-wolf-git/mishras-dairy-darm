@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { AnimatePresence, m } from 'framer-motion'
 import { useApp } from '../context/AppContext'
 import { BRAND_NAME } from './Logo'
 import { signOutUser } from '../screens/Login'
+import { backdropVariants, SPRING_SOFT } from '../lib/motion'
 import {
   ChartIcon,
   HomeIcon,
@@ -82,6 +84,17 @@ export default function Header() {
   const isActive = (item) =>
     item.end ? loc.pathname === item.to : loc.pathname.startsWith(item.to)
 
+  // Drawer list entries cascade in one after another when it opens, then
+  // fade out together when it closes.
+  const listVariants = {
+    open: { transition: { staggerChildren: 0.035, delayChildren: 0.08 } },
+    closed: { transition: { staggerChildren: 0.015, staggerDirection: -1 } },
+  }
+  const itemVariants = {
+    open: { opacity: 1, x: 0, transition: { duration: 0.2, ease: [0.2, 0.8, 0.3, 1] } },
+    closed: { opacity: 0, x: -14, transition: { duration: 0.12 } },
+  }
+
   return (
     <>
       <header className="header" ref={headerRef}>
@@ -101,102 +114,137 @@ export default function Header() {
             />
           </svg>
         </button>
-        {/* Navigation fills the rest of the bar, its icons spread evenly
-            rather than bunched at the right edge. */}
+        {/* Navigation fills the rest of the bar. The active pill is one
+            shared element (layoutId) that slides between buttons when the
+            page changes, instead of popping on and off. */}
         <nav className="header-nav" aria-label={t('quickNav')}>
           {quickNav.map((item) => {
             const active = isActive(item)
             return (
-              <Link
+              <m.div
                 key={item.to}
-                to={item.to}
-                className={`header-nav-item${active ? ' is-active' : ''}`}
-                aria-label={t(item.key)}
-                title={t(item.key)}
-                aria-current={active ? 'page' : undefined}
+                className="header-nav-cell"
+                whileTap={{ scale: 0.92 }}
               >
-                {item.emoji ? (
-                  <span className="header-nav-emoji" aria-hidden="true">
-                    {item.emoji}
-                  </span>
-                ) : (
-                  <item.Icon size={23} />
-                )}
-              </Link>
+                <Link
+                  to={item.to}
+                  className={`header-nav-item${active ? ' is-active' : ''}`}
+                  aria-label={t(item.key)}
+                  title={t(item.key)}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {active && (
+                    <m.span
+                      className="header-nav-pill"
+                      layoutId="header-nav-pill"
+                      transition={SPRING_SOFT}
+                    />
+                  )}
+                  {item.emoji ? (
+                    <span className="header-nav-emoji" aria-hidden="true">
+                      {item.emoji}
+                    </span>
+                  ) : (
+                    <item.Icon size={23} />
+                  )}
+                </Link>
+              </m.div>
             )
           })}
         </nav>
       </header>
 
-      {open && (
-        <div className="side-backdrop" onClick={() => setOpen(false)}>
-          <nav
-            className="side-drawer"
-            aria-label="Main"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {open && (
+          <m.div
+            key="side-backdrop"
+            className="side-backdrop"
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onClick={() => setOpen(false)}
           >
-            <div className="side-brand">
-              <img className="side-brand-logo" src="/logo-round.png" alt="" aria-hidden="true" />
-              <span className="side-brand-name">
-                {brandLines.map((line) => (
-                  <span key={line}>{line}</span>
+            <m.nav
+              className="side-drawer"
+              aria-label="Main"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ x: '-100%' }}
+              animate={{ x: 0, transition: SPRING_SOFT }}
+              exit={{ x: '-100%', transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
+            >
+              <div className="side-brand">
+                <img className="side-brand-logo" src="/logo-round.png" alt="" aria-hidden="true" />
+                <span className="side-brand-name">
+                  {brandLines.map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </span>
+                <svg
+                  className="side-brand-wave"
+                  viewBox="0 0 240 22"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M0 8 C 40 14, 70 2, 110 6 C 145 9, 170 22, 210 20 C 224 20, 233 18, 240 14 L 240 22 L 0 22 Z" fill="#ffffff" />
+                </svg>
+              </div>
+
+              <m.div
+                className="side-list"
+                variants={listVariants}
+                initial="closed"
+                animate="open"
+                exit="closed"
+              >
+                {items.map((item) => (
+                  <m.div key={item.to} variants={itemVariants}>
+                    <Link
+                      to={item.to}
+                      className={`side-item${isActive(item) ? ' is-active' : ''}`}
+                      aria-current={isActive(item) ? 'page' : undefined}
+                      onClick={() => setOpen(false)}
+                    >
+                      <span className="side-icon" aria-hidden="true">
+                        {item.emoji ? (
+                          <span className="side-icon-emoji">{item.emoji}</span>
+                        ) : (
+                          <item.Icon size={22} />
+                        )}
+                      </span>
+                      {t(item.key)}
+                    </Link>
+                  </m.div>
                 ))}
-              </span>
+
+                <m.div variants={itemVariants}>
+                  <button
+                    type="button"
+                    className="side-item side-item-logout"
+                    onClick={() => signOutUser()}
+                  >
+                    <span className="side-icon" aria-hidden="true">
+                      <LogOutIcon size={22} />
+                    </span>
+                    {t('logout')}
+                  </button>
+                </m.div>
+              </m.div>
+
               <svg
-                className="side-brand-wave"
-                viewBox="0 0 240 22"
+                className="side-waves"
+                viewBox="0 0 240 56"
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
-                <path d="M0 8 C 40 14, 70 2, 110 6 C 145 9, 170 22, 210 20 C 224 20, 233 18, 240 14 L 240 22 L 0 22 Z" fill="#ffffff" />
+                <path d="M0 30 C 50 38, 90 22, 140 16 C 180 11, 214 8, 240 6 L 240 56 L 0 56 Z" fill="#d5fbe0" />
+                <path d="M0 38 C 46 42, 78 20, 130 17 C 172 15, 210 15, 240 18 L 240 56 L 0 56 Z" fill="#00c953" />
+                <path d="M0 44 C 50 43, 92 37, 140 37 C 180 37, 212 26, 240 27 L 240 56 L 0 56 Z" fill="#006e37" />
               </svg>
-            </div>
-
-            <div className="side-list">
-              {items.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`side-item${isActive(item) ? ' is-active' : ''}`}
-                  aria-current={isActive(item) ? 'page' : undefined}
-                  onClick={() => setOpen(false)}
-                >
-                  <span className="side-icon" aria-hidden="true">
-                    {item.emoji ? (
-                      <span className="side-icon-emoji">{item.emoji}</span>
-                    ) : (
-                      <item.Icon size={22} />
-                    )}
-                  </span>
-                  {t(item.key)}
-                </Link>
-              ))}
-
-              <button
-                type="button"
-                className="side-item side-item-logout"
-                onClick={() => signOutUser()}
-              >
-                <span className="side-icon" aria-hidden="true">
-                  <LogOutIcon size={22} />
-                </span>
-                {t('logout')}
-              </button>
-            </div>
-
-            <svg
-              className="side-waves"
-              viewBox="0 0 240 56"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M0 30 C 50 38, 90 22, 140 16 C 180 11, 214 8, 240 6 L 240 56 L 0 56 Z" fill="#d5fbe0" />
-              <path d="M0 38 C 46 42, 78 20, 130 17 C 172 15, 210 15, 240 18 L 240 56 L 0 56 Z" fill="#00c953" />
-              <path d="M0 44 C 50 43, 92 37, 140 37 C 180 37, 212 26, 240 27 L 240 56 L 0 56 Z" fill="#006e37" />
-            </svg>
-          </nav>
-        </div>
-      )}
+            </m.nav>
+          </m.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { AnimatePresence, m } from 'framer-motion'
+import { backdropVariants, sheetVariants } from '../lib/motion'
 
 /**
  * Square photo cropper.
@@ -163,8 +165,18 @@ export default function PhotoCrop({ src, onCancel, onDone }) {
   if (typeof document === 'undefined') return null
 
   return createPortal(
-    <div className="crop-backdrop" role="dialog" aria-modal="true" aria-label="Crop photo">
-      <div className="crop-sheet">
+    <AnimatePresence>
+      <m.div
+        className="crop-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Crop photo"
+        variants={backdropVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+      >
+        <m.div className="crop-sheet" variants={sheetVariants} initial="initial" animate="animate" exit="exit">
         <div className="crop-title">Crop photo</div>
         <div
           className="crop-stage"
@@ -226,8 +238,9 @@ export default function PhotoCrop({ src, onCancel, onDone }) {
             </button>
           </div>
         </div>
-      </div>
-    </div>,
+        </m.div>
+      </m.div>
+    </AnimatePresence>,
     document.body,
   )
 }

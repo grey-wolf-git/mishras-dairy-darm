@@ -152,9 +152,15 @@
   justify-content: space-between;
   gap: 4px;
 }
-.header-nav-item {
+.header-nav-cell {
   flex: 1 1 0;
   max-width: 82px;
+  height: 48px;
+  display: flex;
+}
+.header-nav-item {
+  position: relative;
+  flex: 1 1 auto;
   height: 48px;
   border-radius: 999px;
   display: inline-flex;
@@ -162,18 +168,28 @@
   justify-content: center;
   color: rgba(255, 255, 255, 0.82);
   text-decoration: none;
-  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease,
-    transform 0.1s ease;
+  transition: color 0.16s ease;
+}
+.header-nav-item > :not(.header-nav-pill) {
+  position: relative;
+  z-index: 1;
 }
 .header-nav-item:active {
-  transform: scale(0.93);
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
 }
 .header-nav-item.is-active {
-  background: #d5fce0;
   color: #0c5c31;
+}
+/* The mint pill behind the active icon. It is a shared layout element, so it
+   glides from the old button to the new one while the colour swaps. */
+.header-nav-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #d5fce0;
   box-shadow: 0 2px 8px rgba(0, 40, 18, 0.22);
+  z-index: 0;
 }
 .header-nav-emoji {
   font-size: 1.5rem;

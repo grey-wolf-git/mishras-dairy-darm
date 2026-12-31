@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
+import { m } from 'framer-motion'
 import { useApp } from '../context/AppContext'
 import { formatDate, formatMoney, todayISO } from '../db'
+import { backdropVariants, sheetVariants } from '../lib/motion'
 import { INACTIVE_STATUSES, genderLabelKey, typeEmoji, typeLabelKey } from '../constants'
 import {
   ageFromDob,
@@ -127,14 +129,18 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
   }
 
   return createPortal(
-    <div
+    <m.div
       className="animal-popup-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label={name}
       onClick={onBackdrop}
+      variants={backdropVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
     >
-      <div className="animal-popup">
+      <m.div className="animal-popup" variants={sheetVariants} initial="initial" animate="animate" exit="exit">
         {/* Top arch: same design language as the animal card - a green band
             with a curved bottom-right cut, a white state chip, and the blue
             edit / red close controls at the top-right. */}
@@ -262,8 +268,8 @@ export default function AnimalPopup({ animal, animals, milkRows, expenseRows, on
           </section>
         </div>
 
-      </div>
-    </div>,
+      </m.div>
+    </m.div>,
     document.body,
   )
 }

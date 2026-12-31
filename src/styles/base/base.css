@@ -159,19 +159,23 @@ a {
 .app-main::-webkit-scrollbar {
   display: none;
 }
+/* Each route renders inside a stage that fills the main column, so a screen's
+   own `height: 100%` keeps working while framer-motion fades it in and out. */
+.route-stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
 .screen {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   padding-top: 8px;
-  animation: fade 0.2s ease-out;
 }
 .screen > * {
   flex: 0 0 auto;
-}
-.screen.is-fitted {
-  animation: none;
 }
 @media (max-height: 400px) {
 .screen.is-fitted {
@@ -308,9 +312,6 @@ a {
 .list-card::-webkit-scrollbar,
 .animal-popup-body::-webkit-scrollbar {
   display: none;
-}
-.screen:not(.is-fitted) {
-  animation: screen-rise 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .route-fallback {
   padding-top: 8px;

@@ -9,6 +9,7 @@
   padding: 4px;
 }
 .segmented button {
+  position: relative;
   border: 0;
   background: transparent;
   border-radius: var(--radius-xs);
@@ -17,16 +18,32 @@
   font-size: 0.9rem;
   font-weight: 650;
   color: var(--text-soft);
-  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition: color 0.16s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 }
 .segmented button[aria-pressed='true'] {
-  background: var(--surface);
   color: var(--green-800);
+}
+/* The lifted white pill behind the selected option. It is a shared layout
+   element, so it slides across when the selection changes. */
+.segmented-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--surface);
   box-shadow: var(--shadow-xs);
+  z-index: 0;
+}
+.segmented-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 .form-group-body .segmented button {
   min-height: 36px;
@@ -71,14 +88,12 @@
 .segmented button {
   border-radius: 12px;
   font-weight: 700;
-  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease,
-    transform 0.1s ease;
-}
-.segmented button:active {
-  transform: scale(0.97);
+  transition: color 0.18s ease;
 }
 .segmented button[aria-pressed='true'] {
   color: var(--green-800);
+}
+.segmented-pill {
   box-shadow: 0 1px 2px rgba(48, 42, 25, 0.08), 0 3px 8px rgba(48, 42, 25, 0.06);
 }
 @media (max-height: 880px) {
@@ -106,6 +121,8 @@
 }
 .segmented button[aria-pressed='true'] {
   color: var(--ink);
+}
+.segmented-pill {
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(28, 60, 28, 0.12);
 }

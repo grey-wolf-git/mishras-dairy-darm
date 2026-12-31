@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
+import { AnimatePresence, m } from 'framer-motion'
 import { useApp } from '../context/AppContext'
 import { todayISO } from '../db'
+import { DUR_FAST, EASE_OUT } from '../lib/motion'
 import { CalendarIcon, CloseIcon } from './icons'
 
 /**
@@ -148,8 +150,15 @@ export default function DateRange({ value, onChange }) {
         </span>
       </button>
 
-      {open && (
-        <div className="daterange-panel">
+      <AnimatePresence initial={false}>
+        {open && (
+          <m.div
+            className="daterange-panel"
+            initial={{ opacity: 0, height: 0, marginTop: 0 }}
+            animate={{ opacity: 1, height: 'auto', marginTop: 8, transition: { duration: 0.2, ease: EASE_OUT } }}
+            exit={{ opacity: 0, height: 0, marginTop: 0, transition: { duration: DUR_FAST, ease: EASE_OUT } }}
+            style={{ overflow: 'hidden' }}
+          >
           <div className="daterange-presets">
             {presets.map((p) => (
               <button
@@ -192,8 +201,9 @@ export default function DateRange({ value, onChange }) {
           <button type="button" className="btn primary" style={{ marginTop: 12 }} onClick={() => setOpen(false)}>
             {t('done')}
           </button>
-        </div>
-      )}
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

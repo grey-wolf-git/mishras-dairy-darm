@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { useApp } from '../context/AppContext'
 import { useCollection } from '../hooks/useCollection'
 import { formatMoney, todayISO } from '../db'
@@ -255,16 +256,18 @@ export default function Animals() {
         </div>
       )}
 
-      {selected && (
-        <AnimalPopup
-          key={selected.id}
-          animal={selected}
-          animals={animals}
-          milkRows={popupMilk}
-          expenseRows={popupExpenses}
-          onClose={() => setSelectedId(null)}
-        />
-      )}
+      <AnimatePresence>
+        {selected && (
+          <AnimalPopup
+            key={selected.id}
+            animal={selected}
+            animals={animals}
+            milkRows={popupMilk}
+            expenseRows={popupExpenses}
+            onClose={() => setSelectedId(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }

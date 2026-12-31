@@ -1,6 +1,8 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AnimatePresence, m } from 'framer-motion'
 import { useApp } from '../context/AppContext'
+import { DUR_FAST, EASE_OUT, SPRING_SNAPPY } from '../lib/motion'
 import {
   CalendarIcon,
   CheckIcon,
@@ -13,18 +15,32 @@ import {
 } from './icons'
 
 export function Segmented({ value, options, onChange, label }) {
+  // Each control gets its own layoutId so the white pill slides between
+  // options; two segmented rows on the same screen never share a pill.
+  const pillId = useId()
   return (
     <div className="segmented" role="group" aria-label={label}>
-      {options.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          aria-pressed={value === opt.value}
-          onClick={() => onChange(opt.value)}
-        >
-          {opt.label}
-        </button>
-      ))}
+      {options.map((opt) => {
+        const active = value === opt.value
+        return (
+          <m.button
+            key={opt.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(opt.value)}
+            whileTap={{ scale: 0.97 }}
+          >
+            {active && (
+              <m.span
+                className="segmented-pill"
+                layoutId={pillId}
+                transition={SPRING_SNAPPY}
+              />
+            )}
+            <span className="segmented-label">{opt.label}</span>
+          </m.button>
+        )
+      })}
     </div>
   )
 }
@@ -94,28 +110,39 @@ export function SnackbarProvider({ children }) {
 
   const value = useMemo(() => ({ show, hide }), [show, hide])
 
-  const node = snack ? (
-    <div className="snackbar-layer" aria-live="polite" aria-atomic="true">
-      <div key={snack.id} className={`snackbar${snack.tone === 'error' ? ' is-error' : ''}`} role="status">
-        <span className="snackbar-icon" aria-hidden="true">
-          {snack.tone === 'error' ? <CloseIcon size={16} /> : <CheckIcon size={16} />}
-        </span>
-        <span className="snackbar-text">{snack.text}</span>
-        {snack.actionLabel && (
-          <button
-            type="button"
-            className="snackbar-action"
-            onClick={() => {
-              snack.onAction?.()
-              hide()
-            }}
+  const node = (
+    <AnimatePresence>
+      {snack && (
+        <div className="snackbar-layer" aria-live="polite" aria-atomic="true">
+          <m.div
+            key={snack.id}
+            className={`snackbar${snack.tone === 'error' ? ' is-error' : ''}`}
+            role="status"
+            initial={{ opacity: 0, y: 18, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: SPRING_SNAPPY }}
+            exit={{ opacity: 0, y: 10, scale: 0.96, transition: { duration: DUR_FAST, ease: EASE_OUT } }}
           >
-            {snack.actionLabel}
-          </button>
-        )}
-      </div>
-    </div>
-  ) : null
+            <span className="snackbar-icon" aria-hidden="true">
+              {snack.tone === 'error' ? <CloseIcon size={16} /> : <CheckIcon size={16} />}
+            </span>
+            <span className="snackbar-text">{snack.text}</span>
+            {snack.actionLabel && (
+              <button
+                type="button"
+                className="snackbar-action"
+                onClick={() => {
+                  snack.onAction?.()
+                  hide()
+                }}
+              >
+                {snack.actionLabel}
+              </button>
+            )}
+          </m.div>
+        </div>
+      )}
+    </AnimatePresence>
+  )
 
   return (
     <SnackbarContext.Provider value={value}>
@@ -346,15 +373,28 @@ export function MoreDetails({ title, hint, defaultOpen = false, children }) {
       >
         <span className="more-title">{title}</span>
         {hint && !open && <span className="more-hint">{hint}</span>}
-        <span
+        <m.span
           className="more-chevron"
           aria-hidden="true"
-          style={{ transform: open ? 'rotate(45deg)' : 'none' }}
+          animate={{ rotate: open ? 45 : 0 }}
+          transition={SPRING_SNAPPY}
         >
           <PlusIcon size={15} />
-        </span>
+        </m.span>
       </button>
-      {open && <div className="more-body">{children}</div>}
+      <AnimatePresence initial={false}>
+        {open && (
+          <m.div
+            className="more-body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1, transition: { duration: 0.22, ease: EASE_OUT } }}
+            exit={{ height: 0, opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }}
+            style={{ overflow: 'hidden' }}
+          >
+            {children}
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { AnimatePresence, LazyMotion, domMax, m, MotionConfig } from 'framer-motion'
 import { AppProvider, useApp } from './context/AppContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Login from './screens/Login'
@@ -7,6 +8,7 @@ import Header from './components/Header'
 import PageBackdrop from './components/PageBackdrop'
 import { Skeleton, SnackbarProvider, Spinner } from './components/UI'
 import { WifiOffIcon } from './components/icons'
+import { pageVariants } from './lib/motion'
 import { useOnline } from './hooks/useOnline'
 
 // Home and the five main tab screens are small enough to ship in the first
@@ -126,30 +128,45 @@ function Chrome({ children }) {
 }
 
 function Shell() {
+  const loc = useLocation()
   return (
     <Chrome>
-      <Routes>
-        {/* Home is the landing screen after sign-in. */}
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/milk" element={<Milk />} />
-        {/* "/milk/new" must come before "/milk/:id", otherwise React Router
-            treats "new" as an entry id and opens the edit screen with nothing
-            to show. */}
-        <Route path="/milk/new" element={<Milk />} />
-        <Route path="/milk/records" element={<MilkRecords />} />
-        <Route path="/milk/separate" element={<MilkSeparate />} />
-        <Route path="/milk/:id" element={<MilkEdit />} />
-        <Route path="/animals" element={<Animals />} />
-        <Route path="/animals/new" element={<AnimalForm />} />
-        <Route path="/animals/:id" element={<AnimalForm />} />
-        <Route path="/money" element={<Money />} />
-        <Route path="/money/:kind/new" element={<MoneyFormRoute />} />
-        <Route path="/money/:kind/records" element={<MoneyRecordsRoute />} />
-        <Route path="/reports" element={<Reports />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/users" element={<Users />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      {/* Each route fades/slides in and out (`mode="wait"` so the old screen
+          leaves before the new one arrives). `location={loc}` on Routes keeps
+          the exiting copy showing the screen it belongs to. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <m.div
+          key={loc.pathname}
+          className="route-stage"
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+        >
+          <Routes location={loc}>
+            {/* Home is the landing screen after sign-in. */}
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/milk" element={<Milk />} />
+            {/* "/milk/new" must come before "/milk/:id", otherwise React Router
+                treats "new" as an entry id and opens the edit screen with nothing
+                to show. */}
+            <Route path="/milk/new" element={<Milk />} />
+            <Route path="/milk/records" element={<MilkRecords />} />
+            <Route path="/milk/separate" element={<MilkSeparate />} />
+            <Route path="/milk/:id" element={<MilkEdit />} />
+            <Route path="/animals" element={<Animals />} />
+            <Route path="/animals/new" element={<AnimalForm />} />
+            <Route path="/animals/:id" element={<AnimalForm />} />
+            <Route path="/money" element={<Money />} />
+            <Route path="/money/:kind/new" element={<MoneyFormRoute />} />
+            <Route path="/money/:kind/records" element={<MoneyRecordsRoute />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/users" element={<Users />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </m.div>
+      </AnimatePresence>
     </Chrome>
   )
 }
@@ -171,7 +188,15 @@ export default function App() {
     <AppProvider>
       <AuthProvider>
         <BrowserRouter>
-          <AuthGate />
+          {/* LazyMotion + domMax loads framer's animation/layout features
+              once for every `m.*` component in the app (layoutId pills need
+              domMax). reducedMotion="user" honours the phone's "Remove
+              animations" accessibility setting automatically. */}
+          <LazyMotion features={domMax} strict>
+            <MotionConfig reducedMotion="user">
+              <AuthGate />
+            </MotionConfig>
+          </LazyMotion>
         </BrowserRouter>
       </AuthProvider>
     </AppProvider>

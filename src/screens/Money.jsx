@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { AnimatePresence, m } from 'framer-motion'
 import { useApp } from '../context/AppContext'
+import { backdropVariants, sheetVariants } from '../lib/motion'
 import { useExpensesInRange, useIncomeInRange, useMilkInRange, useCollection } from '../hooks/useCollection'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, labelFor } from '../constants'
 import { todayISO, formatDate, formatMoney, repo } from '../db'
@@ -226,41 +228,54 @@ export default function Money() {
 
       {/* In-app confirm sheet - works even where the browser blocks
           window.confirm, which made delete look broken on phones. */}
-      {confirming && (
-        <div className="confirm-backdrop" role="dialog" aria-modal="true">
-          <div className="confirm-sheet">
-            {deleteError && <div className="form-error">{deleteError}</div>}
-            <p className="confirm-text">
-              {t(
-                confirming.collection === 'expenses'
-                  ? 'confirmDeleteExpense'
-                  : 'confirmDeleteIncome',
-                { amount: formatMoney(confirming.row.amount) },
-              )}
-            </p>
-            <div className="confirm-actions">
-              <button
-                type="button"
-                className="btn"
-                style={{ flex: 1 }}
-                disabled={deleting}
-                onClick={() => setConfirming(null)}
-              >
-                {t('cancel')}
-              </button>
-              <button
-                type="button"
-                className="btn danger"
-                style={{ flex: 1 }}
-                disabled={deleting}
-                onClick={doDelete}
-              >
-                {deleting ? t('deleting') : t('delete')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {confirming && (
+          <m.div
+            className="confirm-backdrop"
+            role="dialog"
+            aria-modal="true"
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setConfirming(null)
+            }}
+          >
+            <m.div className="confirm-sheet" variants={sheetVariants} initial="initial" animate="animate" exit="exit">
+              {deleteError && <div className="form-error">{deleteError}</div>}
+              <p className="confirm-text">
+                {t(
+                  confirming.collection === 'expenses'
+                    ? 'confirmDeleteExpense'
+                    : 'confirmDeleteIncome',
+                  { amount: formatMoney(confirming.row.amount) },
+                )}
+              </p>
+              <div className="confirm-actions">
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ flex: 1 }}
+                  disabled={deleting}
+                  onClick={() => setConfirming(null)}
+                >
+                  {t('cancel')}
+                </button>
+                <button
+                  type="button"
+                  className="btn danger"
+                  style={{ flex: 1 }}
+                  disabled={deleting}
+                  onClick={doDelete}
+                >
+                  {deleting ? t('deleting') : t('delete')}
+                </button>
+              </div>
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

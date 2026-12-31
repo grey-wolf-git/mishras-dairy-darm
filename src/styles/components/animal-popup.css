@@ -12,7 +12,6 @@
   padding: 12px;
   padding-top: calc(12px + var(--safe-top));
   padding-bottom: calc(12px + var(--safe-bottom));
-  animation: fade-in 0.16s ease-out;
 }
 .animal-popup {
   width: 100%;
@@ -25,7 +24,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .animal-popup-emoji {
   font-size: 5.2rem;

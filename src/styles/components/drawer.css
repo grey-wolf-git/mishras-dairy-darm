@@ -6,7 +6,6 @@
   background: rgba(20, 30, 45, 0.35);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  animation: fade-in 0.16s ease-out;
 }
 .side-drawer {
   position: absolute;
@@ -31,8 +30,8 @@
   overflow: hidden;
   padding-top: var(--safe-top);
   padding-bottom: var(--safe-bottom);
-  animation: side-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
   border-radius: 0 0 26px 0;
+  will-change: transform;
 }
 .side-brand {
   position: relative;
