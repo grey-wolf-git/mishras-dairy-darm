@@ -9383,16 +9383,17 @@ body,
 
 .side-drawer {
   position: absolute;
-  top: calc(12px + var(--safe-top));
-  left: 12px;
-  bottom: calc(10px + var(--safe-bottom));
+  top: 0;
+  left: 0;
+  bottom: 0;
   width: min(82vw, 310px);
   background: #ffffff;
-  border-radius: 20px;
   box-shadow: 8px 0 30px rgba(20, 30, 45, 0.25);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
   animation: side-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
