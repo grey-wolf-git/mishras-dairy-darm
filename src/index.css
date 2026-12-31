@@ -9370,7 +9370,7 @@ body,
   color: var(--ink);
 }
 
-/* Drawer */
+/* Drawer: deep-green brand header, mint active pill, layered green waves */
 .side-backdrop {
   position: fixed;
   inset: 0;
@@ -9383,16 +9383,16 @@ body,
 
 .side-drawer {
   position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: min(78vw, 300px);
+  top: calc(12px + var(--safe-top));
+  left: 12px;
+  bottom: calc(10px + var(--safe-bottom));
+  width: min(82vw, 310px);
   background: #ffffff;
+  border-radius: 20px;
   box-shadow: 8px 0 30px rgba(20, 30, 45, 0.25);
   display: flex;
   flex-direction: column;
-  padding-top: var(--safe-top);
-  padding-bottom: var(--safe-bottom);
+  overflow: hidden;
   animation: side-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
@@ -9405,83 +9405,124 @@ body,
   }
 }
 
-.side-head {
+/* Green header card with the round cow emblem and the two-line farm name.
+   The wave painted along its bottom edge is the white body rising into it. */
+.side-brand {
+  position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 14px 14px 10px 18px;
+  gap: 14px;
+  margin: 0;
+  padding: 18px 16px 30px;
+  background: #006231;
+  color: #ffffff;
 }
 
-.side-title {
-  font-size: 1.05rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.side-close {
-  width: 34px;
-  height: 34px;
-  border: 0;
+.side-brand-logo {
+  flex: 0 0 auto;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  background: var(--bg-soft);
-  color: var(--ink-soft);
-  display: grid;
-  place-items: center;
-  padding: 0;
+  background: #ffffff;
+  object-fit: cover;
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #1c9e57;
 }
 
-.side-close:active {
-  background: #e2e8f0;
+.side-brand-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.side-brand-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 18px;
+  display: block;
 }
 
 .side-list {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding: 4px 10px 16px;
+  scrollbar-width: none;
+  padding: 10px 16px 8px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+
+.side-list::-webkit-scrollbar {
+  display: none;
 }
 
 .side-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 8px 12px;
+  gap: 14px;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 0;
   border-radius: 14px;
-  color: var(--ink);
+  background: transparent;
+  color: #2c3a3f;
   text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 650;
+  font-family: inherit;
+  font-size: 0.97rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
   transition: background-color 0.14s ease;
 }
 
 .side-item:active {
-  background: var(--bg-soft);
+  background: #eef7f1;
 }
 
 .side-item.is-active {
-  background: #eef4f9;
-  color: var(--slate);
+  background: #d5fce0;
+  color: #0c5c31;
+  font-weight: 700;
 }
 
 .side-icon {
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  background: var(--bg-soft);
-  color: var(--slate);
+  color: #006a3a;
+}
+
+.side-icon-emoji {
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
 .side-item.is-active .side-icon {
-  background: var(--slate);
-  color: #ffffff;
+  color: #007034;
+}
+
+/* Sits right after the other destinations, as in the drawer design; the
+   green waves below close the panel. */
+.side-item-logout {
+  margin-top: 8px;
+}
+
+.side-waves {
+  flex: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: 50px;
 }
 
 /* The clean top bar is a couple of px shorter than the old header on the
