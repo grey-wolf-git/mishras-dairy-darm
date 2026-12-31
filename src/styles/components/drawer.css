@@ -22,6 +22,7 @@
   padding-top: var(--safe-top);
   padding-bottom: var(--safe-bottom);
   animation: side-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+  border-radius: 0 26px 26px 0;
 }
 .side-brand {
   position: relative;
@@ -31,7 +32,9 @@
   gap: 14px;
   margin: 0;
   padding: 18px 16px 30px;
-  background: #006231;
+  /* Same green family and top-edge colour as the top bar, so the drawer's
+     brand header reads as one piece with the navbar when it slides out. */
+  background: linear-gradient(180deg, #088f31 0%, #067a3b 55%, #04602e 100%);
   color: #ffffff;
 }
 .side-brand-logo {
