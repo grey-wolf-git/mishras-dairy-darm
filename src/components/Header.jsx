@@ -14,10 +14,12 @@ import {
 } from './icons'
 
 /**
- * Slim top bar + green-headered side drawer.
+ * Green top bar + green-headered side drawer.
  *
- * The bar is fixed and holds a menu button on the left and the current
- * section's name beside it. Tapping the menu slides in the drawer from the
+ * The bar runs edge to edge from the very top of the screen - it sits behind
+ * the Android status bar and rounds off at the bottom, like a header panel -
+ * and holds the menu button plus the five quick-nav buttons (Home, Hisab,
+ * Animals, Reports, Settings). Tapping the menu slides in the drawer from the
  * left: a deep-green brand header with the cow emblem and the farm name, a
  * white list of destinations with the current one on a mint pill, and a
  * layered green wave along the bottom.
@@ -62,9 +64,8 @@ export default function Header() {
     { to: '/users', key: 'users', Icon: UsersIcon },
   ]
 
-  // Quick destinations on the top bar itself, so the five screens people
-  // open all day are one tap away without the drawer. Styled as a mint pill
-  // group that echoes the drawer's active mint row.
+  // Quick destinations on the top bar itself, spread evenly across the green
+  // band: Home, Hisab (₹), Animals, Reports and Settings.
   const quickNav = [
     { to: '/', key: 'navHome', Icon: HomeIcon, end: true },
     { to: '/money', key: 'navMoney', Icon: RupeeIcon },
@@ -77,18 +78,6 @@ export default function Header() {
   // the drawer artwork. The brand name is never translated.
   const cut = BRAND_NAME.indexOf(' ')
   const brandLines = cut > 0 ? [BRAND_NAME.slice(0, cut), BRAND_NAME.slice(cut + 1)] : [BRAND_NAME]
-
-  const title = (() => {
-    const p = loc.pathname
-    if (p === '/') return t('navHome')
-    if (p.startsWith('/milk')) return t('navMilk')
-    if (p.startsWith('/animals')) return t('navAnimals')
-    if (p.startsWith('/money')) return t('navMoney')
-    if (p.startsWith('/reports')) return t('navReports')
-    if (p.startsWith('/settings')) return t('settings')
-    if (p.startsWith('/users')) return t('users')
-    return t('navHome')
-  })()
 
   const isActive = (item) =>
     item.end ? loc.pathname === item.to : loc.pathname.startsWith(item.to)
@@ -112,7 +101,8 @@ export default function Header() {
             />
           </svg>
         </button>
-        <span className="header-title">{title}</span>
+        {/* Navigation fills the rest of the bar, its icons spread evenly
+            rather than bunched at the right edge. */}
         <nav className="header-nav" aria-label={t('quickNav')}>
           {quickNav.map((item) => {
             const active = isActive(item)
