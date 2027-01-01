@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useMilkForDate, useMilkInRange, useCollection, useTotal } from '../hooks/useCollection'
@@ -31,7 +31,7 @@ function shiftISO(iso, days) {
 }
 
 /**
- * One square per day of the month, ten to a row.
+ * One square per day of the month.
  *
  * Every day of the month is drawn, including days still to come, so the
  * month reads as a whole month and a gap is visible rather than the chart
@@ -44,9 +44,65 @@ function shiftISO(iso, days) {
  *     record there yet and it is not a missed day.
  * Tapping a square reads its litres out underneath - the same "pick one bar"
  * gesture MilkChart uses.
+ *
+ * The whole month must be visible without any scrolling, so the box size is
+ * worked out from the space the grid actually has: try every column count
+ * from 3 to 12 and keep whichever gives the largest square that still fits
+ * all the days. A wide, short card picks 8 across; a narrow phone picks fewer.
  */
+function bestDayGrid(width, height, count) {
+  const gap = width < 300 ? 4 : 6
+  let best = { size: 0, cols: 7, gap }
+  for (let cols = 3; cols <= 12; cols++) {
+    const rows = Math.ceil(count / cols)
+    const size = Math.floor(
+      Math.min(
+        (width - gap * (cols - 1)) / cols,
+        (height - gap * (rows - 1)) / rows,
+      ),
+    )
+    if (size > best.size) best = { size, cols, gap }
+  }
+  return best
+}
+
 function DayMatrix({ days, today, emptyText, unit }) {
   const [picked, setPicked] = useState(null)
+  const gridRef = useRef(null)
+  const [layout, setLayout] = useState({ size: 0, cols: 7, gap: 6 })
+
+  // Measure the grid's own box (which flex sizes to the space left in the
+  // card) and size the squares to fit it exactly. Re-measure when the wrap's
+  // width or the slide's height changes: the ResizeObserver alone only sees
+  // the grid's own box, and a first measurement taken while the Home screen
+  // is still fading in can be stale.
+  useLayoutEffect(() => {
+    const el = gridRef.current
+    if (!el) return
+    const wrap = el.parentElement
+    const slide = wrap?.parentElement
+    const measure = () => {
+      const { clientWidth: w, clientHeight: h } = el
+      if (!w || !h) return
+      const next = bestDayGrid(w, h, days.length)
+      setLayout((prev) =>
+        prev.size === next.size && prev.cols === next.cols && prev.gap === next.gap
+          ? prev
+          : next,
+      )
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    if (wrap) ro.observe(wrap)
+    if (slide) ro.observe(slide)
+    window.addEventListener('resize', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [days.length])
+
   const values = days.map((d) => Number(d.value) || 0)
   const peak = Math.max(...values, 0)
   // No milk yet this month: the month is still drawn (all boxes, all grey for
@@ -75,7 +131,19 @@ function DayMatrix({ days, today, emptyText, unit }) {
 
   return (
     <div className="day-matrix-wrap">
-      <div className="day-matrix" role="group">
+      <div
+        className="day-matrix"
+        role="group"
+        ref={gridRef}
+        style={{
+          '--day-box-size': `${layout.size || 40}px`,
+          gridTemplateColumns: layout.size
+            ? `repeat(${layout.cols}, ${layout.size}px)`
+            : undefined,
+          gridAutoRows: layout.size ? `${layout.size}px` : undefined,
+          gap: `${layout.gap}px`,
+        }}
+      >
         {days.map((d, i) => {
           const v = values[i]
           const isToday = d.key === today

@@ -1314,14 +1314,16 @@
 }
 
 @layer polish {
-/* The month grid's boxes are three times their old 25px size, so four fit
-   across the card instead of ten and the full month is taller than the card.
-   Home itself never scrolls: the trend card takes whatever height is left
-   over and the month grid scrolls inside it, with the picked-day readout
-   pinned underneath. The boxes stay square and fill the card's width, so
-   they grow on wider phones too. */
+/* The month grid never scrolls, inside the card or on the page: the whole
+   month is always visible. DayMatrix measures the space the grid has and
+   sizes the squares (--day-box-size) and the column count to fill it, so
+   the boxes are as large as they can be and still fit all 31 days. The
+   trend card takes whatever height is left over on Home; the picked-day
+   readout is pinned underneath the grid. */
 .dashboard-screen > .dashboard-trend-card {
-  flex: 1 1 0;
+  /* 280px is the height the month grid wants for comfortable boxes; it
+     shrinks on short screens before the lists below it do. */
+  flex: 1 1 280px;
   /* Enough for the header, a row of boxes, the readout and the legend, so
      the readout can never slide under the legend on a very short screen. */
   min-height: 170px;
@@ -1335,35 +1337,25 @@
 .dashboard-screen .day-matrix {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  grid-auto-rows: max-content;
-  align-content: start;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  overflow: visible;
+  justify-content: center;
+  align-content: center;
   width: 100%;
   max-width: none;
   margin: 0;
-  /* Room for the today ring and the picked outline, which would otherwise
-     be clipped by the scroll container. */
-  padding: 4px;
-}
-.dashboard-screen .day-matrix::-webkit-scrollbar {
-  display: none;
+  padding: 0;
 }
 .dashboard-screen .day-box {
   aspect-ratio: 1 / 1;
   height: auto;
   min-height: 0;
-  border-radius: 14px;
+  border-radius: calc(var(--day-box-size, 32px) * 0.18);
 }
 .dashboard-screen .day-box.is-today {
   outline-offset: 2px;
 }
 .dashboard-screen .day-box-num {
-  font-size: 1.75rem;
+  font-size: calc(var(--day-box-size, 32px) * 0.4);
 }
 .dashboard-screen .day-matrix-readout {
   flex: 0 0 auto;
@@ -1393,21 +1385,6 @@
   border-radius: 13px;
   margin-bottom: 8px;
   font-size: 1.35rem;
-}
-@media (max-height: 700px) {
-.dashboard-screen .day-matrix {
-    gap: 6px;
-  }
-}
-@media (max-height: 700px) {
-.dashboard-screen .day-box {
-    border-radius: 12px;
-  }
-}
-@media (max-height: 700px) {
-.dashboard-screen .day-box-num {
-    font-size: 1.5rem;
-  }
 }
 @media (max-height: 700px) {
 .dashboard-screen .day-matrix-readout {
