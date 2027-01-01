@@ -1314,56 +1314,99 @@
 }
 
 @layer polish {
-/* The month grid keeps its 10-per-row shape but each box is smaller and the
-   grid is centred with clear space above and below, so more can sit around
-   it later. Rows are fixed-height (not stretched) so 31 days stay compact. */
+/* The month grid's boxes are three times their old 25px size, so four fit
+   across the card instead of ten and the full month is taller than the card.
+   Home itself never scrolls: the trend card takes whatever height is left
+   over and the month grid scrolls inside it, with the picked-day readout
+   pinned underneath. The boxes stay square and fill the card's width, so
+   they grow on wider phones too. */
+.dashboard-screen > .dashboard-trend-card {
+  flex: 1 1 0;
+  /* Enough for the header, a row of boxes, the readout and the legend, so
+     the readout can never slide under the legend on a very short screen. */
+  min-height: 170px;
+}
 .dashboard-trend-card .carousel-slide > .day-matrix-wrap {
   flex: 1 1 auto;
-  justify-content: center;
-  padding: 8px 0;
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 0;
 }
 .dashboard-screen .day-matrix {
-  flex: 0 0 auto;
-  grid-auto-rows: auto;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 5px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  grid-auto-rows: max-content;
+  align-content: start;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
   width: 100%;
-  max-width: 300px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
+  /* Room for the today ring and the picked outline, which would otherwise
+     be clipped by the scroll container. */
+  padding: 4px;
+}
+.dashboard-screen .day-matrix::-webkit-scrollbar {
+  display: none;
 }
 .dashboard-screen .day-box {
   aspect-ratio: 1 / 1;
   height: auto;
   min-height: 0;
-  border-radius: 6px;
+  border-radius: 14px;
 }
 .dashboard-screen .day-box.is-today {
-  outline-offset: 1px;
+  outline-offset: 2px;
+}
+.dashboard-screen .day-box-num {
+  font-size: 1.75rem;
 }
 .dashboard-screen .day-matrix-readout {
+  flex: 0 0 auto;
   justify-content: center;
-  margin-top: 8px;
+  margin-top: 6px;
   min-height: 1.2em;
+  font-size: 0.9rem;
 }
-@media (max-height: 700px) {
-.dashboard-trend-card .carousel-slide > .day-matrix-wrap {
-    padding: 4px 0;
-  }
+/* The no-animals note is the one block that gives way when the screen is
+   short: it shrinks and scrolls rather than pushing Home into a page scroll. */
+.dashboard-screen > .dashboard-empty {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.dashboard-screen > .dashboard-empty::-webkit-scrollbar {
+  display: none;
+}
+.dashboard-screen .dashboard-empty .empty {
+  padding: 10px 16px;
+}
+.dashboard-screen .dashboard-empty .empty .emoji {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  margin-bottom: 8px;
+  font-size: 1.35rem;
 }
 @media (max-height: 700px) {
 .dashboard-screen .day-matrix {
-    gap: 3px;
-    max-width: 264px;
+    gap: 6px;
   }
 }
 @media (max-height: 700px) {
 .dashboard-screen .day-box {
-    border-radius: 4px;
+    border-radius: 12px;
   }
 }
 @media (max-height: 700px) {
 .dashboard-screen .day-box-num {
-    font-size: 0.54rem;
+    font-size: 1.5rem;
   }
 }
 @media (max-height: 700px) {

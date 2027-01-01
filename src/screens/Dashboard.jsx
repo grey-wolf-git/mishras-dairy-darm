@@ -620,7 +620,7 @@ export default function Dashboard() {
       )}
 
       {animals.length === 0 && (
-        <div style={{ marginTop: 16 }}>
+        <div className="dashboard-empty" style={{ marginTop: 16 }}>
           <Empty emoji="🐄" text={t('noData')} />
           <Link to="/animals/new" className="btn add-wide" style={{ textDecoration: 'none' }}>
             <span className="emoji-glyph emoji-glyph-sm" aria-hidden="true">
