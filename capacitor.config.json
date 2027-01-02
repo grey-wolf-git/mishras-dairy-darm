@@ -1,0 +1,16 @@
+{
+  "appId": "com.mishras.dairyfarm",
+  "appName": "Mishra's Dairy Farm",
+  "webDir": "dist",
+  "backgroundColor": "#eef5ea",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "LIGHT"
+    }
+  }
+}

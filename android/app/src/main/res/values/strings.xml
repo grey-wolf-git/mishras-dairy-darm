@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mishra\'s Dairy Farm</string>
+    <string name="title_activity_main">Mishra\'s Dairy Farm</string>
+    <string name="package_name">com.mishras.dairyfarm</string>
+    <string name="custom_url_scheme">com.mishras.dairyfarm</string>
+</resources>

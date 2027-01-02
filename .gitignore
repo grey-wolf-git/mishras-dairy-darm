@@ -31,3 +31,6 @@ dist-ssr
 *.sw?
 .vercel
 .env*
+
+# Built Android packages
+release/
