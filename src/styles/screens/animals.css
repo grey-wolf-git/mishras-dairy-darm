@@ -638,6 +638,72 @@
   text-underline-offset: 2px;
   white-space: nowrap;
 }
+/* Metabase-style filter dropdowns: four compact pickers in one row, with a
+   clear link appearing only while something is selected. */
+.animal-ms-row {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  margin-bottom: 5px;
+  position: relative;
+  z-index: 5;
+}
+.animal-ms-row > .ms {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.animal-ms-row .ms-btn {
+  min-height: 38px;
+  padding: 4px 6px 4px 8px;
+  gap: 3px;
+  border-radius: var(--radius-sm);
+}
+.animal-ms-row .ms-btn-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.animal-ms-row .ms-btn-label {
+  font-size: 0.58rem;
+}
+.animal-ms-row .ms-btn-value {
+  font-size: 0.74rem;
+}
+.animal-ms-row .ms-count {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 0.58rem;
+}
+.animal-ms-row .ms-panel {
+  min-width: 210px;
+}
+.animal-ms-active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -2px 0 5px;
+}
+.animal-ms-active-text {
+  font-size: 0.66rem;
+  font-weight: 650;
+  color: var(--text-soft);
+}
+.animal-ms-clear {
+  border: 0;
+  background: transparent;
+  padding: 0 3px;
+  min-height: 24px;
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--green-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
 .animal-search-row {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);

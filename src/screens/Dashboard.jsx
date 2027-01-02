@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useMilkForDate, useMilkInRange, useCollection, useTotal } from '../hooks/useCollection'
 import { todayISO, formatMoney } from '../db'
+import { REPORT_START } from '../lib/period'
 import { animalState, needsAttention } from '../lib/animalState'
 import { ANIMAL_TYPES, labelFor, typeEmoji } from '../constants'
 import {
@@ -202,12 +203,15 @@ export default function Dashboard() {
   // All-time money, not just this month. A new month starts with zero records,
   // so a month-only figure made the farm look like it had lost everything on
   // the 1st. These are Firestore aggregates - one document read each.
-  const { total: milkIncomeAll } = useTotal('milk', 'amount')
-  const { total: otherIncomeAll } = useTotal('income', 'amount')
-  const { total: expenseAll } = useTotal('expenses', 'amount')
+  // Profit and loss are counted from the reporting period start (1 Jan 2027):
+  // milk, income and expenses dated before it do not count towards the profit
+  // card. Expenses are kept on record but only from that date onward.
+  const { total: milkIncomeAll } = useTotal('milk', 'amount', REPORT_START)
+  const { total: otherIncomeAll } = useTotal('income', 'amount', REPORT_START)
+  const { total: expenseAll } = useTotal('expenses', 'amount', REPORT_START)
   // Buying an animal is an investment, not a monthly bill - but it IS money
   // spent, so it has to count or the profit figure is fiction.
-  const { total: purchaseAll } = useTotal('animals', 'purchasePrice')
+  const { total: purchaseAll } = useTotal('animals', 'purchasePrice', REPORT_START)
 
   // Rounded to a tenth of a litre, and the total is the sum of the two
   // rounded halves so the tile's three figures always add up and never print

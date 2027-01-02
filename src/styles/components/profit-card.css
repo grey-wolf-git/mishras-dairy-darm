@@ -242,3 +242,27 @@
   }
 }
 }
+
+@layer base {
+/* Profit from milk alone, on its own line under the income/expense pair so
+   the farm can see how much of the profit came from milk vs other income. */
+.profit-milk-line {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.28);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+.profit-milk-line strong {
+  margin-left: auto;
+  font-size: 0.95rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+}

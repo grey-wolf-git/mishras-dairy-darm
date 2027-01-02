@@ -14,18 +14,23 @@ import {
 } from '../constants'
 import { needsAttention } from '../lib/animalState'
 import { PlusIcon, SearchIcon } from '../components/icons'
+import MultiSelect from '../components/MultiSelect'
 import AnimalPopup from '../components/AnimalPopup'
 import { Empty, Pager, SkeletonAnimalGrid } from '../components/UI'
 
 export default function Animals() {
   const { t } = useApp()
   const { rows: animals, loading } = useCollection('animals')
-  // Several filters can be on at once, and every one of them must match, so
-  // "lactating" + "pregnant" finds animals that are both. An empty list means
-  // the whole herd - active and inactive together - which is why the old
-  // single-choice "Active animals" default is gone: it silently hid sold and
-  // dead animals from every other filter.
-  const [filters, setFilters] = useState([])
+  // Metabase-style multi-select filters: each dropdown holds a checkbox list,
+  // and every box toggles independently. Inside one dropdown the values are
+  // OR-ed ("cow or buffalo"); across dropdowns they are AND-ed ("a lactating
+  // cow"). An empty dropdown means "any" - nothing selected filters nothing.
+  const [filters, setFilters] = useState({
+    state: [], // active | attention | inactive
+    milk: [], // lactating | pregnant
+    type: [], // cow | buffalo
+    gender: [], // female | male
+  })
   const [searchBy, setSearchBy] = useState('all')
   const [searchValue, setSearchValue] = useState('')
   const [page, setPage] = useState(0)
@@ -46,71 +51,74 @@ export default function Animals() {
   // whole screens of cards.
   const PAGE_SIZE = 9
 
-  // Each chip narrows the list on its own; tapping two combines them. Only
-  // the options that cannot overlap replace each other: an animal cannot be
-  // both sold and dead, nor both a cow and a buffalo, so picking a different
-  // chip in those groups swaps the old one instead of showing an empty grid.
-  // Lactating and pregnant are independent facts - an animal can be both - so
-  // they stack, and every other chip stacks with them too.
-  const FILTER_GROUPS = [
+  const FILTER_DEFS = [
     {
       key: 'state',
       label: t('filterLabel'),
+      allLabel: t('allAnimals'),
       options: [
-        { value: 'active', label: t('activeAnimals') },
-        { value: 'attention', label: t('filterAttention') },
-        { value: 'inactive', label: t('filterInactive') },
+        { value: 'active', label: t('activeAnimals'), emoji: '🟢' },
+        { value: 'attention', label: t('filterAttention'), emoji: '🟠' },
+        { value: 'inactive', label: t('filterInactive'), emoji: '⚪' },
       ],
     },
     {
       key: 'milk',
       label: t('milkState'),
+      allLabel: t('all'),
       options: [
         { value: 'lactating', label: t('lactating') },
         { value: 'pregnant', label: t('pregnant') },
       ],
-      multi: true,
     },
     {
       key: 'type',
       label: t('animalType'),
-      options: ANIMAL_TYPES.map((ty) => ({ value: `type:${ty.value}`, label: t(ty.labelKey) })),
+      allLabel: t('all'),
+      options: ANIMAL_TYPES.map((ty) => ({ value: ty.value, label: t(ty.labelKey) })),
     },
     {
       key: 'gender',
       label: t('gender'),
-      options: ANIMAL_GENDERS.map((g) => ({
-        value: `gender:${g.value}`,
-        label: t(g.labelKey),
-      })),
+      allLabel: t('all'),
+      options: ANIMAL_GENDERS.map((g) => ({ value: g.value, label: t(g.labelKey) })),
     },
   ]
-  const groupOf = (value) => {
-    const g = FILTER_GROUPS.find((grp) => grp.options.some((o) => o.value === value))
-    return g && !g.multi ? g.key : null
-  }
 
-  const toggleFilter = (value) => {
+  const setFilter = (key, values) => {
+    setFilters((cur) => ({ ...cur, [key]: values }))
     setPage(0)
-    setFilters((cur) => {
-      if (cur.includes(value)) return cur.filter((v) => v !== value)
-      const group = groupOf(value)
-      return [...(group ? cur.filter((v) => groupOf(v) !== group) : cur), value]
-    })
+  }
+  const activeFilterCount = Object.values(filters).reduce((n, v) => n + v.length, 0)
+  const clearFilters = () => {
+    setFilters({ state: [], milk: [], type: [], gender: [] })
+    setPage(0)
   }
 
-  const matchesFilter = (a, value) => {
-    if (value === 'active') return !INACTIVE_STATUSES.includes(a.status)
-    if (value === 'inactive') return INACTIVE_STATUSES.includes(a.status)
-    if (value === 'attention') return needsAttention(a, today)
-    if (value === 'lactating') return a.lactating === true && !INACTIVE_STATUSES.includes(a.status)
-    if (value === 'pregnant') return a.pregnant === true && !INACTIVE_STATUSES.includes(a.status)
-    if (value.startsWith('type:')) return a.type === value.slice(5)
-    if (value.startsWith('gender:')) return genderLabelKey(a) === value.slice(7)
+  const matchesValue = (a, group, value) => {
+    if (group === 'state') {
+      if (value === 'active') return !INACTIVE_STATUSES.includes(a.status)
+      if (value === 'inactive') return INACTIVE_STATUSES.includes(a.status)
+      if (value === 'attention') return needsAttention(a, today)
+      return true
+    }
+    if (group === 'milk') {
+      if (value === 'lactating') return a.lactating === true && !INACTIVE_STATUSES.includes(a.status)
+      if (value === 'pregnant') return a.pregnant === true && !INACTIVE_STATUSES.includes(a.status)
+      return true
+    }
+    if (group === 'type') return typeLabelKey(a) === value
+    if (group === 'gender') return genderLabelKey(a) === value
     return true
   }
 
-  const byFilter = animals.filter((a) => filters.every((v) => matchesFilter(a, v)))
+  // OR inside a dropdown, AND across dropdowns.
+  const passesFilters = (a) =>
+    Object.entries(filters).every(
+      ([group, values]) => values.length === 0 || values.some((v) => matchesValue(a, group, v)),
+    )
+
+  const byFilter = animals.filter(passesFilters)
 
   // Search covers only the chosen field: name, tag, type or gender. For type
   // and gender the second control is a picker (Cow / Buffalo, Male / Female)
@@ -204,42 +212,29 @@ export default function Animals() {
         </Link>
       </div>
 
-      <div className="animal-filters">
-        {FILTER_GROUPS.map((g) => (
-          <div
+      <div className="animal-ms-row">
+        {FILTER_DEFS.map((g) => (
+          <MultiSelect
             key={g.key}
-            className="animal-filter-group"
-            role="group"
-            aria-label={g.label}
-          >
-            <div className="chips animal-filter-chips">
-              {g.options.map((o) => (
-                <button
-                  key={o.value}
-                  type="button"
-                  className="chip"
-                  aria-pressed={filters.includes(o.value)}
-                  onClick={() => toggleFilter(o.value)}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          </div>
+            label={g.label}
+            allLabel={g.allLabel}
+            options={g.options}
+            selected={filters[g.key]}
+            onChange={(v) => setFilter(g.key, v)}
+            searchable={g.options.length > 6}
+          />
         ))}
-        {filters.length > 0 && (
-          <button
-            type="button"
-            className="animal-filters-clear"
-            onClick={() => {
-              setFilters([])
-              setPage(0)
-            }}
-          >
+      </div>
+      {activeFilterCount > 0 && (
+        <div className="animal-ms-active">
+          <span className="animal-ms-active-text">
+            {t('selectedCount', { n: activeFilterCount })}
+          </span>
+          <button type="button" className="animal-ms-clear" onClick={clearFilters}>
             {t('filterClear')}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="animal-search-row">
         <div className="field animal-search-by">
@@ -313,8 +308,8 @@ export default function Animals() {
         <SkeletonAnimalGrid />
       ) : shown.length === 0 ? (
         <>
-          <Empty emoji="🐄" text={q || filters.length ? t('noMatch') : t('noData')} />
-          {!q && !filters.length && (
+          <Empty emoji="🐄" text={q || activeFilterCount ? t('noMatch') : t('noData')} />
+          {!q && !activeFilterCount && (
             <Link to="/animals/new" className="btn add-wide" style={{ textDecoration: 'none' }}>
               <PlusIcon size={16} /> {t('addAnimal')}
             </Link>

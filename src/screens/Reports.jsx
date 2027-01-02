@@ -10,6 +10,7 @@ import {
   EXPENSE_CATEGORIES,
   INACTIVE_STATUSES,
   INCOME_SOURCES,
+  typeEmoji,
   typeLabelKey,
 } from '../constants'
 import { formatDate, formatMoney } from '../db'
@@ -23,6 +24,8 @@ import {
   SunIcon,
 } from '../components/icons'
 import DateRange from '../components/DateRange'
+import MultiSelect from '../components/MultiSelect'
+import { REPORT_START, clampToReportStart } from '../lib/period'
 
 const num = (v) => Number(v) || 0
 const sum = (rows, f = 'amount') => rows.reduce((a, r) => a + num(r[f]), 0)
@@ -181,7 +184,9 @@ export default function Reports() {
     const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`
     return { key: 'thisYear', from: first, to: today }
   })
-  const [animalFilter, setAnimalFilter] = useState('all') // 'all' | animalId
+  // Metabase-style multi-select: any number of animals can be picked at once
+  // (or none = the whole farm). Kept as an array of ids.
+  const [animalFilter, setAnimalFilter] = useState([]) // [] | [animalId, ...]
   // The per-animal profit list pages like every other list in the app: the
   // card lives inside one screen, so a long herd is browsed a page at a time
   // rather than pushing the screen into a scroll.
@@ -205,11 +210,15 @@ export default function Reports() {
   // Jumping from the per-animal list to that animal's profit page is itself a
   // tab change, so it goes through the same reset.
   const openAnimalProfit = (id) => {
-    setAnimalFilter(id)
+    setAnimalFilter([id])
     changeTab('profit')
   }
 
-  const bounds = useMemo(() => [span.from, span.to], [span])
+  // Profit and loss are counted from 1 Jan 2027 onwards: a range that reaches
+  // back before it (All time, or a custom range starting earlier) is clamped
+  // to the reporting period start.
+  const spanFrom = clampToReportStart(span.from)
+  const bounds = useMemo(() => [spanFrom, span.to], [spanFrom, span.to])
 
   const { rows: milkAll } = useMilkInRange(bounds)
   const { rows: expensesAll } = useExpensesInRange(bounds)
@@ -217,8 +226,9 @@ export default function Reports() {
   const { rows: animals } = useCollection('animals')
 
   const active = animals.filter((a) => !INACTIVE_STATUSES.includes(a.status))
-  const selectedAnimal = animalFilter === 'all' ? null : animals.find((a) => a.id === animalFilter)
-  const isFarmWide = !selectedAnimal
+  const selectedAnimals = active.filter((a) => animalFilter.includes(a.id))
+  const selectedIds = new Set(selectedAnimals.map((a) => a.id))
+  const isFarmWide = selectedAnimals.length === 0
 
   // ---- shared (whole-farm) expenses, split equally across active animals ----
   const sharedExpensesAll = expensesAll.filter((e) => e.scope === 'shared' || !e.scope)
@@ -228,10 +238,12 @@ export default function Reports() {
   const sharedPerAnimal = sharedTotalAll / activeCount
 
   // ---- rows scoped to the chosen view ----
-  const milk = selectedAnimal ? milkAll.filter((m) => m.animalId === selectedAnimal.id) : milkAll
-  const expenses = selectedAnimal
-    ? expensesAll.filter((e) => e.animalId === selectedAnimal.id)
-    : expensesAll
+  // With animals picked, milk and animal-scoped expenses are narrowed to those
+  // animals; each picked animal also carries an equal share of shared costs.
+  const milk = isFarmWide ? milkAll : milkAll.filter((m) => selectedIds.has(m.animalId))
+  const expenses = isFarmWide
+    ? expensesAll
+    : expensesAll.filter((e) => selectedIds.has(e.animalId))
   // Other income (animal sales etc.) is farm-wide only: it is not this animal's
   // milk production.
   const otherIncome = isFarmWide ? incomesAll : []
@@ -244,7 +256,7 @@ export default function Reports() {
       a.purchaseDate &&
       a.purchaseDate >= bounds[0] &&
       a.purchaseDate <= bounds[1] &&
-      (selectedAnimal ? a.id === selectedAnimal.id : true),
+      (isFarmWide ? true : selectedIds.has(a.id)),
   )
   const purchasesInRange = purchasedInRange.reduce((tt, a) => tt + num(a.purchasePrice), 0)
 
@@ -252,15 +264,21 @@ export default function Reports() {
   const milkIncome = sum(milk)
   const totalIncome = milkIncome + sum(otherIncome)
   const ownExpenses = sum(expenses)
-  const sharedShare = selectedAnimal ? sharedPerAnimal : 0
+  // One picked animal gets one share of shared costs; several picked animals
+  // get one share each.
+  const sharedShare = isFarmWide ? 0 : sharedPerAnimal * selectedAnimals.length
   const totalExpense = ownExpenses + sharedShare + purchasesInRange
   const profit = totalIncome - totalExpense
+  // Profit that came from milk alone: milk income minus every cost counted in
+  // this view (other income such as animal sales is left out).
+  const milkProfit = milkIncome - totalExpense
   const totalLitres = sum(milk, 'litres')
+  // Profit per litre is taken against the milk-only profit so the two figures
+  // on the tile agree (and an animal sale does not inflate the per-litre rate).
+  const profitPerLitreMilk = totalLitres > 0 ? milkProfit / totalLitres : null
   const avgRate = totalLitres > 0 ? milkIncome / totalLitres : 0
   const margin = totalIncome > 0 ? Math.round((profit / totalIncome) * 100) : null
-  const bulkLitres = selectedAnimal
-    ? sum(milkAll.filter((m) => !m.animalId), 'litres')
-    : 0
+  const bulkLitres = isFarmWide ? 0 : sum(milkAll.filter((m) => !m.animalId), 'litres')
   const bulkLitresAll = isFarmWide ? sum(milkAll.filter((m) => !m.animalId), 'litres') : 0
 
   // ---- period facts ----
@@ -292,8 +310,7 @@ export default function Reports() {
   const perDayLitres = days > 0 ? totalLitres / days : 0
   const perDayProfit = days > 0 ? profit / days : 0
   const costPerLitre = totalLitres > 0 ? totalExpense / totalLitres : null
-  const profitPerLitre = totalLitres > 0 ? profit / totalLitres : null
-  const countBasis = selectedAnimal ? 1 : active.length
+  const countBasis = isFarmWide ? active.length : selectedAnimals.length
   const costPerAnimal = countBasis > 0 ? totalExpense / countBasis : null
   const profitPerAnimal = countBasis > 0 ? profit / countBasis : null
 
@@ -335,9 +352,10 @@ export default function Reports() {
     // One animal carries an equal share of each period's shared expenses -
     // not its whole-period share once per month, which would multiply its
     // cost by the number of months on screen.
-    const sharedSharePeriod = selectedAnimal
-      ? sum(sharedExpensesAll.filter((r) => inBucket(r.date))) / activeCount
-      : 0
+    const sharedSharePeriod = isFarmWide
+      ? 0
+      : (sum(sharedExpensesAll.filter((r) => inBucket(r.date))) / activeCount) *
+        selectedAnimals.length
     const income = sum(m) + sum(i)
     const expense = sum(e) + sum(p) + sharedSharePeriod
     const litres = sum(m, 'litres')
@@ -385,7 +403,7 @@ export default function Reports() {
       value: sum(expenses.filter((e) => e.category === c.value)),
     })),
     { key: '__purchase', label: t('purchaseCost'), value: purchasesInRange },
-    ...(selectedAnimal && sharedShare > 0
+    ...(!isFarmWide && sharedShare > 0
       ? [{ key: '__shared', label: t('sharedShare'), value: sharedShare }]
       : []),
   ]
@@ -570,8 +588,10 @@ export default function Reports() {
       const dt = new Date(Date.UTC(y, m - 1, d) + delta)
       return dt.toISOString().slice(0, 10)
     }
-    return [shift(span.from, -len), shift(span.from, -1)]
-  }, [span.key, span.from, span.to])
+    const prevFrom = shift(spanFrom, -len)
+    if (prevFrom < REPORT_START) return null
+    return [prevFrom, shift(spanFrom, -1)]
+  }, [span.key, span.from, spanFrom, span.to])
 
   const EMPTY_BOUNDS = ['0000-01-01', '0000-01-01']
   const { rows: prevMilk, loading: prevMilkLoading } = useMilkInRange(
@@ -591,14 +611,15 @@ export default function Reports() {
 
   let prevProfit = null
   if (prevBounds && prevLoaded) {
-    const pm = selectedAnimal ? prevMilk.filter((m) => m.animalId === selectedAnimal.id) : prevMilk
-    const pe = selectedAnimal
-      ? prevExpenses.filter((e) => e.animalId === selectedAnimal.id)
-      : prevExpenses
+    const pm = isFarmWide ? prevMilk : prevMilk.filter((m) => selectedIds.has(m.animalId))
+    const pe = isFarmWide
+      ? prevExpenses
+      : prevExpenses.filter((e) => selectedIds.has(e.animalId))
     const pi = isFarmWide ? prevIncome : []
-    const peShared = selectedAnimal
-      ? sum(prevExpenses.filter((e) => e.scope === 'shared' || !e.scope)) / activeCount
-      : 0
+    const peShared = isFarmWide
+      ? 0
+      : (sum(prevExpenses.filter((e) => e.scope === 'shared' || !e.scope)) / activeCount) *
+        selectedAnimals.length
     const pPurchase = animals
       .filter(
         (a) =>
@@ -606,7 +627,7 @@ export default function Reports() {
           a.purchaseDate &&
           a.purchaseDate >= prevBounds[0] &&
           a.purchaseDate <= prevBounds[1] &&
-          (selectedAnimal ? a.id === selectedAnimal.id : true),
+          (isFarmWide ? true : selectedIds.has(a.id)),
       )
       .reduce((tt, a) => tt + num(a.purchasePrice), 0)
     const pIncome = sum(pm) + sum(pi)
@@ -631,9 +652,12 @@ export default function Reports() {
     return t('sameAsPrevious')
   })()
 
-  const scopeLabel = selectedAnimal
-    ? selectedAnimal.name || `#${selectedAnimal.tagNo || '—'}`
-    : t('wholeFarm')
+  const animalLabel = (a) => a.name || `#${a.tagNo || '—'}`
+  const scopeLabel = isFarmWide
+    ? t('wholeFarm')
+    : selectedAnimals.length === 1
+      ? animalLabel(selectedAnimals[0])
+      : t('selectedCount', { n: selectedAnimals.length })
 
   // ---- tab pages ------------------------------------------------------------
   // A phone screen holds roughly one chart card plus one list, so each tab's
@@ -679,27 +703,29 @@ export default function Reports() {
         <h2>{t('reports')}</h2>
       </div>
 
-      {/* The date range and the animal picker share one row. The picker
-          narrows every tab except "By animal" (which is always the full farm
-          comparison), so a single animal can be inspected anywhere. On its
-          own row it cost 64px the screen could not spare. */}
-      <div className="report-filters">
+      {/* The date range and the animal picker share one row. The picker is a
+          Metabase-style multi-select: any number of animals can be picked, and
+          it narrows every tab except "By animal" (which is always the full farm
+          comparison). */}
+      <div className={`report-filters${tab === 'animals' ? ' is-single' : ''}`}>
         <DateRange value={span} onChange={setSpan} />
         {tab !== 'animals' && (
-          <div className="field">
-            <select
-              value={animalFilter}
-              onChange={(e) => setAnimalFilter(e.target.value)}
-              aria-label={t('filterByAnimal')}
-            >
-              <option value="all">{t('wholeFarm')}</option>
-              {active.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name ? `${a.name} (#${a.tagNo})` : `#${a.tagNo || '—'}`}
-                </option>
-              ))}
-            </select>
-          </div>
+          <MultiSelect
+            label={t('filterByAnimal')}
+            allLabel={t('wholeFarm')}
+            options={active.map((a) => ({
+              value: a.id,
+              label: animalLabel(a),
+              hint: `#${a.tagNo || '—'} · ${t(typeLabelKey(a))}`,
+              emoji: typeEmoji(a),
+            }))}
+            selected={animalFilter}
+            onChange={(next) => {
+              setAnimalFilter(next)
+              setPage(0)
+              setAnimalPage(0)
+            }}
+          />
         )}
       </div>
 
@@ -784,9 +810,14 @@ export default function Reports() {
                 <dd>₹{formatMoney(totalExpense)}</dd>
               </div>
             </dl>
+            <div className="profit-milk-line">
+              <MilkIcon size={15} />
+              <span>{t('profitFromMilk')}</span>
+              <strong>{signedMoney(milkProfit)}</strong>
+            </div>
           </section>
 
-          {selectedAnimal && (sharedShare > 0 || purchasesInRange > 0) && (
+          {!isFarmWide && (sharedShare > 0 || purchasesInRange > 0) && (
             <p className="muted report-note">
               {t('ownExpenses')}: ₹{formatMoney(ownExpenses)}
               {sharedShare > 0 ? ` · ${t('sharedShare')}: ₹${formatMoney(sharedShare)}` : ''}
@@ -813,9 +844,9 @@ export default function Reports() {
                 label: t('costPerLitre'),
                 value: costPerLitre === null ? '—' : `₹${costPerLitre.toFixed(2)}`,
                 sub:
-                  profitPerLitre === null
+                  profitPerLitreMilk === null
                     ? undefined
-                    : `${t('profitPerLitre')}: ₹${profitPerLitre.toFixed(2)}`,
+                    : `${t('profitPerLitre')}: ₹${profitPerLitreMilk.toFixed(2)}`,
               },
               // Per-animal averages are farm-wide figures. On one animal the
               // total already is its own figure, so swap the tile for that
@@ -845,6 +876,12 @@ export default function Reports() {
                     },
                   ]),
               {
+                label: t('profitFromMilk'),
+                value: signedMoney(milkProfit),
+                sub: `${t('milkIncome')}: ₹${formatMoney(milkIncome)}`,
+                tone: milkProfit >= 0 ? 'green' : 'red',
+              },
+              {
                 label: t('averageDailyProfit'),
                 value: signedMoney(perDayProfit),
                 sub: `${t('daysCovered')}: ${days}`,
@@ -858,7 +895,7 @@ export default function Reports() {
             ]}
           />
 
-          {selectedAnimal && bulkLitres > 0 && (
+          {!isFarmWide && bulkLitres > 0 && (
             <div
               className="card"
               style={{ background: 'var(--amber-50)', borderColor: '#fde68a', marginTop: 10 }}
@@ -1296,7 +1333,7 @@ export default function Reports() {
       {/* Bottom row: the page arrows (when this tab has pages) and, if one
           animal is selected, the way back to the whole farm. They share one
           row so neither adds a line of its own. */}
-      {(pages.length > 1 || selectedAnimal) && (
+      {(pages.length > 1 || !isFarmWide) && (
         <div className="report-foot-row">
           {pages.length > 1 && (
             <Pager
@@ -1306,11 +1343,11 @@ export default function Reports() {
               label={t('tabPages', { tab: t('reports') })}
             />
           )}
-          {selectedAnimal && (
+          {!isFarmWide && (
             <button
               type="button"
               className="btn"
-              onClick={() => setAnimalFilter('all')}
+              onClick={() => setAnimalFilter([])}
             >
               {t('backToWholeFarm')}
             </button>

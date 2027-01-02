@@ -351,8 +351,17 @@
   background-position: right 8px center;
   text-overflow: ellipsis;
 }
-.report-filters > .daterange:only-child {
+.report-filters > .daterange:only-child,
+.report-filters.is-single .daterange {
   grid-column: 1 / -1;
+}
+/* Metabase-style animal picker in the filter row: same height as the date
+   button, panel drops over the tabs. */
+.report-filters > .ms {
+  min-width: 0;
+}
+.report-filters .ms-btn {
+  min-height: 42px;
 }
 .reports-screen .report-tabs {
   margin-bottom: 6px;

@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useCollection, useMilkInRange } from '../hooks/useCollection'
-import { formatDate, formatMoney } from '../db'
-import { BackButton, Empty, Pager, SkeletonRows } from '../components/UI'
+import { formatDate, formatMoney, repo } from '../db'
+import { BackButton, Empty, Pager, SkeletonRows, useToast } from '../components/UI'
 import { MilkIcon, PencilIcon, PlusIcon, SearchIcon } from '../components/icons'
 import DateRange from '../components/DateRange'
 
@@ -20,6 +20,7 @@ import DateRange from '../components/DateRange'
 export default function MilkRecords() {
   const { t, lang } = useApp()
   const { isOwner } = useAuth()
+  const { show } = useToast()
 
   // Read before the date range below, which seeds itself from it.
   const [params] = useSearchParams()
@@ -57,6 +58,10 @@ export default function MilkRecords() {
   }
   const changeSearch = (v) => {
     setSearch(v)
+    setPage(0)
+  }
+  const changeSpan = (v) => {
+    setSpan(v)
     setPage(0)
   }
 
@@ -101,6 +106,91 @@ export default function MilkRecords() {
   const safePage = Math.min(page, pageCount - 1)
   const pageRows = shown.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
 
+  // ---- "Delete records before <date>" ----
+  // One housekeeping action for the start of a new reporting year: every milk
+  // entry dated before the picked cut-off is removed from the whole collection
+  // (not just the range on screen), for whichever animal is selected (or all).
+  // Records dated on or after the cut-off stay. The count is asked of the
+  // backend before anything is deleted, and the deletion runs in batches.
+  const [cutoffOpen, setCutoffOpen] = useState(false)
+  const [cutoffDate, setCutoffDate] = useState('2027-01-01')
+  const [cutoffCount, setCutoffCount] = useState(null)
+  const [cutoffCounting, setCutoffCounting] = useState(false)
+  const [cutoffBusy, setCutoffBusy] = useState(false)
+  const [cutoffError, setCutoffError] = useState('')
+  const [cutoffDone, setCutoffDone] = useState('')
+
+  // Count what would go. For "all animals" that is one cheap aggregate query;
+  // for one animal / the bulk tank the rows are already in memory.
+  useEffect(() => {
+    if (!cutoffOpen || !cutoffDate) return
+    let cancelled = false
+    setCutoffCount(null)
+    setCutoffCounting(true)
+    const load = async () => {
+      try {
+        let n
+        if (animalFilter === 'all') {
+          n = await repo.countBefore('milk', 'date', cutoffDate)
+        } else {
+          n = milk.filter((m) => {
+            if (!m.date || String(m.date) >= cutoffDate) return false
+            if (animalFilter === 'bulk') return !m.animalId
+            return m.animalId === animalFilter
+          }).length
+        }
+        if (!cancelled) setCutoffCount(n)
+      } catch (err) {
+        console.error('[milk] count failed', err)
+        if (!cancelled) setCutoffError(t('saveFailed'))
+      } finally {
+        if (!cancelled) setCutoffCounting(false)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [cutoffOpen, cutoffDate, animalFilter, milk, t])
+
+  const runCutoff = async () => {
+    if (cutoffBusy || !cutoffDate) return
+    if (animalFilter !== 'all' && !cutoffCount) return
+    setCutoffBusy(true)
+    setCutoffError('')
+    try {
+      let removed
+      if (animalFilter === 'all') {
+        removed = await repo.removeBefore('milk', 'date', cutoffDate)
+      } else {
+        // One animal or the bulk tank: remove the matching rows one by one
+        // (the filtered set is small - a single animal's history).
+        const doomed = milk.filter((m) => {
+          if (!m.date || String(m.date) >= cutoffDate) return false
+          if (animalFilter === 'bulk') return !m.animalId
+          return m.animalId === animalFilter
+        })
+        removed = 0
+        for (const row of doomed) {
+          await repo.remove('milk', row.id)
+          removed += 1
+        }
+      }
+      setCutoffOpen(false)
+      setPage(0)
+      const msg = t('milkDeletedBefore', { n: removed, date: formatDate(cutoffDate, lang) })
+      setCutoffDone(msg)
+      show(msg)
+    } catch (err) {
+      console.error('[milk] delete failed', err)
+      setCutoffError(t('saveFailed'))
+    } finally {
+      setCutoffBusy(false)
+    }
+  }
+
+  const cutoffLabel = cutoffDate ? formatDate(cutoffDate, lang) : ''
+
   return (
     <div className="screen records-screen">
       <div className="section-title">
@@ -113,7 +203,7 @@ export default function MilkRecords() {
         </Link>
       </div>
 
-      <DateRange value={span} onChange={setSpan} />
+      <DateRange value={span} onChange={changeSpan} />
 
       {/* filters */}
       <div className="field-row">
@@ -147,14 +237,35 @@ export default function MilkRecords() {
         </div>
       </div>
 
-      {/* totals for what is currently shown */}
-      <div className="total-strip">
+      {/* totals for what is currently shown: litres, money, and the total
+          profit from milk for this date range. Milk has no per-litre cost of
+          its own, so the profit on milk is everything it sold for. */}
+      <div className="total-strip records-milk-strip">
         <span>
           <MilkIcon size={15} /> {t('totalMilk')}:{' '}
           <strong className="num">{totalLitres} {t('litresShort')}</strong>
         </span>
-        <span>{t('amount')}: <strong className="num">₹{formatMoney(totalAmount)}</strong></span>
+        <span className="records-milk-profit">
+          {t('milkProfit')}: <strong className="num">₹{formatMoney(totalAmount)}</strong>
+        </span>
       </div>
+
+      {isOwner && (
+        <div className="records-housekeeping">
+          <button
+            type="button"
+            className="records-housekeeping-btn"
+            onClick={() => {
+              setCutoffDone('')
+              setCutoffError('')
+              setCutoffOpen(true)
+            }}
+          >
+            {t('deleteOldMilk')}
+          </button>
+          {cutoffDone && <span className="records-housekeeping-note">{cutoffDone}</span>}
+        </div>
+      )}
 
       <Pager page={safePage} pageCount={pageCount} onChange={setPage} label={t('milkRecords')} />
 
@@ -193,6 +304,63 @@ export default function MilkRecords() {
       <p className="muted records-hint">
         {isOwner ? t('tapEditHint') : t('onlyOwnerEdit')}
       </p>
+
+      {cutoffOpen && (
+        <div
+          className="confirm-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('deleteOldMilk')}
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !cutoffBusy) setCutoffOpen(false)
+          }}
+        >
+          <div className="confirm-sheet">
+            <h3 className="update-title" style={{ marginBottom: 8 }}>{t('deleteOldMilk')}</h3>
+            <p className="confirm-text" style={{ marginBottom: 12 }}>{t('deleteOldMilkNote')}</p>
+            <div className="field" style={{ marginBottom: 10 }}>
+              <label htmlFor="milk-cutoff-date">{t('deleteMilkBeforeDate')}</label>
+              <input
+                id="milk-cutoff-date"
+                type="date"
+                value={cutoffDate}
+                onChange={(e) => {
+                  setCutoffDate(e.target.value)
+                  setCutoffError('')
+                }}
+              />
+            </div>
+            <p className="confirm-text" style={{ marginBottom: 12 }}>
+              {cutoffCounting || cutoffCount === null
+                ? t('loading')
+                : cutoffCount > 0
+                  ? t('deleteOldMilkCount', { n: cutoffCount, date: cutoffLabel })
+                  : t('deleteOldMilkNone', { date: cutoffLabel })}
+            </p>
+            {cutoffError && <div className="form-error">{cutoffError}</div>}
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="btn"
+                style={{ flex: 1 }}
+                disabled={cutoffBusy}
+                onClick={() => setCutoffOpen(false)}
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="button"
+                className="btn danger"
+                style={{ flex: 1 }}
+                disabled={cutoffBusy || cutoffCounting || !cutoffCount}
+                onClick={runCutoff}
+              >
+                {cutoffBusy ? t('deleting') : t('delete')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

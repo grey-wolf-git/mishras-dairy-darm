@@ -110,8 +110,24 @@ export const demoRepo = {
     )
   },
 
+  /** Records dated before `cutoff`, across the whole collection. */
+  async countBefore(col, field, cutoff) {
+    return read(col).filter((r) => String(r[field] ?? '') < cutoff).length
+  },
+
+  /** Delete every record dated before `cutoff`; returns how many went. */
+  async removeBefore(col, field, cutoff) {
+    const rows = read(col)
+    const keep = rows.filter((r) => !(String(r[field] ?? '') < cutoff))
+    const removed = rows.length - keep.length
+    if (removed) write(col, keep)
+    return removed
+  },
+
   /** Same interface as the Firestore backend: total of a numeric field. */
-  async sumField(col, field) {
-    return read(col).reduce((a, r) => a + (Number(r[field]) || 0), 0)
+  async sumField(col, field, from = null) {
+    return read(col)
+      .filter((r) => !from || String(r.date ?? '') >= from)
+      .reduce((a, r) => a + (Number(r[field]) || 0), 0)
   },
 }

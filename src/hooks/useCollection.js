@@ -70,12 +70,13 @@ export function useIncomeInRange(bounds) {
 }
 
 /**
- * All-time total of a numeric field in a collection.
+ * Total of a numeric field in a collection, optionally only for records on or
+ * after `from` (a 'YYYY-MM-DD' date).
  *
  * Uses a Firestore aggregate (one document read, regardless of how many records
  * exist), so "total profit since day one" stays cheap forever.
  */
-export function useTotal(name, field) {
+export function useTotal(name, field, from = null) {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
 
@@ -83,7 +84,7 @@ export function useTotal(name, field) {
     let cancelled = false
     setLoading(true)
     repo
-      .sumField(name, field)
+      .sumField(name, field, from)
       .then((v) => {
         if (!cancelled) {
           setTotal(v)
@@ -96,7 +97,7 @@ export function useTotal(name, field) {
     return () => {
       cancelled = true
     }
-  }, [name, field])
+  }, [name, field, from])
 
   return { total, loading }
 }

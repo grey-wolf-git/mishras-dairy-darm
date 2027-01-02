@@ -9,6 +9,9 @@ import {
   doc,
   addDoc,
   getAggregateFromServer,
+  getDocs,
+  writeBatch,
+  count,
   sum,
   updateDoc,
   deleteDoc,
@@ -79,9 +82,38 @@ export const firestoreRepo = {
    * a single document read rather than downloading every record. Without it,
    * an all-time profit figure would get slower and costlier every month.
    */
-  async sumField(name, field) {
+  /**
+   * How many records are dated before `cutoff` ('YYYY-MM-DD'), across the
+   * whole collection. One aggregate query - a single document read.
+   */
+  async countBefore(name, field, cutoff) {
+    const q = query(colRef(name), where(field, '<', cutoff))
+    const snap = await getAggregateFromServer(q, { total: count() })
+    return Number(snap.data().total) || 0
+  },
+
+  /**
+   * Delete every record dated before `cutoff`, across the whole collection,
+   * in batches of 400 (Firestore's batch limit is 500 writes). Returns the
+   * number of records removed. Used by the "delete old milk records" cleanup.
+   */
+  async removeBefore(name, field, cutoff) {
+    const snap = await getDocs(query(colRef(name), where(field, '<', cutoff)))
+    const docs = snap.docs
+    let removed = 0
+    for (let i = 0; i < docs.length; i += 400) {
+      const batch = writeBatch(db)
+      for (const d of docs.slice(i, i + 400)) batch.delete(d.ref)
+      await batch.commit()
+      removed += Math.min(400, docs.length - i)
+    }
+    return removed
+  },
+
+  async sumField(name, field, from = null) {
     try {
-      const snap = await getAggregateFromServer(colRef(name), {
+      const base = from ? query(colRef(name), where('date', '>=', from)) : colRef(name)
+      const snap = await getAggregateFromServer(base, {
         total: sum(field),
       })
       return Number(snap.data().total) || 0

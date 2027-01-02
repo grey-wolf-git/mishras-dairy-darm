@@ -561,6 +561,36 @@ export const strings = {
     hi: 'मालिक नहीं बन सका। दोबारा कोशिश करें या मदद लें।',
     en: 'Could not claim ownership. Try again or get help.',
   },
+  // ---- multi-select filters ----
+  selectedCount: { hi: '{n} चुने गए', en: '{n} selected' },
+  clearSelection: { hi: 'सब हटाएँ', en: 'Clear' },
+
+  // ---- milk records: delete old records + profit from milk ----
+  milkProfit: { hi: 'दूध का मुनाफ़ा', en: 'Profit from milk' },
+  profitFromMilk: { hi: 'सिर्फ़ दूध से मुनाफ़ा', en: 'Profit from milk' },
+  deleteOldMilk: { hi: 'पुराना दूध रिकॉर्ड हटाएँ', en: 'Delete old milk records' },
+  deleteOldMilkNote: {
+    hi: 'चुनी हुई तारीख से पहले के सभी दूध रिकॉर्ड हट जाएँगे। खर्च और आमदनी वैसे ही रहेंगे। इसे वापस नहीं किया जा सकता।',
+    en: 'All milk records dated before the chosen date will be deleted. Expenses and income stay as they are. This cannot be undone.',
+  },
+  deleteMilkBeforeDate: { hi: 'इस तारीख से पहले', en: 'Before this date' },
+  deleteOldMilkCount: {
+    hi: '{n} रिकॉर्ड {date} से पहले के हैं — ये हट जाएँगे।',
+    en: '{n} records are dated before {date} — these will be deleted.',
+  },
+  deleteOldMilkNone: {
+    hi: '{date} से पहले कोई दूध रिकॉर्ड नहीं है।',
+    en: 'There are no milk records before {date}.',
+  },
+  milkDeletedBefore: {
+    hi: '{date} से पहले के {n} दूध रिकॉर्ड हटा दिए गए।',
+    en: 'Deleted {n} milk records dated before {date}.',
+  },
+  milkDeletePartial: {
+    hi: '{n} रिकॉर्ड हटे, {failed} नहीं हट सके। फिर से कोशिश करें।',
+    en: '{n} records deleted, {failed} could not be deleted. Try again.',
+  },
+
   // ---- in-app update (Android) ----
   updateApp: { hi: 'ऐप अपडेट करें', en: 'Update app' },
   updateAppHint: {
