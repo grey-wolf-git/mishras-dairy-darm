@@ -10,11 +10,14 @@
     "android:apk": "vite build && cap sync android && cd android && ./gradlew assembleRelease",
     "lint": "oxlint",
     "preview": "vite preview",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "android:publish": "node scripts/publish-android.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.0.1",
     "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
     "firebase": "^13.4.0",
     "framer-motion": "^15.1.0",
     "react": "^19.3.1",

@@ -561,6 +561,64 @@ export const strings = {
     hi: 'मालिक नहीं बन सका। दोबारा कोशिश करें या मदद लें।',
     en: 'Could not claim ownership. Try again or get help.',
   },
+  // ---- in-app update (Android) ----
+  updateApp: { hi: 'ऐप अपडेट करें', en: 'Update app' },
+  updateAppHint: {
+    hi: 'नया संस्करण हो तो यहीं से इंस्टॉल करें।',
+    en: 'Install the latest version from here.',
+  },
+  updateChecking: { hi: 'नया संस्करण देख रहे हैं…', en: 'Checking for a new version…' },
+  updateLatest: {
+    hi: 'आपके फ़ोन में नया संस्करण पहले से है।',
+    en: 'You already have the latest version.',
+  },
+  updateAvailableHint: {
+    hi: 'अपडेट करने के लिए नीचे दबाएँ। फिर फ़ोन की स्क्रीन पर "इंस्टॉल" दबाएँ।',
+    en: 'Tap Update now. Then tap "Install" on the phone\'s screen.',
+  },
+  updateNewVersion: { hi: 'नया संस्करण', en: 'New version' },
+  updateInstalled: { hi: 'अभी इंस्टॉल:', en: 'Installed:' },
+  updateNow: { hi: 'अभी अपडेट करें', en: 'Update now' },
+  updateDownloading: { hi: 'ऐप डाउनलोड हो रहा है…', en: 'Downloading the update…' },
+  updateDownloadingPct: {
+    hi: 'ऐप डाउनलोड हो रहा है… {pct}%',
+    en: 'Downloading the update… {pct}%',
+  },
+  updateDownloadHint: {
+    hi: 'इंटरनेट चालू रखें। डाउनलोड पूरा होते ही इंस्टॉलर खुल जाएगा।',
+    en: 'Keep the internet on. The installer opens when the download finishes.',
+  },
+  updateOpening: { hi: 'इंस्टॉलर खुल रहा है…', en: 'Opening the installer…' },
+  updateOpeningHint: {
+    hi: 'फ़ोन की स्क्रीन पर "इंस्टॉल" दबाएँ। ऐप का डेटा सुरक्षित रहेगा।',
+    en: 'Tap "Install" on the phone\'s screen. Your data stays safe.',
+  },
+  updatePermission: {
+    hi: 'फ़ोन में इस ऐप को अपडेट इंस्टॉल करने की अनुमति चाहिए। सेटिंग खोलें, "इस स्रोत से अनुमति दें" चालू करें, फिर वापस आएँ।',
+    en: 'Android needs permission for this app to install updates. Open settings, turn on "Allow from this source", then come back.',
+  },
+  updateOpenSettings: { hi: 'सेटिंग खोलें', en: 'Open settings' },
+  updatePermissionHint: {
+    hi: 'अनुमति चालू करके वापस आएँ — डाउनलोड अपने आप शुरू हो जाएगा।',
+    en: 'Turn the permission on and come back — the download starts by itself.',
+  },
+  updateOffline: {
+    hi: 'इंटरनेट नहीं है। कनेक्शन जाँचकर दोबारा कोशिश करें।',
+    en: 'No internet. Check the connection and try again.',
+  },
+  updateError: {
+    hi: 'अपडेट नहीं देखा जा सका। दोबारा कोशिश करें।',
+    en: 'Could not check for updates. Please try again.',
+  },
+  updateFailed: {
+    hi: 'अपडेट डाउनलोड नहीं हो सका। दोबारा कोशिश करें।',
+    en: 'The update could not be downloaded. Please try again.',
+  },
+  updateRetry: { hi: 'दोबारा कोशिश करें', en: 'Try again' },
+  updateOnlyAndroid: {
+    hi: 'अपडेट सिर्फ़ Android ऐप में मिलता है।',
+    en: 'Updates are available in the Android app only.',
+  },
 }
 
 /** Translate a key. Returns the key itself if missing, so gaps are visible. */

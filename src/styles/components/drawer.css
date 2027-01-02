@@ -131,6 +131,27 @@
 .side-item-logout {
   margin-top: 8px;
 }
+/* "Update app" row: title on the first line, a small hint under it. */
+.side-item-update {
+  align-items: center;
+  margin-top: 6px;
+  border-top: 1px solid #eef2ec;
+  border-radius: 0 0 14px 14px;
+  padding-top: 10px;
+  min-height: 58px;
+}
+.side-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.side-item-hint {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  line-height: 1.25;
+}
 .side-waves {
   flex: 0 0 auto;
   display: block;

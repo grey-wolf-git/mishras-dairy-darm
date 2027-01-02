@@ -335,3 +335,13 @@ export function UserIcon(props) {
   )
 }
 
+/** Down arrow into a tray - app updates. */
+export function DownloadIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 4v11" />
+      <path d="M7.5 10.5 12 15l4.5-4.5" />
+      <path d="M5 19.5h14" />
+    </Svg>
+  )
+}

@@ -5,8 +5,11 @@ import { useApp } from '../context/AppContext'
 import { BRAND_NAME } from './Logo'
 import { signOutUser } from '../screens/Login'
 import { backdropVariants, SPRING_SOFT } from '../lib/motion'
+import { isNativeApp } from '../lib/appUpdate'
+import UpdateSheet from './UpdateSheet'
 import {
   ChartIcon,
+  DownloadIcon,
   HomeIcon,
   LogOutIcon,
   MilkIcon,
@@ -30,6 +33,9 @@ export default function Header() {
   const { t } = useApp()
   const loc = useLocation()
   const [open, setOpen] = useState(false)
+  const [updateOpen, setUpdateOpen] = useState(false)
+  // The self-updater only makes sense inside the packaged Android app.
+  const showUpdate = isNativeApp()
 
   // Publish the bar's height so .app-main starts right under it.
   const headerRef = useRef(null)
@@ -217,6 +223,27 @@ export default function Header() {
                   </m.div>
                 ))}
 
+                {showUpdate && (
+                  <m.div variants={itemVariants}>
+                    <button
+                      type="button"
+                      className="side-item side-item-update"
+                      onClick={() => {
+                        setOpen(false)
+                        setUpdateOpen(true)
+                      }}
+                    >
+                      <span className="side-icon" aria-hidden="true">
+                        <DownloadIcon size={22} />
+                      </span>
+                      <span className="side-item-main">
+                        <span>{t('updateApp')}</span>
+                        <span className="side-item-hint">{t('updateAppHint')}</span>
+                      </span>
+                    </button>
+                  </m.div>
+                )}
+
                 <m.div variants={itemVariants}>
                   <button
                     type="button"
@@ -245,6 +272,8 @@ export default function Header() {
           </m.div>
         )}
       </AnimatePresence>
+
+      <UpdateSheet open={updateOpen} onClose={() => setUpdateOpen(false)} />
     </>
   )
 }

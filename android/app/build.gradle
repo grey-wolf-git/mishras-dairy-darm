@@ -7,6 +7,16 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
+// App version lives in android/version.properties so the publish script can
+// bump it in one place (see scripts/publish-android.mjs).
+def versionPropsFile = rootProject.file('version.properties')
+def versionProps = new Properties()
+if (versionPropsFile.exists()) {
+    versionPropsFile.withInputStream { versionProps.load(it) }
+}
+def appVersionCode = (versionProps['VERSION_CODE'] ?: '1').toString().trim().toInteger()
+def appVersionName = (versionProps['VERSION_NAME'] ?: '1.0').toString().trim()
+
 android {
     namespace = "com.mishras.dairyfarm"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -14,8 +24,8 @@ android {
         applicationId "com.mishras.dairyfarm"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

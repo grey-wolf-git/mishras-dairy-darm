@@ -30,6 +30,7 @@
 @import "./styles/components/snackbar.css";
 @import "./styles/components/spinner.css";
 @import "./styles/components/stat.css";
+@import "./styles/components/update.css";
 @import "./styles/screens/animal-form.css";
 @import "./styles/screens/animals.css";
 @import "./styles/screens/dashboard.css";
