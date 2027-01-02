@@ -150,15 +150,18 @@ function getToken() {
 }
 
 async function gh(token, method, url, body, extraHeaders = {}) {
+  // Plain objects are JSON request bodies; Buffers are raw uploads (APK).
+  const isJson = body !== undefined && body !== null && !Buffer.isBuffer(body)
   const res = await fetch(url, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
+      ...(isJson ? { 'Content-Type': 'application/json' } : {}),
       ...extraHeaders,
     },
-    body,
+    body: isJson ? JSON.stringify(body) : body,
   })
   const text = await res.text()
   let data = null
