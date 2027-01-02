@@ -110,9 +110,9 @@ export const firestoreRepo = {
     return removed
   },
 
-  async sumField(name, field, from = null) {
+  async sumField(name, field, from = null, dateField = 'date') {
     try {
-      const base = from ? query(colRef(name), where('date', '>=', from)) : colRef(name)
+      const base = from ? query(colRef(name), where(dateField, '>=', from)) : colRef(name)
       const snap = await getAggregateFromServer(base, {
         total: sum(field),
       })

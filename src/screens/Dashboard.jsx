@@ -211,7 +211,8 @@ export default function Dashboard() {
   const { total: expenseAll } = useTotal('expenses', 'amount', REPORT_START)
   // Buying an animal is an investment, not a monthly bill - but it IS money
   // spent, so it has to count or the profit figure is fiction.
-  const { total: purchaseAll } = useTotal('animals', 'purchasePrice', REPORT_START)
+  // Animal purchases are dated by purchaseDate, not date.
+  const { total: purchaseAll } = useTotal('animals', 'purchasePrice', REPORT_START, 'purchaseDate')
 
   // Rounded to a tenth of a litre, and the total is the sum of the two
   // rounded halves so the tile's three figures always add up and never print

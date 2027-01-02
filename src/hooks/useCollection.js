@@ -76,7 +76,7 @@ export function useIncomeInRange(bounds) {
  * Uses a Firestore aggregate (one document read, regardless of how many records
  * exist), so "total profit since day one" stays cheap forever.
  */
-export function useTotal(name, field, from = null) {
+export function useTotal(name, field, from = null, dateField = 'date') {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
 
@@ -84,7 +84,7 @@ export function useTotal(name, field, from = null) {
     let cancelled = false
     setLoading(true)
     repo
-      .sumField(name, field, from)
+      .sumField(name, field, from, dateField)
       .then((v) => {
         if (!cancelled) {
           setTotal(v)
@@ -97,7 +97,7 @@ export function useTotal(name, field, from = null) {
     return () => {
       cancelled = true
     }
-  }, [name, field, from])
+  }, [name, field, from, dateField])
 
   return { total, loading }
 }

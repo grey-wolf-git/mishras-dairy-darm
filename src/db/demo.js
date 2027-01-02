@@ -125,9 +125,9 @@ export const demoRepo = {
   },
 
   /** Same interface as the Firestore backend: total of a numeric field. */
-  async sumField(col, field, from = null) {
+  async sumField(col, field, from = null, dateField = 'date') {
     return read(col)
-      .filter((r) => !from || String(r.date ?? '') >= from)
+      .filter((r) => !from || String(r[dateField] ?? '') >= from)
       .reduce((a, r) => a + (Number(r[field]) || 0), 0)
   },
 }
