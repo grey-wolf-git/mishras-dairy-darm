@@ -1343,7 +1343,10 @@
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 0;
+  /* Keeps the today ring and the picked outline inside the grid's own slide
+     instead of bleeding into the week or year slide next to it. DayMatrix
+     subtracts this padding when sizing the squares. */
+  padding: 6px;
 }
 .dashboard-screen .day-box {
   aspect-ratio: 1 / 1;

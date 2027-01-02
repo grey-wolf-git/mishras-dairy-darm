@@ -82,7 +82,14 @@ function DayMatrix({ days, today, emptyText, unit }) {
     const wrap = el.parentElement
     const slide = wrap?.parentElement
     const measure = () => {
-      const { clientWidth: w, clientHeight: h } = el
+      // clientWidth/Height include the grid's padding; the squares have to
+      // fit inside it so the today ring never spills into a neighbouring
+      // carousel slide.
+      const cs = getComputedStyle(el)
+      const w =
+        el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      const h =
+        el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
       if (!w || !h) return
       const next = bestDayGrid(w, h, days.length)
       setLayout((prev) =>
